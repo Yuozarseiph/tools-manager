@@ -8,6 +8,14 @@ export const homeContent = {
       primaryAction: "مشاهده ابزارها",
       privacyNote: "پردازش بسیاری از ابزارها مستقیماً در مرورگر انجام می‌شود.",
     },
+    telegramBot: {
+      badge: "جدید",
+      title: "ربات تلگرام QodeForge راه‌اندازی شد!",
+      description:
+        "به ابزارهای سریع متنی، هوش مصنوعی، برنامه‌نویسی، QR Code و بازی گردالی (با جایزه) مستقیم در تلگرام دسترسی داشته باشید.",
+      cta: "شروع در تلگرام",
+      handle: "@QodeForgeBot",
+    },
   } as const,
 
   en: {
@@ -18,6 +26,14 @@ export const homeContent = {
         "Everyday tools for files, images, PDFs, development and more, focused on speed, simplicity and privacy.",
       primaryAction: "Browse tools",
       privacyNote: "Many tools process your data directly in the browser.",
+    },
+    telegramBot: {
+      badge: "New",
+      title: "QodeForge Telegram Bot is Live!",
+      description:
+        "Access fast AI & text utilities, developer tools, QR generator, and play Gerdali right inside Telegram.",
+      cta: "Open in Telegram",
+      handle: "@QodeForgeBot",
     },
   } as const,
 };

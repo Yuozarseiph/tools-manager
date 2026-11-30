@@ -452,6 +452,8 @@ body .site-header .header-action:hover, body .site-header a.ui-control:hover { b
 .tool-pin { border: 1px solid var(--app-input-border); background: var(--app-bg); }
 .tool-pin:hover { background: var(--app-secondary-bg); color: var(--app-accent); }
 .tool-pin[aria-pressed="true"] { background: var(--app-warning-bg); color: var(--app-warning-text); border-color: var(--app-warning-text); }
+button.pinned-remove-btn { width: 22px; height: 22px; min-width: 22px; min-height: 22px; padding: 0; border-radius: 6px !important; }
+button.pinned-remove-btn::after { content: ""; position: absolute; inset: -6px; }
 .ai-button { border-color: var(--app-input-border); }
 .ai-primary { border-color: var(--app-primary-bg); }
 .ai-dropzone, .tool-layout-shell [class~="border-dashed"] { border-color: var(--app-input-border); }
@@ -610,4 +612,26 @@ button[aria-expanded] svg { transition: transform 180ms var(--panel-motion-ease)
   --app-gradient-from: #000000;
   --app-gradient-to: #0a1a2c;
   --app-input-bg: #000000;
+}
+
+/* Initial & route skeleton shimmer (language-neutral, theme-aware). */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--app-text) 7%, var(--app-card)) 20%,
+    color-mix(in srgb, var(--app-text) 14%, var(--app-card)) 50%,
+    color-mix(in srgb, var(--app-text) 7%, var(--app-card)) 80%
+  );
+  background-size: 200% 100%;
+  animation: qodeforge-skeleton-wave 1.5s ease-in-out infinite;
+}
+@keyframes qodeforge-skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: color-mix(in srgb, var(--app-text) 9%, var(--app-card));
+  }
 }

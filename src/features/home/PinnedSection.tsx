@@ -31,17 +31,17 @@ interface PinnedSectionProps {
 const getContainerClass = (layout: PinnedLayoutMode): string => {
   switch (layout) {
     case "horizontal-scroll":
-      return "flex overflow-x-auto scrollbar-hide gap-2 pb-1";
+      return "flex overflow-x-auto scrollbar-hide gap-2.5 pt-1.5 pb-1 px-1";
     case "grid-small":
-      return "grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2";
+      return "grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-2.5 pt-1";
     case "grid-medium":
-      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2";
+      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 pt-1";
     case "grid-large":
-      return "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5";
+      return "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1";
     case "minimal":
-      return "flex flex-wrap gap-2";
+      return "flex flex-wrap gap-2.5 pt-1";
     default:
-      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2";
+      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 pt-1";
   }
 };
 
@@ -71,8 +71,10 @@ const PinnedCard = memo(function PinnedCard({
     >
       <Link
         href={tool.href}
-        className={`flex min-h-14 items-center rounded-[16px] p-2.5 transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
-          minimal ? "gap-2" : "flex-col justify-center gap-1.5 text-center"
+        className={`flex items-center rounded-[16px] transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
+          minimal
+            ? "min-h-12 gap-2 px-3 py-2"
+            : "min-h-16 flex-col justify-center gap-2 p-3 text-center"
         } ${
           tool.status === "coming-soon"
             ? "pointer-events-none opacity-50 grayscale"
@@ -92,7 +94,7 @@ const PinnedCard = memo(function PinnedCard({
 
         <span
           className={`max-w-full truncate font-bold ${theme.text} ${
-            minimal ? "text-xs" : "text-xs"
+            minimal ? "text-xs" : "text-xs leading-5"
           }`}
         >
           {tool.title}
@@ -103,14 +105,14 @@ const PinnedCard = memo(function PinnedCard({
         <button
           type="button"
           onClick={(event) => onRemove(tool.id, event)}
-          className="absolute -end-1.5 -top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
+          className="pinned-remove-btn absolute -end-1.5 -top-1.5 z-10 flex items-center justify-center rounded-md border border-white/20 bg-red-500 text-white transition-transform hover:scale-105 hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
           aria-label={
             locale === "fa"
               ? `حذف ${tool.title} از پین‌ها`
               : `Remove ${tool.title} from pins`
           }
         >
-          <X size={13} aria-hidden="true" />
+          <X size={12} strokeWidth={2.5} aria-hidden="true" />
         </button>
       )}
     </div>

@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Fingerprint,
   Mail,
+  Send,
   ShieldCheck,
 } from "lucide-react";
 
@@ -160,6 +161,28 @@ export default function Footer() {
                   )}
                 </Link>
               ))}
+
+              <a
+                href="https://t.me/QodeForgeBot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group flex min-h-14 items-center gap-3 rounded-[18px] border px-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${theme.border} ${theme.card} ${theme.text}`}
+              >
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                >
+                  <Send size={18} className={theme.accent} />
+                </span>
+
+                <span className="flex-1 text-sm font-black">
+                  {content.links.telegramBot}
+                </span>
+
+                <ExternalLink
+                  size={16}
+                  className={`opacity-40 transition-opacity group-hover:opacity-100 ${theme.accent}`}
+                />
+              </a>
 
               <a
                 href="https://XenonQode.ir"

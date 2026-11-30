@@ -41,4 +41,88 @@ for (const dark of [false, true]) {
  for (const button of ["--app-primary-bg", "--app-primary-hover"]) assert(contrast("#ffffff", colors[button]) >= 4.5, `${button} text contrast`);
 }
 assert(!readFileSync("src/components/layout/SiteLayout.tsx", "utf8").includes("LanguageSuggestion"));
-console.log("Interface passed: saved language preference, redirects/query/hash/no loop, bilingual 27.1.0 release notes, compact panels/floating header and readable light/dark text/button contrast.");
+
+// Verify initial skeleton loading and legacy redirect behavior (both Persian & English).
+import { createRequire } from "node:module";
+import { JSDOM } from "jsdom";
+const nodeRequire = createRequire(import.meta.url);
+const React = nodeRequire("react"), { createRoot } = nodeRequire("react-dom/client"), { act } = React, h = React.createElement;
+function loadJsx(file, require = () => { throw new Error("Unexpected JSX dependency"); }, env = {}) {
+ const exports = {};
+ vm.runInNewContext(ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, { exports, require, URL, URLSearchParams, ...env });
+ return exports;
+}
+{
+ const dom = new JSDOM('<div id="skeleton-root"></div>', { url: "https://qodeforge.ir/" });
+ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+ let replacedUrl = null;
+ const legacyStorage = new Map();
+ const legacyWindow = {
+  location: { href: "https://qodeforge.ir/", search: "", replace: target => { replacedUrl = String(target); } },
+  localStorage: { getItem: key => legacyStorage.get(key) ?? null },
+ };
+ const skeletonMod = loadJsx("src/components/ui/InitialSkeleton.tsx", name => {
+  if (name === "react" || name === "react/jsx-runtime") return nodeRequire(name);
+  throw new Error(`Unexpected skeleton dependency: ${name}`);
+ });
+ const redirectDeps = name => {
+  if (name === "react" || name === "react/jsx-runtime") return nodeRequire(name);
+  if (name === "@/components/ui/InitialSkeleton") return skeletonMod;
+  if (name === "@/lib/i18n/localized-path") return paths;
+  if (name === "@/lib/i18n/locale-detection") return load("src/lib/i18n/locale-detection.ts");
+  throw new Error(`Unexpected redirect dependency: ${name}`);
+ };
+ // Override window for locale-detection inside redirect tests
+ const redirectDetection = { getSavedLocale: () => {
+  const v = legacyStorage.get("qodeforge_locale") ?? legacyStorage.get("tm_locale") ?? null;
+  return v === "fa" || v === "en" ? v : null;
+ } };
+ const LegacyRedirect = loadJsx("src/components/common/LegacyRedirect.tsx", name => name === "@/lib/i18n/locale-detection" ? redirectDetection : redirectDeps(name), { window: legacyWindow }).default;
+ const RouteLoading = loadJsx("src/app/[locale]/loading.tsx", redirectDeps).default;
+ const ToolsLoading = loadJsx("src/app/[locale]/tools/loading.tsx", redirectDeps).default;
+
+ const root = createRoot(dom.window.document.getElementById("skeleton-root"));
+ const prevWindow = globalThis.window, prevDoc = globalThis.document;
+ globalThis.window = dom.window; globalThis.document = dom.window.document;
+ try {
+  // 1. Default legacy root -> redirects to /fa and renders skeleton (no visible "QodeForge / English version" flash)
+  await act(async () => root.render(h(LegacyRedirect, { path: "/" })));
+  assert.equal(replacedUrl, "https://qodeforge.ir/fa");
+  const statusEl = dom.window.document.querySelector('[role="status"][aria-busy="true"]');
+  assert(statusEl, "Expected accessible status skeleton on initial load");
+  assert(dom.window.document.querySelectorAll(".skeleton-shimmer").length >= 15, "Expected rich home skeleton blocks");
+  assert(!statusEl.textContent.includes("English version"), "Skeleton must not render raw text fallback links visibly");
+
+  // 2. Saved English preference -> redirects to /en/tools/base64 and renders tool skeleton
+  legacyStorage.set("qodeforge_locale", "en");
+  legacyWindow.location.href = "https://qodeforge.ir/tools/base64";
+  await act(async () => root.render(h(LegacyRedirect, { path: "/tools/base64" })));
+  assert.equal(replacedUrl, "https://qodeforge.ir/en/tools/base64");
+  assert(dom.window.document.querySelectorAll(".skeleton-shimmer").length >= 10, "Expected tool skeleton blocks");
+
+  // 3. Explicit ?lang=fa overrides saved English preference
+  legacyWindow.location.href = "https://qodeforge.ir/about?lang=fa&ref=1";
+  await act(async () => root.render(h(LegacyRedirect, { path: "/about" })));
+  assert.equal(replacedUrl, "https://qodeforge.ir/fa/about?ref=1");
+
+  // 4. Localized route & tool loading boundaries render identical language-neutral skeletons
+  await act(async () => root.render(h(RouteLoading)));
+  const routeHtml = dom.window.document.getElementById("skeleton-root").innerHTML;
+  assert(dom.window.document.querySelector('[role="status"][aria-busy="true"]'));
+  await act(async () => root.render(h(ToolsLoading)));
+  assert(dom.window.document.querySelector('[role="status"][aria-busy="true"]'));
+  assert.notEqual(routeHtml, dom.window.document.getElementById("skeleton-root").innerHTML);
+  await act(async () => root.unmount());
+ } finally {
+  globalThis.window = prevWindow; globalThis.document = prevDoc;
+ }
+ assert(css.includes(".skeleton-shimmer"), "Expected .skeleton-shimmer in globals.css");
+ assert(readFileSync("src/app/(legacy)/layout.tsx", "utf8").includes("qodeforge-legacy-init"), "Expected theme/dir init script in legacy layout");
+
+ // 5. Pinned card delete-mode button must override global button[aria-label] 44px min-size so it stays compact (22px).
+ const pinnedCssRule = css.match(/button\.pinned-remove-btn\s*\{([^}]+)\}/)?.[1] ?? "";
+ assert(/width:\s*22px/.test(pinnedCssRule) && /min-width:\s*22px/.test(pinnedCssRule) && /min-height:\s*22px/.test(pinnedCssRule), "Expected compact 22px sizing on button.pinned-remove-btn");
+ assert(readFileSync("src/features/home/PinnedSection.tsx", "utf8").includes("pinned-remove-btn"), "Expected PinnedSection delete button to use pinned-remove-btn class");
+}
+
+console.log("Interface passed: saved language preference, redirects/query/hash/no loop, initial & route skeleton loading (fa/en), compact pinned remove badges, bilingual 27.1.0 release notes, compact panels/floating header and readable light/dark text/button contrast.");

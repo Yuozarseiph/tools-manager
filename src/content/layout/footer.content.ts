@@ -9,6 +9,7 @@ export const footerContent = {
       docs: "مستندات",
       contact: "تماس",
       privacy: "حریم خصوصی",
+      telegramBot: "ربات تلگرام (@QodeForgeBot)",
       team: "XenonQode",
     },
     description:
@@ -23,6 +24,7 @@ export const footerContent = {
       docs: "Docs",
       contact: "Contact",
       privacy: "Privacy",
+      telegramBot: "Telegram Bot (@QodeForgeBot)",
       team: "XenonQode",
     },
     description:

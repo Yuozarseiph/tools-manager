@@ -92,7 +92,7 @@ export default function SiteLayout({
       <head>
         <script
           id="qodeforge-theme"
-          dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('app-theme');var d=['royal-blue-dark','ruby-red-dark','emerald-green-dark','classic-dark','secret-purple'].includes(t);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch{}` }}
+          dangerouslySetInnerHTML={{ __html: `try{var r=document.documentElement;var t=localStorage.getItem('app-theme');var d=['royal-blue-dark','royal-blue-oled','ruby-red-dark','emerald-green-dark','classic-dark','secret-purple'].includes(t);r.classList.toggle('dark',d);if(t&&t.endsWith('-oled'))r.classList.add('oled');r.style.colorScheme=d?'dark':'light'}catch{}` }}
         />
       </head>
       <ThemeProvider>
