@@ -22,7 +22,7 @@ export const downloadContent = {
         setupCta: "دانلود Setup",
         portableCta: "دانلود Portable",
         hint: "لینک‌های فعلی Windows مربوط به آخرین بیلد منتشرشده دسکتاپ هستند.",
-        version: "26.3.1",
+        version: "27.1.0",
       },
 
       android: {
@@ -74,7 +74,7 @@ export const downloadContent = {
         setupCta: "Download Setup",
         portableCta: "Download Portable",
         hint: "The current Windows links point to the latest published desktop build.",
-        version: "26.3.1",
+        version: "27.1.0",
       },
 
       android: {

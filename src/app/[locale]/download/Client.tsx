@@ -133,9 +133,9 @@ export default function DownloadPage() {
   const links = {
     pwa: "/",
     windowsSetup:
-      "https://github.com/Yuozarseiph/qodeforge/releases/download/26.3.1/QodeForge-Setup-26.3.1.exe",
+      "https://github.com/Yuozarseiph/tools-manager/releases/download/27.1.0/QodeForge-Setup-27.1.0.exe",
     windowsPortable:
-      "https://github.com/Yuozarseiph/qodeforge/releases/download/26.3.1/QodeForge-Portable-26.3.1.exe",
+      "https://github.com/Yuozarseiph/tools-manager/releases/download/27.1.0/QodeForge-Portable-27.1.0.exe",
   };
 
   return (
