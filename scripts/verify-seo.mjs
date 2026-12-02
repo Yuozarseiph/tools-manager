@@ -87,4 +87,23 @@ assert(fs.readFileSync("out/404.html","utf8").includes('content="noindex'));
 const robots = fs.readFileSync("out/robots.txt", "utf8");
 assert(robots.includes("OAI-SearchBot"));
 assert(robots.split(/\r?\n/).includes(`Sitemap: ${site}/sitemap.xml`));
-console.log(`Verified ${pages} localized HTML pages, ${slugs.length*2} Markdown guides and OG images, full home links, metadata, JSON-LD, sitemap, robots and 404 noindex.`);
+for (const [relFile, w, h] of [
+ ["out/favicon-16x16.png", 16, 16],
+ ["out/favicon-32x32.png", 32, 32],
+ ["out/apple-touch-icon.png", 180, 180],
+ ["out/icons/icon-192.png", 192, 192],
+ ["out/icons/icon-512.png", 512, 512],
+ ["out/icons/icon-192-maskable.png", 192, 192],
+ ["out/icons/icon-512-maskable.png", 512, 512],
+]) {
+ const buf = fs.readFileSync(relFile);
+ assert.equal(buf.readUInt32BE(16), w, `${relFile}: width`);
+ assert.equal(buf.readUInt32BE(20), h, `${relFile}: height`);
+}
+assert(fs.statSync("out/favicon.ico").size > 500, "out/favicon.ico");
+for (const locale of ["fa", "en"]) {
+ const mf = JSON.parse(fs.readFileSync(`out/${locale}/manifest.webmanifest`, "utf8"));
+ assert(mf.icons.some(i => i.purpose === "any" && i.sizes === "192x192"), `${locale}: manifest any 192`);
+ assert(mf.icons.some(i => i.purpose === "maskable" && i.sizes === "512x512"), `${locale}: manifest maskable 512`);
+}
+console.log(`Verified ${pages} localized HTML pages, ${slugs.length*2} Markdown guides and OG images, true-size browser/PWA icons, full home links, metadata, JSON-LD, sitemap, robots and 404 noindex.`);
