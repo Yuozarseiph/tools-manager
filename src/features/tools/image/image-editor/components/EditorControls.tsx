@@ -277,6 +277,7 @@ export function MiniButton({
   disabled,
   title,
   danger,
+  "data-file-target": fileTarget,
 }: {
   children: ReactNode;
   theme: ThemePalette;
@@ -285,11 +286,14 @@ export function MiniButton({
   disabled?: boolean;
   title?: string;
   danger?: boolean;
+  "data-file-target"?: string;
 }) {
   return (
     <button
       type="button"
       title={title}
+      data-file-target={fileTarget}
+      data-file-control={fileTarget ? "pick" : undefined}
       aria-label={title}
       aria-pressed={active}
       disabled={disabled}

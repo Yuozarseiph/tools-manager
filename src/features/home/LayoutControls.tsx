@@ -9,40 +9,24 @@ import {
   AlignJustify,
   Check,
   ChevronDown,
-  Columns2,
   Columns3,
   Columns4,
   GripHorizontal,
-  LayoutList,
   Minimize2,
   X,
 } from "lucide-react";
 
-import { isMobileToolsLayout, type PinnedLayoutMode, type ToolsLayoutMode } from "./types";
+import type { PinnedLayoutMode } from "./types";
 
 interface LayoutControlsProps {
-  toolsLayout: ToolsLayoutMode;
   mobile: boolean;
   pinnedLayout: PinnedLayoutMode;
-  onToolsLayoutChange: (layout: ToolsLayoutMode) => void;
   onPinnedLayoutChange: (layout: PinnedLayoutMode) => void;
   theme: any;
   locale: string;
-  mode?: "all" | "tools" | "pinned";
 }
 
 type LocaleType = "fa" | "en";
-
-const toolOptions = [
-  { value: "list-compact" as ToolsLayoutMode, icon: AlignJustify, label: { fa: "لیست فشرده", en: "Compact list" } },
-  { value: "list-detail" as ToolsLayoutMode, icon: LayoutList, label: { fa: "لیست کامل", en: "Detailed list" } },
-  { value: "grid-1" as ToolsLayoutMode, icon: AlignJustify, label: { fa: "یک ستون", en: "1 column" } },
-  { value: "grid-2" as ToolsLayoutMode, icon: Columns2, label: { fa: "دو ستون", en: "2 columns" } },
-  { value: "grid-3" as ToolsLayoutMode, icon: Columns3, label: { fa: "سه ستون", en: "3 columns" } },
-  { value: "grid-4" as ToolsLayoutMode, icon: Columns4, label: { fa: "چهار ستون", en: "4 columns" } },
-];
-
-const mobileToolOptions = toolOptions.filter(({ value }) => isMobileToolsLayout(value));
 
 const pinnedOptions = [
   { value: "horizontal-scroll" as PinnedLayoutMode, icon: GripHorizontal, label: { fa: "اسکرول افقی", en: "Horizontal scroll" } },
@@ -149,17 +133,13 @@ function MobileSheet({
 }
 
 export const LayoutControls = memo(function LayoutControls({
-  toolsLayout,
   mobile,
   pinnedLayout,
-  onToolsLayoutChange,
   onPinnedLayoutChange,
   theme,
   locale,
-  mode = "all",
 }: LayoutControlsProps) {
   const localeKey = locale as LocaleType;
-  const [toolsOpen, setToolsOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -168,7 +148,6 @@ export const LayoutControls = memo(function LayoutControls({
 
     const outside = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setToolsOpen(false);
         setPinnedOpen(false);
       }
     };
@@ -177,80 +156,39 @@ export const LayoutControls = memo(function LayoutControls({
     return () => document.removeEventListener("mousedown", outside);
   }, [mobile]);
 
-  const selectedTool = toolOptions.find((item) => item.value === toolsLayout) ?? toolOptions[3];
   const selectedPinned = pinnedOptions.find((item) => item.value === pinnedLayout) ?? pinnedOptions[2];
 
   return (
     <div ref={rootRef}>
       <div className="hidden items-center gap-2 sm:flex">
-        {mode !== "pinned" && <Dropdown
-          label={localeKey === "fa" ? "نمایش ابزارها" : "Tools view"}
-          selected={selectedTool}
-          options={toolOptions}
-          value={toolsLayout}
-          open={toolsOpen}
-          onToggle={() => {
-            setToolsOpen((value) => !value);
-            setPinnedOpen(false);
-          }}
-          onChange={(value: ToolsLayoutMode) => {
-            onToolsLayoutChange(value);
-            setToolsOpen(false);
-          }}
-          theme={theme}
-          locale={localeKey}
-        />}
-
-        {mode !== "tools" && <Dropdown
+        <Dropdown
           label={localeKey === "fa" ? "نمایش پین‌ها" : "Pinned view"}
           selected={selectedPinned}
           options={pinnedOptions}
           value={pinnedLayout}
           open={pinnedOpen}
-          onToggle={() => {
-            setPinnedOpen((value) => !value);
-            setToolsOpen(false);
-          }}
+          onToggle={() => setPinnedOpen((value) => !value)}
           onChange={(value: PinnedLayoutMode) => {
             onPinnedLayoutChange(value);
             setPinnedOpen(false);
           }}
           theme={theme}
           locale={localeKey}
-        />}
+        />
       </div>
 
-      <div className={`grid ${mode === "all" ? "grid-cols-2" : "grid-cols-1"} gap-2 sm:hidden`}>
-        {mode !== "pinned" && <MobileTrigger
-          label={localeKey === "fa" ? "ابزارها" : "Tools"}
-          value={selectedTool.label[localeKey]}
-          icon={selectedTool.icon}
-          onClick={() => setToolsOpen(true)}
-          theme={theme}
-        />}
-        {mode !== "tools" && <MobileTrigger
+      <div className="sm:hidden">
+        <MobileTrigger
           label={localeKey === "fa" ? "پین‌ها" : "Pinned"}
           value={selectedPinned.label[localeKey]}
           icon={selectedPinned.icon}
           onClick={() => setPinnedOpen(true)}
           theme={theme}
-        />}
+        />
       </div>
 
       {mobile && (
-        <>
-          {mode !== "pinned" && <MobileSheet
-            open={toolsOpen}
-            onClose={() => setToolsOpen(false)}
-            title={localeKey === "fa" ? "چیدمان ابزارها" : "Tools layout"}
-            options={mobileToolOptions}
-            value={toolsLayout}
-            onChange={onToolsLayoutChange}
-            theme={theme}
-            locale={localeKey}
-          />}
-
-          {mode !== "tools" && <MobileSheet
+        <MobileSheet
             open={pinnedOpen}
             onClose={() => setPinnedOpen(false)}
             title={localeKey === "fa" ? "چیدمان پین‌ها" : "Pinned layout"}
@@ -259,8 +197,7 @@ export const LayoutControls = memo(function LayoutControls({
             onChange={onPinnedLayoutChange}
             theme={theme}
             locale={localeKey}
-          />}
-        </>
+        />
       )}
     </div>
   );

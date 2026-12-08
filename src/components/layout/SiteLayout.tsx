@@ -114,7 +114,11 @@ export default function SiteLayout({
                       alternateName: "کد فورج",
                       url: "https://qodeforge.ir/",
                       logo: "https://qodeforge.ir/icons/icon-512.png",
-                      sameAs: ["https://github.com/Yuozarseiph"],
+                      sameAs: [
+        "https://github.com/Yuozarseiph",
+        "https://t.me/qodeforge",
+        "https://instagram.com/qodeforgeofficial",
+      ],
                     },
                     {
                       "@type": "WebSite",

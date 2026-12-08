@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FileUp } from "lucide-react";
 import { useLanguage } from "@/providers/LanguageContext";
-import { decodeText } from "@/lib/files/decode-text";
 import { byteSize } from "@/lib/files/transfer";
 
 export type ReadyFile = { file: File };
 type Row = {
   id: number; file: File; loaded: number; status: "queued" | "reading" | "ready" | "cancelled" | "failed" | "invalid" | "skipped";
 };
-const TEXT_TYPES = /\.(txt|md|csv|json|xml|html?|log|svg)$/i;
 const MAX_FILES = 300;
 
 export function useFileTransfer({ multiple = false, validate, skipRead }: {
@@ -110,12 +108,12 @@ export function useFileTransfer({ multiple = false, validate, skipRead }: {
     added.filter(row => row.status === "queued").forEach(enqueue);
   }
 
-  const dismissReady = useCallback((id: number) => {
-    setRows(current => current.filter(row => row.id !== id || row.status !== "ready"));
+  const consume = useCallback((ids: Set<number>) => {
+    setRows(current => current.filter(row => !ids.has(row.id)));
   }, []);
 
   return {
-    rows, stage, clear, dismissReady,
+    rows, stage, clear, consume,
     cancel,
     remove: (id: number) => {
       cancel(id);
@@ -132,10 +130,7 @@ export function FileTransferRows({ transfer, onReady, disabled = false }: {
 }) {
   const { locale } = useLanguage();
   const t = (fa: string, en: string) => locale === "fa" ? fa : en;
-  const [preview, setPreview] = useState<number>();
-  const [focused, setFocused] = useState<number>();
-  const [hovered, setHovered] = useState<number>();
-  const { rows, dismissReady } = transfer;
+  const { rows, consume } = transfer;
   const delivered = useRef(new Set<number>());
   useEffect(() => {
     const currentIds = new Set(rows.map(row => row.id));
@@ -143,28 +138,18 @@ export function FileTransferRows({ transfer, onReady, disabled = false }: {
     if (disabled || rows.some(row => row.status === "reading" || row.status === "queued")) return;
     const ready = rows.filter(row => (row.status === "ready" || row.status === "skipped") && !delivered.current.has(row.id));
     if (!ready.length) return;
-    ready.forEach(row => delivered.current.add(row.id));
+    const ids = new Set(ready.map(row => row.id));
+    ids.forEach(id => delivered.current.add(id));
+    consume(ids);
     onReady(ready.map(row => ({ file: row.file })));
-  }, [disabled, onReady, rows]);
-  useEffect(() => {
-    const duration = window.matchMedia?.("(width < 640px)").matches ? 1400 : 2800;
-    const timers = rows
-      .filter(row => row.status === "ready" && delivered.current.has(row.id) &&
-        row.id !== preview && row.id !== focused && row.id !== hovered)
-      .map(row => window.setTimeout(() => dismissReady(row.id), duration));
-    return () => timers.forEach(timer => window.clearTimeout(timer));
-  }, [dismissReady, disabled, focused, hovered, preview, rows]);
-  if (!rows.some(row => row.status !== "skipped")) return null;
-  return <div className="file-transfer-list space-y-3">
+  }, [consume, disabled, onReady, rows]);
+
+  const visibleRows = rows.filter(row => row.status !== "skipped");
+  if (!visibleRows.length) return null;
+  return <div className="file-transfer-list">
     <ul className="space-y-2">
-      {rows.filter(row => row.status !== "skipped").map(row => <li key={row.id} className="inline-transfer m-0"
-        data-status={row.status === "failed" || row.status === "invalid" ? "error" : row.status}
-        onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(row.id); }}
-        onPointerLeave={() => setHovered(value => value === row.id ? undefined : value)}
-        onFocus={() => setFocused(row.id)}
-        onBlur={event => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(value => value === row.id ? undefined : value);
-        }}>
+      {visibleRows.map(row => <li key={row.id} className="inline-transfer m-0"
+        data-status={row.status === "failed" || row.status === "invalid" ? "error" : row.status}>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <bdi className="min-w-0 break-all font-semibold">{row.file.name}</bdi>
           <span dir="ltr">{byteSize(row.loaded)} / {byteSize(row.file.size)}</span>
@@ -182,42 +167,13 @@ export function FileTransferRows({ transfer, onReady, disabled = false }: {
           {(row.status === "reading" || row.status === "queued") && <button type="button" className="ai-button" onClick={() => transfer.cancel(row.id)}>{t("لغو", "Cancel")}</button>}
           {(row.status === "failed" || row.status === "cancelled") && <button type="button" className="ai-button"
             onClick={() => transfer.retry(row)}>{t("تلاش دوباره", "Retry")}</button>}
-          {row.status === "ready" && <button type="button" className="ai-button" aria-expanded={preview === row.id}
-            onClick={() => setPreview(preview === row.id ? undefined : row.id)}>{t("پیش‌نمایش", "Preview")}</button>}
-          <button type="button" className="ai-button" disabled={disabled} onClick={() => transfer.remove(row.id)}>{row.status === "ready" ? t("بستن ردیف", "Dismiss") : t("حذف", "Remove")}</button>
+          {(row.status === "failed" || row.status === "cancelled" || row.status === "invalid") && (
+            <button type="button" className="ai-button" onClick={() => transfer.remove(row.id)}>{t("حذف", "Remove")}</button>
+          )}
         </div>
-        {preview === row.id && <FilePreview row={row} />}
       </li>)}
     </ul>
   </div>;
-}
-
-function FilePreview({ row }: { row: Row }) {
-  const { locale } = useLanguage();
-  const type = row.file.type;
-  // Do not embed active documents such as HTML or SVG from local files.
-  const media = /^(?:image\/(?:png|jpeg|gif|webp|avif|bmp)|audio\/[\w.+-]+|video\/[\w.+-]+)$/.test(type);
-  const [url, setUrl] = useState("");
-  const [text, setText] = useState<string>();
-  useEffect(() => {
-    if (!TEXT_TYPES.test(row.file.name)) return;
-    let active = true;
-    void row.file.slice(0, 4096).arrayBuffer().then(buffer => { if (active) setText(decodeText(buffer)); }).catch(() => {});
-    return () => { active = false; };
-  }, [row.file]);
-  useEffect(() => {
-    if (!media) return;
-    const objectUrl = URL.createObjectURL(row.file);
-    const timer = setTimeout(() => setUrl(objectUrl), 0);
-    return () => { clearTimeout(timer); URL.revokeObjectURL(objectUrl); };
-  }, [media, row.file]);
-  if (media && !url) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  if (type.startsWith("image/") && media) return <img src={url} alt={row.file.name} className="mt-2 max-h-52 max-w-full object-contain" />;
-  if (type.startsWith("audio/") && media) return <audio className="mt-2 w-full" src={url} controls preload="metadata" />;
-  if (type.startsWith("video/") && media) return <video className="mt-2 max-h-52 max-w-full" src={url} controls preload="metadata" />;
-  if (text !== undefined) return <pre dir="auto" className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded border border-[var(--app-border)] p-3">{text}</pre>;
-  return <p className="mt-2 text-sm">{locale === "fa" ? "پیش‌نمایش محتوای این قالب در دسترس نیست." : "Content preview is unavailable for this format."} <bdi>{row.file.name}</bdi></p>;
 }
 
 export default function FileTransfer({ accept, multiple, directory, disabled, validate, onReady, children, compact = false, pickerLabel }: {
@@ -238,7 +194,7 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   return <div className="space-y-3" data-activity-area="upload">
-    <div data-file-control="drop" data-compact={compact || undefined} data-dragging={dragging || undefined} data-disabled={disabled || undefined}
+    <div data-file-transfer-picker={transfer.rows.some(row => row.status !== "skipped") ? "replaced" : undefined} data-file-control="drop" data-compact={compact || undefined} data-dragging={dragging || undefined} data-disabled={disabled || undefined}
       onDragOver={event => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();

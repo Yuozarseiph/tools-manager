@@ -3,7 +3,6 @@ import { AccessibleInput, AccessibleTextarea } from "@/components/ui/AccessibleC
 
 import { FormEvent, useRef, useState } from "react";
 import Link from "@/components/common/LocalizedLink";
-import emailjs from "@emailjs/browser";
 import {
   ArrowLeft,
   ArrowRight,
@@ -73,24 +72,23 @@ export default function ContactPage() {
 
     if (!formRef.current || status === "sending") return;
 
-    const serviceID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const templateID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceID || !templateID || !publicKey) {
-      setStatus("error");
-      return;
-    }
-
     setStatus("sending");
 
     try {
-      await emailjs.sendForm(
-        serviceID,
-        templateID,
-        formRef.current,
-        publicKey,
-      );
+      const website =
+        (new FormData(formRef.current).get("website") as string) || "";
+      const res = await fetch("/api/contact.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.user_name,
+          email: form.user_email,
+          message: form.message,
+          website,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error("send failed");
 
       setForm({
         user_name: "",
@@ -222,14 +220,20 @@ export default function ContactPage() {
                   />
                   <SocialLink
                     icon={Instagram}
-                    href="https://instagram.com/yousefshaker.dev"
+                    href="https://instagram.com/qodeforgeofficial"
                     label="Instagram"
                     theme={theme}
                   />
                   <SocialLink
                     icon={TelegramIcon}
-                    href="https://t.me/developer_iranain"
-                    label="Telegram"
+                    href="https://t.me/qodeforge"
+                    label={isFa ? "کانال تلگرام" : "Telegram channel"}
+                    theme={theme}
+                  />
+                  <SocialLink
+                    icon={TelegramIcon}
+                    href="https://t.me/qodeforgebot"
+                    label={isFa ? "ربات تلگرام" : "Telegram bot"}
                     theme={theme}
                   />
                 </div>
@@ -284,6 +288,14 @@ export default function ContactPage() {
                   </h2>
                 </div>
 
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="space-y-5">
                   <FormField
                     id="contact-name"

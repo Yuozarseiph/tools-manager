@@ -140,7 +140,7 @@ export default function ImageToPdfConverter() {
     >
       {/* بخش آپلود از دیوایس */}
       <div
-        className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors duration-300 cursor-pointer ${colors.border} hover:border-opacity-70`}
+        data-file-drop-area className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors duration-300 cursor-pointer ${colors.border} hover:border-opacity-70`}
       >
         <QueuedFileInput
           accept="image/*"

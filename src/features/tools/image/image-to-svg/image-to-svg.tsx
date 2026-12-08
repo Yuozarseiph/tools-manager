@@ -272,7 +272,7 @@ export default function ImageToSvgConverter() {
 
             {/* باکس آپلود */}
             <div
-              className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300 ${theme.border} hover:opacity-80`}
+              data-file-drop-area className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300 ${theme.border} hover:opacity-80`}
             >
               <QueuedFileInput
                 accept="image/*,.jpg,.jpeg,.png,.webp"

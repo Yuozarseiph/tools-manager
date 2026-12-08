@@ -107,7 +107,6 @@ try {
 console.log("Processing checks passed: safe HTML/Markdown, PPTX CSS/RTL/links/lists/code/merges, UTF-16 BOM, single native file reads, streamed download bytes, known/unknown/manifest totals, cancellation and HTTP errors.");
 
 const uploadDom = new JSDOM("<div id='root'></div>", { url: "http://localhost:3000/en" });
-uploadDom.window.matchMedia = query => ({ matches: query === "(width < 640px)" });
 globalThis.window = uploadDom.window;
 globalThis.document = uploadDom.window.document;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -137,6 +136,7 @@ Object.defineProperty(event, "dataTransfer", { value: { files: [fileA, fileB] } 
 await act(async () => { drop.dispatchEvent(event); });
 assert.equal(document.querySelectorAll(".file-transfer-list li").length, 2);
 assert.equal(document.querySelectorAll(".file-transfer-list progress").length, 2);
+assert.equal(drop.dataset.fileTransferPicker, "replaced");
 assert.equal(received.length, 0, "a batch is handed off once its pending reads are settled");
 await act(async () => document.querySelector('.file-transfer-list li button').click());
 assert.equal(received.join(","), "beta.txt", "cancelling one file must preserve the other");
@@ -149,11 +149,49 @@ await act(async () => {
   reads[1].close();
 });
 assert.equal(received.join(","), "beta.txt,alpha.txt");
-await act(async () => [...alpha.querySelectorAll("button")].find(button => button.textContent === "Dismiss").click());
-assert.equal(document.querySelectorAll(".file-transfer-list li").length, 1);
-assert(!document.body.textContent.includes("Use ready files"));
-await act(async () => { await new Promise(resolve => setTimeout(resolve, 1550)); });
-assert.equal(document.querySelectorAll(".file-transfer-list li").length, 0, "ready status should clear automatically on mobile");
+assert.equal(document.querySelectorAll(".file-transfer-list li").length, 0, "delivered files leave the transfer UI immediately");
+assert.equal(drop.dataset.fileTransferPicker, undefined);
 await act(async () => uploadRoot.unmount());
+const { default: QueuedFileInput } = load("src/components/ui/QueuedFileInput.tsx", {
+  Event: uploadDom.window.Event,
+  window: uploadDom.window,
+  document: uploadDom.window.document,
+  require: name => name === "./FileTransfer" ? uploadWidgets : require(name),
+});
+const queuedRoot = createRoot(document.getElementById("root"));
+for (const wholeArea of [false, true]) {
+  const file = new uploadDom.window.File(["test"], "sample.txt", { type: "text/plain" });
+  file.stream = () => new ReadableStream();
+  let parentDrops = 0;
+  await act(async () => queuedRoot.render(h("main", { onDrop: () => { parentDrops += 1; } },
+    h("div", wholeArea ? { "data-file-drop-area": true } : {},
+      h(QueuedFileInput, { key: String(wholeArea), id: "fixture-input", accept: ".txt" }),
+      h("label", { htmlFor: "fixture-input" }, "Choose file"),
+    ),
+  )));
+  const input = document.getElementById("fixture-input");
+  // JSDOM lacks a DataTransfer constructor, so supply the dropped list at the input boundary.
+  let files;
+  Object.defineProperty(input, "files", { get: () => files, set: value => { files = value; } });
+  const dragTarget = document.querySelector(wholeArea ? "[data-file-drop-area]" : "label");
+  const dragover = new uploadDom.window.Event("dragover", { bubbles: true, cancelable: true });
+  Object.defineProperty(dragover, "dataTransfer", { value: { types: ["Files"] } });
+  assert.equal(dragTarget.dispatchEvent(dragover), false, "the upload surface should accept a drag");
+  assert.equal(dragTarget.dataset.dragging, "true", "holding files over the picker should activate its drop hint");
+  dragTarget.dispatchEvent(new uploadDom.window.MouseEvent("dragleave", { bubbles: true }));
+  assert.equal(dragTarget.dataset.dragging, undefined, "leaving the picker should clear its drop hint");
+  dragTarget.dispatchEvent(dragover);
+  const fileDrop = new uploadDom.window.Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(fileDrop, "dataTransfer", { value: { files: [file] } });
+  await act(async () => dragTarget.dispatchEvent(fileDrop));
+  assert.equal(fileDrop.defaultPrevented, true);
+  assert.equal(dragTarget.dataset.dragging, undefined, "dropping files should clear the drop hint");
+  assert.equal(parentDrops, 0, "the drop must be handled only once");
+  assert.equal(dragTarget.dataset.fileTransferPicker, "replaced");
+  assert.equal(document.querySelectorAll(".file-transfer-list li").length, 1);
+  assert(document.querySelector(".file-transfer-list").textContent.includes(file.name));
+}
+await act(async () => queuedRoot.unmount());
+
 uploadDom.window.close();
-console.log("Transfer UX passed: independent file progress, drop handling, cancellation, retry, dismissal and automatic batch delivery and faster mobile dismissal.");
+console.log("Transfer UX passed: independent file progress, drops on associated labels and upload areas, cancellation, retry, picker replacement and immediate handoff.");

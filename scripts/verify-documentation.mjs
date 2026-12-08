@@ -39,7 +39,7 @@ assert.equal(new Intl.DateTimeFormat('fa-IR',{calendar:'persian',year:'numeric',
 const {TOOLS}=load('src/config/tools.ts'), {guideData}=load('src/lib/seo/tool-guide.ts');
 const {toolMarkdown}=load('src/lib/seo/tool-markdown.ts'), {interfaceContent,hasNamedDownload}=load('src/content/docs/interface.content.ts');
 const {getDocumentationEntries}=load('src/content/docs/entries.ts');
-assert.equal(TOOLS.length,51);assert(!TOOLS.some(t=>['ip-checker','user-agent'].includes(t.id)||t.category==='system'));
+assert.equal(TOOLS.length,52);assert(!TOOLS.some(t=>['ip-checker','user-agent'].includes(t.id)||t.category==='system'));
 for(const locale of ['fa','en']) {
  const docs=getDocumentationEntries(locale);
  assert.equal(docs.length,TOOLS.length);assert.equal(new Set(docs.map(doc=>doc.id)).size,TOOLS.length);

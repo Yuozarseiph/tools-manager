@@ -9,18 +9,21 @@
         "items": [
           "Four new AI tools: input preparation, response review, output extraction, and prompt building with reusable templates.",
           "Seven tools for preparing content for AI: convert files and chats to Markdown, bundle project files, clean and split text, compare text, and redact sensitive information.",
-          "Gerdali is now available from the tool catalogue."
+          "Gerdali is now available from the tool catalogue.",
+          "Forge Send is now in the catalogue, with a home page shortcut for sending files, folders, and text between devices."
         ]
       },
       {
         "category": "improved",
         "items": [
           "The code editor supports multiple files, project search, quick file navigation, and full-screen editing.",
-          "On mobile, choose a compact list, detailed list, one column, or two columns. Dialogs animate gently when they open and close.",
+          "Browse tools in a responsive grid or list. Tools are grouped by category by default and can also be sorted by name or pinned first.",
+          "Dialogs animate gently when they open and close.",
           "Choose an output filename before downloading. File-reading and processing progress appears in the tool.",
           "HTML and Markdown to PowerPoint exports handle Persian text and tables better, with controls for fonts, text direction, and slide notes.",
           "Improved contrast in light and dark modes, keyboard navigation, and Persian calendar support in the Persian interface.",
           "Files enter tools automatically when selected or dropped. Each file has its own progress, cancellation, retry, and preview controls beside the input.",
+          "Expanded drag-and-drop support to additional file inputs, including document converters and the image editor.",
           "Initial engine downloads show their progress. Public engine files are saved in the browser for reuse and can be removed."
         ]
       },

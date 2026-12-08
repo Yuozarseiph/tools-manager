@@ -30,42 +30,70 @@ export default function QueuedFileInput({ ref, onChange, multiple, accept, disab
   fieldLabel, hasVisibleLabel, skipRead, ...props }: FileInputProps) {
   const input = useRef<HTMLInputElement | null>(null);
   const forwarding = useRef(false);
-  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [placement, setPlacement] = useState<{ host: HTMLElement; picker: HTMLElement } | null>(null);
   const transfer = useFileTransfer({ multiple: multiple || props.webkitdirectory !== undefined, validate: file => matchesAccept(file, accept), skipRead });
   useEffect(() => {
     const element = input.current;
     if (!element) return;
     const target = element.dataset.fileTarget;
-    const scope = element.closest(".ai-workspace, .tool-layout-shell, main");
+    const scope = element.closest("[role=dialog], .ai-workspace, .tool-layout-shell, main");
     const configured = target && scope ? Array.from(scope.querySelectorAll<HTMLElement>("[data-file-target]"))
       .find(item => item !== element && item.dataset.fileTarget === target && !item.matches("input")) : undefined;
-    const anchor = element.closest("label") ?? configured ?? element;
+    const anchor = element.labels?.[0] ?? configured ?? element;
+    const dropSurface = element.closest<HTMLElement>("[data-file-drop-area]") ?? anchor;
     // Existing drop surfaces already forward their drops through this input.
-    const attachDrop = anchor === element || anchor.matches("label") || anchor.dataset.fileControl !== "drop";
+    const attachDrop = dropSurface.dataset.fileControl !== "drop";
+    function clearDrag() {
+      delete dropSurface.dataset.dragging;
+    }
     function allowDrop(event: DragEvent) {
-      if (!element?.disabled && event.dataTransfer?.types.includes("Files")) event.preventDefault();
+      if (element?.disabled || !event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      dropSurface.dataset.dragging = "true";
+    }
+    function leaveDrop(event: DragEvent) {
+      if (!dropSurface.contains(event.relatedTarget as Node | null)) clearDrag();
     }
     function drop(event: DragEvent) {
+      clearDrag();
       if (!event.dataTransfer?.files.length || !element || element.disabled) return;
       event.preventDefault();
+      event.stopPropagation();
       stageDroppedFiles(element, event.dataTransfer.files);
     }
-    if (attachDrop) {
-      anchor.addEventListener("dragover", allowDrop);
-      anchor.addEventListener("drop", drop);
-    }
+    dropSurface.addEventListener("dragover", allowDrop);
+    dropSurface.addEventListener("dragleave", leaveDrop);
+    window.addEventListener("drop", clearDrag, true);
+    window.addEventListener("dragend", clearDrag);
+    if (attachDrop) dropSurface.addEventListener("drop", drop);
     const container = document.createElement("div");
     container.className = "file-transfer-host";
-    anchor.after(container);
+    const area = element.closest<HTMLElement>("[data-file-drop-area]");
+    // Marked areas and explicit dropzones can be replaced as a unit.
+    // Keep an ordinary inline picker in its original layout.
+    const picker = area ?? (anchor.dataset.fileControl === "drop" ? anchor : undefined);
+    const surface = picker ?? anchor;
+    surface.after(container);
     // The host lives outside a containing label, so row controls do not reopen the picker.
-    const timer = setTimeout(() => setHost(container), 0);
+    const timer = setTimeout(() => setPlacement({ host: container, picker: surface }), 0);
     return () => {
       clearTimeout(timer);
-      anchor.removeEventListener("dragover", allowDrop);
-      anchor.removeEventListener("drop", drop);
+      dropSurface.removeEventListener("dragover", allowDrop);
+      dropSurface.removeEventListener("dragleave", leaveDrop);
+      dropSurface.removeEventListener("drop", drop);
+      window.removeEventListener("drop", clearDrag, true);
+      window.removeEventListener("dragend", clearDrag);
+      clearDrag();
       container.remove();
     };
   }, []);
+
+  const hasRows = transfer.rows.some(row => row.status !== "skipped");
+  useEffect(() => {
+    if (!placement || !hasRows) return;
+    placement.picker.dataset.fileTransferPicker = "replaced";
+    return () => { delete placement.picker.dataset.fileTransferPicker; };
+  }, [hasRows, placement]);
 
   return <>
     <input {...props} ref={node => {
@@ -80,7 +108,7 @@ export default function QueuedFileInput({ ref, onChange, multiple, accept, disab
         if (event.currentTarget.files?.length) transfer.stage(event.currentTarget.files);
         event.currentTarget.value = "";
       }} />
-    {host && createPortal(<div onClick={event => event.stopPropagation()}>
+    {placement && createPortal(<div onClick={event => event.stopPropagation()}>
       <FileTransferRows transfer={transfer} disabled={disabled} onReady={files => {
         const element = input.current;
         if (!element) return;
@@ -93,7 +121,7 @@ export default function QueuedFileInput({ ref, onChange, multiple, accept, disab
           element.value = "";
         } finally { forwarding.current = false; }
       }} />
-    </div>, host)}
+    </div>, placement.host)}
   </>;
 }
 

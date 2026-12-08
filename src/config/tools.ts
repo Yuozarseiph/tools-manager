@@ -29,6 +29,7 @@ import {
   Gamepad,
   Code2,
   FileImage,
+  Send,
   StretchVertical,
 } from "lucide-react";
 
@@ -140,6 +141,14 @@ export const TOOLS: Tool[] = [
     badgeKey: "tools.items.sensitive-data-redactor.badge",
   },
   // ─── پرکاربردترین ابزارها برای عموم ───
+  {
+    id: "send-forge",
+    Icon: Send,
+    href: "https://send.qodeforge.ir/",
+    status: "active",
+    category: "utility",
+    badgeKey: "tools.items.send-forge.badge",
+  },
   {
     id: "image-compressor",
     Icon: Minimize2,

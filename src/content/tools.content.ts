@@ -33,6 +33,12 @@ export const toolsContent = {
     loadMore: "نمایش ابزارهای بیشتر",
     items: {
       ...aiToolsContent("fa"),
+      "send-forge": {
+        title: "Forge Send — اشتراک‌گذاری سریع فایل",
+        description:
+          "انتقال مستقیم فایل، پوشه و متن بین مرورگر و دستگاه‌های هم‌شبکه با پروتکل WebRTC و سازگار با LocalSend بدون ذخیره در سرور.",
+        badge: "جدید",
+      },
       "code-editor": {
         title: "ویرایشگر کد آنلاین",
         description:
@@ -300,6 +306,12 @@ export const toolsContent = {
     loadMore: "Show more tools",
     items: {
       ...aiToolsContent("en"),
+      "send-forge": {
+        title: "Forge Send — Local File Transfer",
+        description:
+          "Send files, folders and text directly between browsers and LocalSend-compatible devices on the same network over WebRTC.",
+        badge: "New",
+      },
       "code-editor": {
         title: "Online Code Editor",
         description:

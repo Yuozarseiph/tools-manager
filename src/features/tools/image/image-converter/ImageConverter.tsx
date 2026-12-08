@@ -307,6 +307,8 @@ export default function ImageConverter() {
             {content.ui.upload.counterSuffix})
           </button>
 
+          {fileQueue}
+
           {/* تنظیمات فرمت */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 justify-center">

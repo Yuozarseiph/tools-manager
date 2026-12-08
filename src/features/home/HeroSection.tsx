@@ -1,15 +1,20 @@
 "use client";
 
-import { ArrowDown, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpLeft, ArrowUpRight, FolderUp, Send, ShieldCheck } from "lucide-react";
 
 import { useLanguage } from "@/providers/LanguageContext";
+import { TOOLS } from "@/config/tools";
 import { homeContent } from "@/content/home.content";
 import { useThemeColors } from "@/hooks/useThemeColors";
+
+const forgeSend = TOOLS.find(({ id }) => id === "send-forge");
 
 export default function HeroSection() {
   const theme = useThemeColors();
   const { locale } = useLanguage();
   const content = homeContent[locale];
+  const ExternalArrow = locale === "fa" ? ArrowUpLeft : ArrowUpRight;
+  const shortcutClass = `ui-control group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-semibold sm:px-4 sm:text-sm ${theme.card} ${theme.text}`;
 
   const scrollToTools = () => {
     document
@@ -44,6 +49,21 @@ export default function HeroSection() {
             {content.hero.primaryAction}
             <ArrowDown size={17} aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="mx-auto mt-3 flex flex-wrap justify-center gap-2">
+          <a href="https://t.me/QodeForgeBot" target="_blank" rel="noopener noreferrer" className={shortcutClass}>
+            <Send size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
+            {content.hero.telegramAction}
+            <ExternalArrow size={13} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
+          </a>
+          {forgeSend && (
+            <a href={forgeSend.href} className={shortcutClass}>
+              <FolderUp size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
+              <bdi>Forge Send</bdi>
+              <ExternalArrow size={13} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
+            </a>
+          )}
         </div>
 
         <div

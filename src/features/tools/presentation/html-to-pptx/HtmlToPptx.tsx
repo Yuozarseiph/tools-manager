@@ -458,7 +458,7 @@ export default function HtmlToPptxTool() {
         </div>
 
         {/* Upload */}
-        <div className="mb-4 p-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
+        <div data-file-drop-area className="mb-4 p-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
           <label className="flex items-center gap-2 text-xs sm:text-sm font-medium mb-1">
             <Upload className="w-4 h-4" />
             <span>{content.ui.upload.title}</span>

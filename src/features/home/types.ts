@@ -1,17 +1,6 @@
 // components/home/types.ts
 
-export type ToolsLayoutMode =
-  | "list-compact"
-  | "list-detail"
-  | "grid-1"
-  | "grid-2"
-  | "grid-3"
-  | "grid-4";
-export type MobileToolsLayoutMode = Exclude<ToolsLayoutMode, "grid-3" | "grid-4">;
-
-export function isMobileToolsLayout(layout: ToolsLayoutMode): layout is MobileToolsLayoutMode {
-  return layout === "list-compact" || layout === "list-detail" || layout === "grid-1" || layout === "grid-2";
-}
+export type ToolsLayoutMode = "grid" | "list";
 export type PinnedLayoutMode =
   | "horizontal-scroll"
   | "grid-small"
@@ -21,12 +10,11 @@ export type PinnedLayoutMode =
 
 export interface LayoutSettings {
   toolsLayout: ToolsLayoutMode;
-  mobileToolsLayout?: MobileToolsLayoutMode;
   pinnedLayout: PinnedLayoutMode;
 }
 
 export const DEFAULT_LAYOUT: LayoutSettings = {
-  toolsLayout: "grid-2",
+  toolsLayout: "grid",
   pinnedLayout: "grid-medium",
 };
 

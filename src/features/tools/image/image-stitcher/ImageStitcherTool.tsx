@@ -315,7 +315,7 @@ export default function ImageStitcherTool() {
       )}
 
       {/* Dropzone */}
-      <button data-file-target="inputRef" data-file-control="drop"
+      <button data-file-target="inputRef" data-file-control="drop" data-compact={items.length > 0 || undefined}
         type="button"
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => e.preventDefault()}
@@ -325,12 +325,18 @@ export default function ImageStitcherTool() {
         }}
         className={`w-full flex flex-col items-center justify-center gap-2 py-10 rounded-2xl border-2 border-dashed transition-colors ${theme.border} hover:border-[var(--app-accent)] ${theme.bg}`}
       >
-        <UploadCloud size={32} className={theme.accent} />
-        <span className={`font-bold ${theme.text}`}>{t.dropTitle}</span>
-        <span className={`text-xs ${theme.textMuted}`}>{t.dropHint}</span>
-        <span className={`text-xs ${theme.textMuted}`}>
-          {items.length}/{MAX}
-        </span>
+        {items.length ? (
+          <span className="ai-button">
+            <UploadCloud size={16} aria-hidden="true" />
+            {t.addImages} <bdi>{items.length}/{MAX}</bdi>
+          </span>
+        ) : (
+          <>
+            <UploadCloud size={32} className={theme.accent} aria-hidden="true" />
+            <span className={`font-bold ${theme.text}`}>{t.dropTitle}</span>
+            <span className={`text-xs ${theme.textMuted}`}>{t.dropHint}</span>
+          </>
+        )}
       </button>
 
       {notice && (
@@ -345,7 +351,7 @@ export default function ImageStitcherTool() {
           {items.map((it, i) => (
             <div
               key={it.id}
-              className={`flex items-center gap-3 p-2 rounded-xl border ${theme.border} ${theme.bg}`}
+              className={`flex flex-wrap items-center gap-2 p-2 rounded-xl border sm:flex-nowrap sm:gap-3 ${theme.border} ${theme.bg}`}
             >
               <span className={`w-6 text-center text-xs font-bold ${theme.textMuted}`}>
                 {i + 1}
@@ -366,7 +372,7 @@ export default function ImageStitcherTool() {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="ms-auto flex items-center gap-1 shrink-0">
                 <IconBtn
                   theme={theme}
                   title={t.moveUp}

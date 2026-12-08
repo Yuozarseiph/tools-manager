@@ -1,4 +1,5 @@
 "use client";
+import PanelDropdown from "@/components/ui/PanelDropdown";
 import QueuedFileInput from "@/components/ui/QueuedFileInput";
 import { usePanelPresence } from "@/hooks/usePanelPresence";
 
@@ -26,6 +27,7 @@ import {
   FileText,
   Gamepad2,
   Grid,
+  LayoutList,
   HelpCircle,
   Image as ImageIcon,
   Landmark,
@@ -55,7 +57,6 @@ import { LayoutControls } from "./LayoutControls";
 import { PinnedSection } from "./PinnedSection";
 import {
   DEFAULT_LAYOUT,
-  isMobileToolsLayout,
   LAYOUT_STORAGE_KEY,
   LayoutSettings,
   PinnedLayoutMode,
@@ -89,24 +90,15 @@ type ExportData = {
 const availableToolIds = new Set(TOOLS.map(tool => tool.id));
 const availablePins = (pins: unknown[]) => [...new Set(pins.filter((id): id is string => typeof id === "string" && availableToolIds.has(id)))];
 
-const getGridClass = (layout: ToolsLayoutMode): string => {
-  switch (layout) {
-    case "list-compact":
-      return "grid-cols-1 gap-2";
-    case "list-detail":
-      return "grid-cols-1 gap-3";
-    case "grid-1":
-      return "grid-cols-1 gap-3";
-    case "grid-2":
-      return "tools-grid-two grid-cols-2 gap-3";
-    case "grid-3":
-      return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3";
-    case "grid-4":
-      return "grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4";
-    default:
-      return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3";
-  }
-};
+const GRID_CLASS = "tools-grid-two grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4";
+const CATEGORY_PREVIEW_COUNT = 4;
+const SORT_OPTIONS = [
+  { id: "category", en: "Category", fa: "دسته‌بندی" },
+  { id: "name-asc", en: "Name (A–Z)", fa: "نام (صعودی)" },
+  { id: "name-desc", en: "Name (Z–A)", fa: "نام (نزولی)" },
+  { id: "pinned", en: "Pinned first", fa: "ابتدا پین‌شده‌ها" },
+] as const;
+type ToolSort = typeof SORT_OPTIONS[number]["id"];
 
 const ToolCard = memo(function ToolCard({
   tool,
@@ -125,11 +117,7 @@ const ToolCard = memo(function ToolCard({
   content: any;
   layout: ToolsLayoutMode;
 }) {
-  const list =
-    layout === "list-compact" ||
-    layout === "list-detail" ||
-    layout === "grid-1";
-  const compact = layout === "list-compact";
+  const list = layout === "list";
   const isRTL = locale === "fa";
 
   return (
@@ -138,8 +126,8 @@ const ToolCard = memo(function ToolCard({
     >
       <Link
         href={tool.href}
-        className={`flex h-full rounded-[20px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
-          list ? "items-start gap-3 p-4 pe-16" : "flex-col p-5"
+        className={`flex h-full rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
+          list ? "items-start gap-3 p-3 pe-16 sm:p-4 sm:pe-16" : "flex-col p-5"
         } ${
           tool.status === "coming-soon"
             ? "pointer-events-none opacity-50 grayscale"
@@ -159,11 +147,11 @@ const ToolCard = memo(function ToolCard({
 
         <div className={`tool-card-copy min-w-0 flex-1 ${list ? "" : "mt-4"}`}>
           <div className="flex min-w-0 flex-col items-start gap-2">
-            <h2
-              className={`min-w-0 text-base font-bold leading-7 ${theme.text}`}
+            <h3
+              className={`min-w-0 break-words text-base font-bold leading-7 ${theme.text}`}
             >
               {tool.title}
-            </h2>
+            </h3>
 
             {content.categories[tool.category] && (
               <span
@@ -174,15 +162,13 @@ const ToolCard = memo(function ToolCard({
             )}
           </div>
 
-          {!compact && (
-            <p
+          <p
               className={`mt-3 text-sm leading-7 ${theme.textMuted} ${
                 list ? "" : "line-clamp-3"
               }`}
             >
               {tool.description}
-            </p>
-          )}
+          </p>
         </div>
 
         {!list && (
@@ -238,7 +224,8 @@ export default function ToolsGrid() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(TOOLS.length);
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set());
+  const [sort, setSort] = useState<ToolSort>("category");
   const [pinnedTools, setPinnedTools] = useState<string[]>([]);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -249,10 +236,7 @@ export default function ToolsGrid() {
   const [layoutSettings, setLayoutSettings] =
     useState<LayoutSettings>(DEFAULT_LAYOUT);
   const [mobile, setMobile] = useState(false);
-  const desktopLayout = layoutSettings.toolsLayout;
-  const mobileLayout = layoutSettings.mobileToolsLayout ??
-    (isMobileToolsLayout(desktopLayout) ? desktopLayout : "grid-2");
-  const toolsLayout = mobile ? mobileLayout : desktopLayout;
+  const toolsLayout = layoutSettings.toolsLayout;
 
   useEffect(() => {
     const query = window.matchMedia("(width < 640px)");
@@ -297,7 +281,15 @@ export default function ToolsGrid() {
   useEffect(() => {
     try {
       const savedLayout = localStorage.getItem(LAYOUT_STORAGE_KEY);
-      if (savedLayout) setLayoutSettings(JSON.parse(savedLayout));
+      if (savedLayout) {
+        const saved = JSON.parse(savedLayout);
+        const previousLayout = saved.toolsLayout;
+        setLayoutSettings({
+          ...DEFAULT_LAYOUT,
+          pinnedLayout: saved.pinnedLayout ?? DEFAULT_LAYOUT.pinnedLayout,
+          toolsLayout: typeof previousLayout === "string" && (previousLayout.startsWith("list") || previousLayout === "grid-1") ? "list" : "grid",
+        });
+      }
 
       const savedPins = localStorage.getItem("tm_pinned_tools");
       if (savedPins) {
@@ -332,18 +324,12 @@ export default function ToolsGrid() {
   const handleToolsLayoutChange = useCallback(
     (layout: ToolsLayoutMode) => {
       setLayoutSettings((previous) => {
-        const next = { ...previous };
-        if (mobile) {
-          if (!isMobileToolsLayout(layout)) return previous;
-          next.mobileToolsLayout = layout;
-        } else {
-          next.toolsLayout = layout;
-        }
+        const next = { ...previous, toolsLayout: layout };
         saveLayoutSettings(next);
         return next;
       });
     },
-    [mobile, saveLayoutSettings],
+    [saveLayoutSettings],
   );
 
   const handlePinnedLayoutChange = useCallback(
@@ -354,7 +340,7 @@ export default function ToolsGrid() {
         return next;
       });
     },
-    [mobile, saveLayoutSettings],
+    [saveLayoutSettings],
   );
 
   const savePinnedTools = useCallback((pins: string[]) => {
@@ -452,7 +438,40 @@ export default function ToolsGrid() {
     return result;
   }, [searchQuery, activeCategory, toolsWithText]);
 
-  const visibleTools = filteredTools.slice(0, visibleCount);
+  const resultGroups = useMemo(() => {
+    const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+    const byName = (a: ToolWithText, b: ToolWithText) => collator.compare(a.title, b.title);
+    if (sort === "category") {
+      return CATEGORIES.flatMap(({ id, icon }) => {
+        if (id === "all") return [];
+        const tools = filteredTools.filter((tool) => tool.category === id);
+        return tools.length ? [{ id, icon, tools }] : [];
+      });
+    }
+    const pins = new Set(pinnedTools);
+    const tools = [...filteredTools].sort((a, b) => {
+      if (sort === "pinned") {
+        return Number(pins.has(b.id)) - Number(pins.has(a.id)) || byName(a, b);
+      }
+      return sort === "name-desc" ? byName(b, a) : byName(a, b);
+    });
+    return tools.length ? [{ id: "all" as const, icon: Grid, tools }] : [];
+  }, [filteredTools, locale, pinnedTools, sort]);
+
+  const previewCategories = activeCategory === "all" && !searchQuery.trim() && sort === "category";
+  const gridClass = `grid ${toolsLayout === "list" ? "grid-cols-1 gap-2" : GRID_CLASS}`;
+  const renderTool = (tool: ToolWithText) => (
+    <ToolCard
+      key={tool.id}
+      tool={tool}
+      isPinned={pinnedTools.includes(tool.id)}
+      onTogglePin={togglePin}
+      theme={theme}
+      locale={locale}
+      content={content}
+      layout={toolsLayout}
+    />
+  );
 
   const getExportData = useCallback(
     (): ExportData => ({
@@ -545,11 +564,8 @@ export default function ToolsGrid() {
         locale={locale}
         layoutControls={
           <LayoutControls
-            mode="pinned"
             mobile={mobile}
-            toolsLayout={toolsLayout}
             pinnedLayout={layoutSettings.pinnedLayout}
-            onToolsLayoutChange={handleToolsLayoutChange}
             onPinnedLayoutChange={handlePinnedLayoutChange}
             theme={theme}
             locale={locale}
@@ -582,7 +598,7 @@ export default function ToolsGrid() {
               placeholder={content.search.placeholder}
               onChange={(event) => {
                 setSearchQuery(event.target.value);
-                setVisibleCount(TOOLS.length);
+
               }}
               className={`min-h-12 w-full rounded-[16px] border bg-transparent py-3 text-sm outline-none transition-colors focus:border-[var(--app-accent)] focus:ring-4 focus:ring-[var(--app-ring)] ${
                 isRTL ? "pl-11 pr-11" : "pl-11 pr-11"
@@ -604,17 +620,6 @@ export default function ToolsGrid() {
             )}
         </div>
       <div className="tools-filters">
-        <LayoutControls
-          mode="tools"
-          mobile={mobile}
-          toolsLayout={toolsLayout}
-          pinnedLayout={layoutSettings.pinnedLayout}
-          onToolsLayoutChange={handleToolsLayoutChange}
-          onPinnedLayoutChange={handlePinnedLayoutChange}
-          theme={theme}
-          locale={locale}
-        />
-
         <div ref={categoryDropdownRef} className="relative">
             <button
               type="button"
@@ -677,7 +682,7 @@ export default function ToolsGrid() {
                         aria-checked={active}
                         onClick={() => {
                           setActiveCategory(category.id);
-                          setVisibleCount(TOOLS.length);
+
                           setShowCategoryDropdown(false);
                         }}
                         className={`flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-ring)] ${
@@ -703,6 +708,37 @@ export default function ToolsGrid() {
             )}
         </div>
 
+        <PanelDropdown
+          label={isRTL ? "مرتب‌سازی ابزارها" : "Sort tools"}
+          options={SORT_OPTIONS.map((option) => ({
+            value: option.id,
+            label: `${isRTL ? "مرتب‌سازی" : "Sort"} · ${option[locale]}`,
+          }))}
+          value={sort}
+          onChange={(value) => {
+            const option = SORT_OPTIONS.find(({ id }) => id === value);
+            if (option) setSort(option.id);
+          }}
+          className="tools-sort-trigger min-h-12"
+        />
+        <div role="group" aria-label={isRTL ? "نمای ابزارها" : "Tools view"} className="flex gap-1">
+          {([{ id: "grid", icon: Grid }, { id: "list", icon: LayoutList }] as const).map(({ id, icon: Icon }) => {
+            const label = id === "grid" ? (isRTL ? "گرید" : "Grid") : (isRTL ? "لیست" : "List");
+            return (
+              <button
+                key={id}
+                type="button"
+                title={label}
+                aria-label={label}
+                aria-pressed={toolsLayout === id}
+                onClick={() => handleToolsLayoutChange(id)}
+                className={`ui-control flex h-12 w-12 items-center justify-center rounded-lg border ${toolsLayout === id ? `${theme.secondary} ${theme.accent}` : `${theme.card} ${theme.textMuted}`}`}
+              >
+                <Icon size={18} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
       </div>
       </div>
 
@@ -710,21 +746,60 @@ export default function ToolsGrid() {
         {filteredTools.length.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")} {locale === "fa" ? "ابزار در دسترس" : "tools available"}
       </p>
 
-      <div className={`grid ${getGridClass(toolsLayout)}`}>
-        {visibleTools.length > 0 ? (
-          visibleTools.map((tool) => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              isPinned={pinnedTools.includes(tool.id)}
-              onTogglePin={togglePin}
-              theme={theme}
-              locale={locale}
-              content={content}
-              layout={toolsLayout}
-            />
-          ))
-        ) : (
+      <div className="space-y-7">
+        {resultGroups.length ? resultGroups.map(({ id, icon: Icon, tools }) => {
+          const collapsible = previewCategories && tools.length > CATEGORY_PREVIEW_COUNT;
+          const expanded = expandedCategories.has(id);
+          const title = content.categories[id];
+          const disclosureId = `tools-category-more-${id}`;
+          const toggleLabel = expanded
+            ? (isRTL ? "نمایش کمتر" : "Show less")
+            : (isRTL ? "مشاهدهٔ بیشتر" : "Show more");
+
+          return (
+            <section key={id} aria-label={id === "all" ? (isRTL ? "نتایج ابزارها" : "Tool results") : undefined}
+              aria-labelledby={id === "all" ? undefined : `tools-category-${id}`}>
+              {id !== "all" && (
+                <div className={`mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2 border-b pb-2 ${theme.border}`}>
+                  <h2 id={`tools-category-${id}`} className={`flex items-center gap-2 text-base font-bold ${theme.text}`}>
+                    <Icon size={18} className={theme.accent} aria-hidden="true" />
+                    {title}
+                  </h2>
+                  {collapsible && (
+                    <button
+                      type="button"
+                      aria-controls={disclosureId}
+                      aria-expanded={expanded}
+                      aria-label={`${toggleLabel} · ${title}`}
+                      onClick={() => setExpandedCategories((previous) => {
+                        const next = new Set(previous);
+                        if (next.has(id)) next.delete(id);
+                        else next.add(id);
+                        return next;
+                      })}
+                      className={`ui-control ms-auto inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold ${theme.card} ${theme.text}`}
+                    >
+                      <span>{toggleLabel}</span>
+                      <ChevronDown size={16} aria-hidden="true" className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className={gridClass}>
+                {(collapsible ? tools.slice(0, CATEGORY_PREVIEW_COUNT) : tools).map(renderTool)}
+              </div>
+              {collapsible && (
+                <div id={disclosureId} className="panel-disclosure tools-category-disclosure" data-expanded={expanded} inert={!expanded}>
+                  <div className="panel-disclosure-clip">
+                    <div className={`${gridClass} pt-3 lg:pt-4`}>
+                      {tools.slice(CATEGORY_PREVIEW_COUNT).map(renderTool)}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          );
+        }) : (
           <div
             className={`col-span-full flex min-h-56 flex-col items-center justify-center rounded-[22px] border border-dashed px-5 text-center ${theme.border}`}
           >
@@ -745,18 +820,6 @@ export default function ToolsGrid() {
           </div>
         )}
       </div>
-
-      {visibleCount < filteredTools.length && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setVisibleCount((count) => count + 9)}
-            className={`min-h-12 rounded-full px-6 text-sm font-black text-white shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${theme.primary}`}
-          >
-            {content.loadMore}
-          </button>
-        </div>
-      )}
 
       {exportPresence.present && (
         <SettingsModal

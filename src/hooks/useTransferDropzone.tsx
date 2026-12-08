@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useDropzone, type DropEvent, type DropzoneOptions, type FileRejection } from "react-dropzone";
+import { useDropzone, type DropEvent, type DropzoneOptions, type DropzoneRootProps, type FileRejection } from "react-dropzone";
 import { FileTransferRows, useFileTransfer } from "../components/ui/FileTransfer";
 
 export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ...options }: DropzoneOptions) {
@@ -22,5 +22,13 @@ export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ..
     onDrop?.(files, current.rejected, current.event);
     onDropAccepted?.(files, current.event);
   }} />;
-  return { ...dropzone, fileQueue };
+  function getRootProps(props?: DropzoneRootProps) {
+    return {
+      ...dropzone.getRootProps(props),
+      "data-file-drop-area": true,
+      "data-dragging": dropzone.isDragActive && !options.disabled ? "true" : undefined,
+      "data-file-transfer-picker": transfer.rows.some(row => row.status !== "skipped") ? "replaced" : undefined,
+    };
+  }
+  return { ...dropzone, getRootProps, fileQueue };
 }

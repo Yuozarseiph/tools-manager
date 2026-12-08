@@ -391,7 +391,7 @@ export default function WordToPdfConverter() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)]">
           <div className="space-y-4">
             <div
-              className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300 ${theme.border} hover:opacity-80`}
+              data-file-drop-area className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-300 ${theme.border} hover:opacity-80`}
             >
               <QueuedFileInput
                 accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"

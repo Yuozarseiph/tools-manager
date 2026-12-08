@@ -9,7 +9,7 @@ export const contactContent = {
     },
     supportEmail: {
       title: "ایمیل پشتیبانی پروژه",
-      value: "Yousefshakerdev@gmail.com",
+      value: "support@qodeforge.ir",
     },
     helpBox: {
       title: "در چه مواردی می‌توانید با ما تماس بگیرید؟",
@@ -49,7 +49,7 @@ export const contactContent = {
     },
     supportEmail: {
       title: "Project support email",
-      value: "Yousefshakerdev@gmail.com",
+      value: "support@qodeforge.ir",
     },
     helpBox: {
       title: "How can you contact us?",
