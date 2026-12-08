@@ -1,64 +1,38 @@
-ToolsManager – Proprietary License
+QodeForge Proprietary Software License
+Product brand: XenonQode
+Official brand website: https://xenonqode.ir/
 
 Copyright (c) 2025 YUO ZAR SEIPH
 All rights reserved.
-Official brand website: https://yuozarseiph.top/
 
-1. Grant of License
+1. License grant
 
-You are granted a limited, non-exclusive, non-transferable, and revocable license to:
+The copyright holder grants you a limited, non-exclusive, non-transferable, and revocable license to download, install, and run QodeForge (the Software) on your own devices solely for personal and educational purposes.
 
-Download, install, and run this software ("Software") on your own devices;
+This license grants no other rights and transfers no ownership, title, or intellectual property rights. The copyright holder reserves all rights not expressly granted.
 
-Use the Software for personal and educational purposes only.
+2. Restrictions
 
-No other rights are granted under this License. This License does not transfer any ownership, title, or intellectual property rights in the Software to you.
+You may not:
 
-2. Prohibited Uses
-
-You MAY NOT, under any circumstances:
-
-Use the Software or any part thereof for any commercial purpose, including but not limited to:
-
-Selling the Software or providing access to it;
-
-Offering the Software as a paid, freemium, or ad-supported service;
-
-Using the Software in a product, service, or business that generates revenue directly or indirectly.
-
-Copy, fork, clone, publish, distribute, sublicense, lease, rent, or otherwise make available the Software or any part of it on any public or private platform, repository, website, marketplace, or network, except the original official repository controlled by the copyright holder.
-
-Modify, translate, adapt, reverse engineer, decompile, disassemble, or attempt to derive the source code or internal logic of the Software.
-
-Create derivative works based on the Software, or reuse any part of its source code, architecture, logic, workflows, or internal design in any other project, whether open-source or proprietary.
-
-Copy, imitate, or substantially reproduce the user interface (UI), visual design, layout, branding, or user experience (UX) of the Software in any form or implementation.
-
-Remove, obscure, modify, or alter any copyright notices, license terms, author information, or branding included in the Software.
-
-All rights not expressly granted in this License are strictly reserved by the copyright holder.
+- Use the Software or any part of it for a commercial purpose. This includes selling the Software or access to it, offering it through a paid, freemium, or ad-supported service, or using it in a product, service, or business that generates revenue directly or indirectly.
+- Copy, fork, clone, publish, distribute, sublicense, lease, rent, or otherwise make the Software or any part of it available on a public or private platform, repository, website, marketplace, or network. The exception is the original official repository under the copyright holder's control.
+- Modify, translate, adapt, reverse engineer, decompile, or disassemble the Software, or attempt to derive its source code or internal logic.
+- Create derivative works based on the Software or reuse its source code, architecture, logic, workflows, or internal design in any other project.
+- Copy, imitate, or substantially reproduce the Software's interface, visual design, layout, branding, or user experience in any form.
+- Remove, obscure, or alter any copyright notice, license terms, author information, or branding included with the Software.
 
 3. Contributions
 
-You MAY submit contributions (including but not limited to bug fixes, features, extensions, or translations) to the official repository through pull requests.
+You may submit contributions, including fixes, features, extensions, and translations, through pull requests to the official repository.
 
-By submitting a contribution ("Contribution"), you agree that:
+By submitting a contribution, you grant the copyright holder a worldwide, perpetual, irrevocable, royalty-free, and sublicensable license to use, reproduce, modify, merge, publish, distribute, and incorporate it into the Software. Your contribution gives you no ownership, license, or other rights in the Software. The copyright holder may provide attribution at their discretion. Attribution grants no legal, financial, or commercial rights. You may not use your contribution to create or distribute a competing product, fork, or derivative that violates this license.
 
-You grant the copyright holder a worldwide, perpetual, irrevocable, royalty-free, and sublicensable license to use, reproduce, modify, merge, publish, distribute, and incorporate your Contribution into the Software;
+4. Trademarks and branding
 
-You do not acquire any ownership, license, or rights in the Software as a result of your Contribution;
+This license grants no rights to use the trademarks, service marks, names, logos, domain names, or branding associated with QodeForge, XenonQode, or the copyright holder. Unauthorized use of those marks or branding is prohibited.
 
-Attribution (e.g., contributor credit) may be provided at the sole discretion of the copyright holder and does not grant any legal, financial, or commercial rights;
-
-You may not use your own Contribution as the basis for creating or distributing any competing product, fork, or derivative that violates this License.
-
-4. Trademarks
-
-This License does not grant you any rights to use any trademarks, service marks, names, logos, domain names, or branding associated with the Software or with YUO ZAR SEIPH.
-
-Any unauthorized use of branding or trademarks is strictly prohibited.
-
-5. No Warranty
+5. Warranty and liability
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 
@@ -66,14 +40,8 @@ IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHE
 
 6. Termination
 
-Any violation of this License will automatically and immediately terminate all rights granted to you.
+Any violation of this license automatically and immediately terminates all rights granted to you. Upon termination, you must stop using the Software and permanently delete all copies in your possession or control.
 
-Upon termination, you must:
+7. Governing law
 
-Cease all use of the Software;
-
-Permanently delete all copies in your possession or control.
-
-7. Governing Law
-
-This License shall be governed by and construed in accordance with the laws of the Netherlands, without regard to conflict of law principles.
+This license is governed by and construed in accordance with the laws of the Netherlands, without regard to conflict of law principles.

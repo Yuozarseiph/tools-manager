@@ -137,12 +137,7 @@ export default function AboutPage() {
                   {content.hero.badge}
                 </div>
 
-                <div
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold ${theme.border} ${theme.textMuted}`}
-                >
-                  <CircleCheck size={14} />
-                  XenonQode
-                </div>
+
               </div>
 
               <div className="max-w-3xl">
@@ -430,6 +425,27 @@ export default function AboutPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="license" aria-labelledby="about-license-title"
+          className={`mt-12 scroll-mt-24 rounded-lg border p-6 sm:p-8 ${theme.border} ${theme.card}`}>
+          <h2 id="about-license-title" className={`text-xl font-black sm:text-2xl ${theme.text}`}>
+            {content.license.title}
+          </h2>
+          <p className={`mt-3 max-w-3xl text-sm leading-7 ${theme.textMuted}`}>
+            {content.license.summary}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href="https://github.com/Yuozarseiph/tools-manager/blob/main/LICENSE"
+              className={`ui-control inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-bold ${theme.card} ${theme.text}`}>
+              <LockKeyhole size={16} aria-hidden="true" className={theme.accent} />
+              {content.license.action}
+            </a>
+            <a href="https://xenonqode.ir/"
+              className={`ui-control inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-bold ${theme.card} ${theme.text}`}>
+              {content.license.brandAction}
+            </a>
           </div>
         </section>
 
