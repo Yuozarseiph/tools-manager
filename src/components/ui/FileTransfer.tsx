@@ -11,10 +11,18 @@ type Row = {
 };
 const MAX_FILES = 300;
 
-export function useFileTransfer({ multiple = false, validate, skipRead }: {
+export function useFileTransfer({ multiple = false, validate, skipRead, disabled = false, onReady }: {
   multiple?: boolean; validate?: (file: File) => boolean; skipRead?: (file: File) => boolean;
-} = {}) {
+  disabled?: boolean; onReady: (files: ReadyFile[]) => void;
+}) {
   const [rows, setRows] = useState<Row[]>([]);
+  // The owner, not the animated/conditional queue view, owns delivery.
+  // Update this ref synchronously so stale renders cannot claim a file twice.
+  const currentRows = useRef<Row[]>([]);
+  const replaceRows = useCallback((transform: (current: Row[]) => Row[]) => {
+    currentRows.current = transform(currentRows.current);
+    setRows(currentRows.current);
+  }, []);
   const nextId = useRef(0);
   const pending = useRef(new Map<number, Row>());
   const readers = useRef(new Map<number, ReadableStreamDefaultReader<Uint8Array>>());
@@ -29,7 +37,7 @@ export function useFileTransfer({ multiple = false, validate, skipRead }: {
   }, []);
 
   function update(id: number, changes: Partial<Row>) {
-    setRows(current => current.map(row => row.id === id ? { ...row, ...changes } : row));
+    replaceRows(current => current.map(row => row.id === id ? { ...row, ...changes } : row));
   }
 
   function cancel(id: number) {
@@ -88,62 +96,59 @@ export function useFileTransfer({ multiple = false, validate, skipRead }: {
 
   function clear() {
     pending.current.clear();
-    for (const id of readers.current.keys()) cancel(id);
-    setRows([]);
+    const active = [...readers.current.values()];
+    readers.current.clear();
+    for (const reader of active) void reader.cancel().catch(() => {});
+    replaceRows(() => []);
   }
 
   function stage(files: FileList | File[], invalid: File[] = []) {
-    if (!files.length && !invalid.length) return;
+    if (disabled || (!files.length && !invalid.length)) return;
     if (!multiple) clear();
-    const remaining = multiple ? Math.max(0, MAX_FILES - rows.filter(row => row.status !== "ready" && row.status !== "skipped").length) : 1;
+    const remaining = multiple ? Math.max(0, MAX_FILES - currentRows.current.length) : 1;
     const added = [...Array.from(files, file => ({
       file, valid: validate?.(file) ?? true,
     })), ...invalid.map(file => ({ file, valid: false }))].slice(0, remaining)
       .map(({file, valid}): Row => ({ id: ++nextId.current, file, loaded: 0, status: !valid ? "invalid" : skipRead?.(file) ? "skipped" : "queued" }));
-    setRows(current => {
-      const active = current.some(row => row.status === "queued" || row.status === "reading");
-      const retained = active ? current : current.filter(row => row.status !== "ready" && row.status !== "skipped");
-      return [...retained, ...added];
-    });
+    replaceRows(current => [...current, ...added]);
     added.filter(row => row.status === "queued").forEach(enqueue);
   }
 
-  const consume = useCallback((ids: Set<number>) => {
-    setRows(current => current.filter(row => !ids.has(row.id)));
-  }, []);
+  // Claim completed files before notifying the tool. A queue view may be
+  // retained by AnimatePresence, remounted, or rendered more than once;
+  // none of those view lifecycles can replay this selection.
+  useEffect(() => {
+    if (disabled || rows !== currentRows.current) return;
+    const current = currentRows.current;
+    if (current.some(row => row.status === "reading" || row.status === "queued")) return;
+    const ready = current.filter(row => row.status === "ready" || row.status === "skipped");
+    if (!ready.length) return;
+    const ids = new Set(ready.map(row => row.id));
+    replaceRows(previous => previous.filter(row => !ids.has(row.id)));
+    onReady(ready.map(row => ({ file: row.file })));
+  }, [rows, disabled, onReady, replaceRows]);
 
   return {
-    rows, stage, clear, consume,
+    rows, stage, clear,
     cancel,
     remove: (id: number) => {
       cancel(id);
-      setRows(current => current.filter(row => row.id !== id));
+      replaceRows(current => current.filter(row => row.id !== id));
     },
-    retry: enqueue,
+    retry: (row: Row) => {
+      if (disabled) return;
+      const current = currentRows.current.find(item => item.id === row.id);
+      if (current && (current.status === "failed" || current.status === "cancelled")) enqueue(current);
+    },
   };
 }
 
-export function FileTransferRows({ transfer, onReady, disabled = false }: {
+export function FileTransferRows({ transfer }: {
   transfer: ReturnType<typeof useFileTransfer>;
-  onReady: (files: ReadyFile[]) => void;
-  disabled?: boolean;
 }) {
   const { locale } = useLanguage();
   const t = (fa: string, en: string) => locale === "fa" ? fa : en;
-  const { rows, consume } = transfer;
-  const delivered = useRef(new Set<number>());
-  useEffect(() => {
-    const currentIds = new Set(rows.map(row => row.id));
-    for (const id of delivered.current) if (!currentIds.has(id)) delivered.current.delete(id);
-    if (disabled || rows.some(row => row.status === "reading" || row.status === "queued")) return;
-    const ready = rows.filter(row => (row.status === "ready" || row.status === "skipped") && !delivered.current.has(row.id));
-    if (!ready.length) return;
-    const ids = new Set(ready.map(row => row.id));
-    ids.forEach(id => delivered.current.add(id));
-    consume(ids);
-    onReady(ready.map(row => ({ file: row.file })));
-  }, [consume, disabled, onReady, rows]);
-
+  const { rows } = transfer;
   const visibleRows = rows.filter(row => row.status !== "skipped");
   if (!visibleRows.length) return null;
   return <div className="file-transfer-list">
@@ -190,7 +195,7 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
   const id = useId();
   const { locale } = useLanguage();
   const t = (fa: string, en: string) => locale === "fa" ? fa : en;
-  const transfer = useFileTransfer({ multiple: multiple || directory, validate });
+  const transfer = useFileTransfer({ multiple: multiple || directory, validate, disabled, onReady });
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   return <div className="space-y-3" data-activity-area="upload">
@@ -217,6 +222,6 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
         multiple={directory || multiple} {...(directory ? { webkitdirectory: "" } : {})} disabled={disabled}
         onChange={event => { if (event.currentTarget.files) transfer.stage(event.currentTarget.files); event.currentTarget.value = ""; }} />
     </div>
-    <FileTransferRows transfer={transfer} onReady={onReady} disabled={disabled} />
+    <FileTransferRows transfer={transfer} />
   </div>;
 }

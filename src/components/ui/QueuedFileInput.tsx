@@ -31,7 +31,26 @@ export default function QueuedFileInput({ ref, onChange, multiple, accept, disab
   const input = useRef<HTMLInputElement | null>(null);
   const forwarding = useRef(false);
   const [placement, setPlacement] = useState<{ host: HTMLElement; picker: HTMLElement } | null>(null);
-  const transfer = useFileTransfer({ multiple: multiple || props.webkitdirectory !== undefined, validate: file => matchesAccept(file, accept), skipRead });
+  const transfer = useFileTransfer({
+    multiple: multiple || props.webkitdirectory !== undefined,
+    validate: file => matchesAccept(file, accept),
+    skipRead,
+    disabled,
+    onReady(files) {
+      const element = input.current;
+      if (!element || element.disabled) return;
+      const list = new DataTransfer();
+      files.forEach(({ file }) => list.items.add(file));
+      forwarding.current = true;
+      try {
+        element.files = list.files;
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+      } finally {
+        element.value = "";
+        forwarding.current = false;
+      }
+    },
+  });
   useEffect(() => {
     const element = input.current;
     if (!element) return;
@@ -109,18 +128,7 @@ export default function QueuedFileInput({ ref, onChange, multiple, accept, disab
         event.currentTarget.value = "";
       }} />
     {placement && createPortal(<div onClick={event => event.stopPropagation()}>
-      <FileTransferRows transfer={transfer} disabled={disabled} onReady={files => {
-        const element = input.current;
-        if (!element) return;
-        const list = new DataTransfer();
-        files.forEach(({ file }) => list.items.add(file));
-        forwarding.current = true;
-        try {
-          element.files = list.files;
-          element.dispatchEvent(new Event("change", { bubbles: true }));
-          element.value = "";
-        } finally { forwarding.current = false; }
-      }} />
+      <FileTransferRows transfer={transfer} />
     </div>, placement.host)}
   </>;
 }

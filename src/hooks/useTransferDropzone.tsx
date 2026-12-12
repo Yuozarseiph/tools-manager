@@ -5,8 +5,18 @@ import { useDropzone, type DropEvent, type DropzoneOptions, type DropzoneRootPro
 import { FileTransferRows, useFileTransfer } from "../components/ui/FileTransfer";
 
 export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ...options }: DropzoneOptions) {
-  const transfer = useFileTransfer({ multiple: options.multiple !== false && options.maxFiles !== 1 });
   const selection = useRef<{ event: DropEvent; rejected: FileRejection[] } | null>(null);
+  const transfer = useFileTransfer({
+    multiple: options.multiple !== false && options.maxFiles !== 1,
+    disabled: options.disabled,
+    onReady(ready) {
+      const current = selection.current;
+      if (!current) return;
+      const files = ready.map(item => item.file);
+      onDrop?.(files, current.rejected, current.event);
+      onDropAccepted?.(files, current.event);
+    },
+  });
   const dropzone = useDropzone({
     ...options,
     onDrop(accepted, rejected, event) {
@@ -15,13 +25,7 @@ export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ..
       if (rejected.length) onDropRejected?.(rejected, event);
     },
   });
-  const fileQueue = <FileTransferRows transfer={transfer} disabled={options.disabled} onReady={ready => {
-    const current = selection.current;
-    if (!current) return;
-    const files = ready.map(item => item.file);
-    onDrop?.(files, current.rejected, current.event);
-    onDropAccepted?.(files, current.event);
-  }} />;
+  const fileQueue = <FileTransferRows transfer={transfer} />;
   function getRootProps(props?: DropzoneRootProps) {
     return {
       ...dropzone.getRootProps(props),
