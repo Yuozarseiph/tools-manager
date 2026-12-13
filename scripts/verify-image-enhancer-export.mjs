@@ -7,7 +7,7 @@ import path from 'node:path';
 const source = 'public/runtime/image-enhancer-v1';
 const target = 'out/runtime/image-enhancer-v1';
 const models = ['realesr-general-x4v3.onnx', 'RealESRGAN_x4plus.onnx', 'RealESRGAN_x4plus_anime_6B.onnx'];
-const required = ['models.json', 'enhance-worker.mjs', 'ort.webgpu.bundle.min.mjs', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+const required = ['models.json', 'enhance-worker.mjs', 'MODEL-LICENSE.txt', 'ort.webgpu.bundle.min.mjs', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
 async function hash(file) {
   const h = createHash('sha256');
   for await (const chunk of createReadStream(file)) h.update(chunk);

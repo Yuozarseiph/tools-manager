@@ -1,4 +1,5 @@
-// Run once before dev/build in both projects. Models are downloaded by the developer, not the user.
+// Prepare generated public assets before dev/build, including on clean CI checkouts.
+// Commit scripts/assets/image-enhancer/; public/runtime/ may remain gitignored.
 import { mkdir, readFile, writeFile, copyFile, rename, rm, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -8,6 +9,14 @@ const names=['realesr-general-x4v3.onnx','RealESRGAN_x4plus.onnx','RealESRGAN_x4
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fetchOk=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(300000)});if(!r.ok)throw Error(`${r.status} ${url}`);return r;};
 await mkdir(dir,{recursive:true});
+// First-party worker and license are versioned source files, not downloaded runtime artifacts.
+// Always restore the current source, even if a cached public directory already exists.
+for (const name of ['enhance-worker.mjs', 'MODEL-LICENSE.txt']) {
+  const source = new URL(`./assets/image-enhancer/${name}`, import.meta.url);
+  try { await copyFile(source, path.join(dir,name)); }
+  catch (error) { throw new Error(`[enhancer] Cannot copy source asset ${name}; ensure scripts/assets/image-enhancer/ is committed to Git.`, { cause: error }); }
+}
+console.log('[enhancer] worker and license restored from versioned source');
 const pkg=JSON.parse(await readFile('node_modules/onnxruntime-web/package.json','utf8'));
 if(pkg.version!=='1.21.0')throw Error('Install onnxruntime-web@1.21.0 --save-exact before preparing.');
 const assets=await readdir(dist);
