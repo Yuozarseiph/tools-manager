@@ -24,7 +24,7 @@ export function networkNote(tool: Tool, locale: Locale): string {
   if (tool.href.endsWith("/code-editor")) return fa
     ? "فایل‌های ویرایشگر کد در Local Storage مرورگر ذخیره می‌شوند؛ برای حذف آن‌ها از امکانات پاک‌سازی ویرایشگر یا تنظیمات مرورگر استفاده کنید."
     : "The code editor saves its files in browser local storage. Clear them using the editor controls or browser settings.";
-  const remote = ["background-remover", "image-to-text", "audio-extractor"].includes(tool.href.split("/").pop()!);
+  const remote = ["background-remover", "image-enhancer", "image-to-text", "audio-extractor"].includes(tool.href.split("/").pop()!);
   return fa
     ? `پردازش ورودی در مرورگر انجام می‌شود.${remote ? " بارگذاری اولیه مدل‌ها، بسته‌های زبان یا موتور پردازش به اینترنت نیاز دارد." : ""} ورود آدرس اینترنتی فایل، دریافت منابع خارجی یا نمایش محتوای دارای لینک خارجی ممکن است درخواست شبکه ایجاد کند.`
     : `Input processing takes place in your browser.${remote ? " Initial model, language pack or processing engine downloads require internet access." : ""} Loading a file URL, external resources or content containing external links can make network requests.`;

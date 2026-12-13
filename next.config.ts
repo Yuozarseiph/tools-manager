@@ -28,6 +28,10 @@ const withPWA = require("@imbios/next-pwa")({
   // Large engines and OCR models are fetched on demand with measured progress.
   publicExcludes: ["!runtime/**/*"],
   runtimeCaching: [
+    // Models are cached explicitly by the enhancer, not by Workbox.
+    { urlPattern: /^https?:\/\/[^/]+\/runtime\/image-enhancer-v1\/[^/?]+\.onnx(?:\?.*)?$/, handler: "NetworkOnly" },
+    // Cache only runtime code and WASM after use for offline processing.
+    { urlPattern: /^https?:\/\/[^/]+\/runtime\/image-enhancer-v1\/[^/?]+\.(?:mjs|wasm)(?:\?.*)?$/, handler: "CacheFirst", options: { cacheName: "qodeforge-image-enhancer-engine-v1", cacheableResponse: { statuses: [200] } } },
     {
       urlPattern: /^https:\/\/staticimgly\.com\/@imgly\/background-removal-data\/[^/]+\/dist\//,
       handler: "CacheFirst",

@@ -132,6 +132,11 @@ export const toolsContent = {
           "آپلود تصویر و استخراج کد رنگ (Hex/RGB) هر پیکسل با کلیک کردن.",
         badge: "طراحی",
       },
+      "image-enhancer": {
+        title: "افزایش کیفیت تصویر با هوش مصنوعی",
+        description: "بازسازی جزئیات و افزایش رزولوشن تصویر با Real-ESRGAN به‌صورت محلی، بدون آپلود فایل.",
+        badge: "جدید",
+      },
       "background-remover": {
         title: "حذف پس‌زمینه تصویر",
         description:
@@ -404,6 +409,11 @@ export const toolsContent = {
         description:
           "Upload an image and pick Hex/RGB color codes from any pixel.",
         badge: "Design",
+      },
+      "image-enhancer": {
+        title: "AI Image Enhancer",
+        description: "Restore image detail and upscale locally with Real-ESRGAN, without uploading files.",
+        badge: "New",
       },
       "background-remover": {
         title: "Background remover",

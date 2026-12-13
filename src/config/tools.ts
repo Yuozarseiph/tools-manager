@@ -166,6 +166,14 @@ export const TOOLS: Tool[] = [
     badgeKey: "tools.items.pdf-merge.badge",
   },
   {
+    id: "image-enhancer",
+    Icon: Sparkles,
+    href: "/tools/image-enhancer",
+    status: "active",
+    category: "image",
+    badgeKey: "tools.items.image-enhancer.badge",
+  },
+  {
     id: "background-remover",
     Icon: Sparkles,
     href: "/tools/background-remover",

@@ -10,7 +10,8 @@
           "Four new AI tools: input preparation, response review, output extraction, and prompt building with reusable templates.",
           "Seven tools for preparing content for AI: convert files and chats to Markdown, bundle project files, clean and split text, compare text, and redact sensitive information.",
           "Gerdali is now available from the tool catalogue.",
-          "Forge Send is now in the catalogue, with a home page shortcut for sending files, folders, and text between devices."
+          "Forge Send is now in the catalogue, with a home page shortcut for sending files, folders, and text between devices.",
+          "Added AI Image Enhancer to improve image detail and resolution locally with Real-ESRGAN, with 1× to 4× scaling, automatic GPU or CPU processing, before-and-after comparison, progress and cancellation, and PNG, JPG, and WebP export. Images are not uploaded and there are no fixed application limits on file size or resolution; device and browser limits still apply."
         ]
       },
       {

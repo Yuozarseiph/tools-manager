@@ -9,6 +9,9 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 AddType text/markdown .md
+AddType text/javascript .mjs
+AddType application/wasm .wasm
+AddType application/octet-stream .onnx
 
 <IfModule mod_rewrite.c>
   RewriteEngine On

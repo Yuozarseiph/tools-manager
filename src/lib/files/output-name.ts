@@ -5,7 +5,7 @@ export const OUTPUT_NAME_TOOLS = new Set([
   "chat-to-markdown", "text-diff", "sensitive-data-redactor", "json-formatter",
   "code-editor", "excel-viewer", "excel-editor", "bank", "audio-editor",
   "audio-extractor", "image-to-text", "image-to-svg", "color-picker",
-  "image-editor", "image-to-pdf", "background-remover", "exif-remover",
+  "image-editor", "image-to-pdf", "background-remover", "image-enhancer", "exif-remover",
   "image-converter", "image-compressor", "image-resizer", "image-stitcher",
   "pdf-editor", "pdf-merge", "pdf-to-image", "pdf-to-word", "word-to-pdf",
   "text-to-pdf", "qr-generator", "security-tools",
