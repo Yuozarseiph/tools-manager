@@ -1,3 +1,6 @@
+// Reject incomplete static exports before publishing.
+await import("./verify-image-enhancer-export.mjs");
+
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const source = readFileSync("src/config/tools.ts", "utf8");

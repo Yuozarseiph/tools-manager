@@ -15,3 +15,6 @@ const manifest = Object.fromEntries(files.map(([source, destination]) => [destin
 writeFileSync("public/runtime/manifest.json", JSON.stringify(manifest));
 writeFileSync("public/runtime/README.txt", "Public processing runtime files. Generated from the project's locked npm dependencies; include this folder when deploying out/. No user files are stored here.\n");
 console.log(`[copy-processing-runtime] copied ${files.length} engine/model files for same-origin, on-demand downloads`);
+
+// Prepare and verify Image Enhancer assets before Next.js copies public/ to out/.
+await import("./prepare-image-enhancer.mjs");
