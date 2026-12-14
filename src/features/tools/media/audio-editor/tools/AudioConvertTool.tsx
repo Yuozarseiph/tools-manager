@@ -81,10 +81,10 @@ export default function AudioConvertTool({ file }: { file: File }) {
     void saveFile(result, outputFilename(`${base}-converted.${format}`));
   }
 
-  return <div className="space-y-4 rounded-lg border p-4">
+  return <div className="space-y-5 rounded-lg border border-[var(--app-border)] p-4 sm:p-5">
     <p className="text-sm text-[var(--app-text-muted)]">{text.description}</p>
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="grid gap-1 text-sm font-medium">
+    <div className="grid items-end gap-4 sm:grid-cols-[minmax(12rem,15rem)_1fr]">
+      <label className="grid min-w-0 gap-2 text-sm font-medium">
         {text.format}
         <AccessibleSelect hasVisibleLabel aria-label={text.format} disabled={stage !== null} value={format} onChange={event => {
           setFormat(event.target.value as AudioOutputFormat);
@@ -94,15 +94,17 @@ export default function AudioConvertTool({ file }: { file: File }) {
           {Object.keys(AUDIO_OUTPUT_FORMATS).map(value => <option key={value} value={value}>{value === "ogg" ? "OGG (Vorbis)" : value.toUpperCase()}</option>)}
         </AccessibleSelect>
       </label>
-      <button type="button" className="ai-button ai-primary" disabled={stage !== null} onClick={() => void convert()}>
-        <RefreshCw size={16} aria-hidden="true" />{text.run}
-      </button>
-      {stage && <button type="button" className="ai-button" onClick={() => { cancel(); setStage(null); }}>
-        {text.cancel}
-      </button>}
-      {result && <button type="button" className="ai-button" data-file-control="download" data-testid="download-result" onClick={download}>
-        <Download size={16} aria-hidden="true" />{text.download}
-      </button>}
+      <div className="flex min-w-0 flex-wrap gap-2">
+        <button type="button" className="ai-button ai-primary min-h-11" disabled={stage !== null} onClick={() => void convert()}>
+          <RefreshCw size={16} aria-hidden="true" />{text.run}
+        </button>
+        {stage && <button type="button" className="ai-button min-h-11" onClick={() => { cancel(); setStage(null); }}>
+          {text.cancel}
+        </button>}
+        {result && <button type="button" className="ai-button min-h-11" data-file-control="download" data-testid="download-result" onClick={download}>
+          <Download size={16} aria-hidden="true" />{text.download}
+        </button>}
+      </div>
     </div>
     <p role="status" className="empty:hidden text-sm">{stage === "loading" ? text.loading : stage === "converting" ? text.running : result ? text.ready : ""}</p>
     {stage === "converting" && <progress className="task-progress" max={100} value={progress} aria-label={text.running} />}

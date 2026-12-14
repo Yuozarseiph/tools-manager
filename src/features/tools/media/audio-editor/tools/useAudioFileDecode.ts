@@ -24,5 +24,11 @@ export function useAudioFileDecode() {
     }
   }, []);
 
-  return { decode, decodeFailed, isDecoding };
+  function reset() {
+    request.current += 1;
+    setDecodeFailed(false);
+    setIsDecoding(false);
+  }
+
+  return { decode, decodeFailed, isDecoding, reset };
 }

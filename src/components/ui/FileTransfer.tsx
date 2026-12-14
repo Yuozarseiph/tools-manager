@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { FileUp } from "lucide-react";
+import { File as FileIcon, FileUp, Trash2 } from "lucide-react";
 import { useLanguage } from "@/providers/LanguageContext";
 import { byteSize } from "@/lib/files/transfer";
 
@@ -240,7 +240,7 @@ export function FileTransferRows({ transfer }: {
   </div>;
 }
 
-export default function FileTransfer({ accept, multiple, directory, disabled, validate, onReady, children, compact = false, keepPicker = false, pickerLabel }: {
+export default function FileTransfer({ accept, multiple, directory, disabled, validate, onReady, children, compact = false, keepPicker = false, pickerLabel, heading, selection }: {
   accept?: string;
   multiple?: boolean;
   directory?: boolean;
@@ -251,6 +251,8 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
   compact?: boolean;
   keepPicker?: boolean;
   pickerLabel?: string;
+  heading?: string;
+  selection?: { file: File; removeLabel: string; onRemove: () => void };
 }) {
   const id = useId();
   const { locale } = useLanguage();
@@ -263,6 +265,7 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const surface = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (input.current && surface.current) return registerFilePaste(input.current, surface.current);
   }, []);
@@ -282,11 +285,33 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
         setDragging(false);
         if (!disabled) transfer.stage(event.dataTransfer.files);
       }}>
-      {!compact && <p className="mb-3 text-sm">{children ?? t("فایل را اینجا رها کنید، بچسبانید یا انتخاب کنید.", "Drop, paste, or choose a file.")}</p>}
-      <button type="button" className="ai-button" data-file-control="pick" disabled={disabled} onClick={() => input.current?.click()}>
-        <FileUp size={17} aria-hidden="true" />
-        {pickerLabel ?? (directory ? t("انتخاب پوشه", "Choose folder") : multiple ? t("انتخاب فایل‌ها", "Choose files") : t("انتخاب فایل", "Choose file"))}
-      </button>
+      {heading && !selection && <div className="mb-3 grid justify-items-center gap-3">
+        <span className="grid size-12 place-items-center rounded-lg bg-[var(--app-secondary-bg)] text-[var(--app-accent)]">
+          <FileUp size={23} aria-hidden="true" />
+        </span>
+        <p className="font-semibold">{heading}</p>
+      </div>}
+      {selection && <div className="mx-auto mb-3 flex max-w-lg items-center gap-3 rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] p-3 text-start">
+        <FileIcon size={20} className="shrink-0 text-[var(--app-accent)]" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="break-all text-sm font-semibold"><bdi>{selection.file.name}</bdi></p>
+          <p className="text-xs text-[var(--app-text-muted)]"><bdi>{byteSize(selection.file.size)}</bdi></p>
+        </div>
+      </div>}
+      {!compact && <p className="mb-4 text-sm text-[var(--app-text-muted)]">{children ?? t("فایل را اینجا رها کنید، بچسبانید یا انتخاب کنید.", "Drop, paste, or choose a file.")}</p>}
+      <div className={selection ? "flex flex-wrap justify-center gap-2" : undefined}>
+        <button ref={picker} type="button" className={heading ? "ai-button ai-primary min-h-11" : "ai-button"} data-file-control="pick" disabled={disabled} onClick={() => input.current?.click()}>
+          <FileUp size={17} aria-hidden="true" />
+          {pickerLabel ?? (directory ? t("انتخاب پوشه", "Choose folder") : multiple ? t("انتخاب فایل‌ها", "Choose files") : t("انتخاب فایل", "Choose file"))}
+        </button>
+        {selection && <button type="button" className="ai-button min-h-11 text-[var(--app-error-text)]" onClick={() => {
+          transfer.clear();
+          selection.onRemove();
+          picker.current?.focus();
+        }}>
+          <Trash2 size={17} aria-hidden="true" />{selection.removeLabel}
+        </button>}
+      </div>
       <input ref={input} id={id} type="file" className="hidden" data-testid="file-upload" accept={accept}
         multiple={directory || multiple} {...(directory ? { webkitdirectory: "" } : {})} disabled={disabled}
         onChange={event => { if (event.currentTarget.files) transfer.stage(event.currentTarget.files); event.currentTarget.value = ""; }} />

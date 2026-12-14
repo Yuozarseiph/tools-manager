@@ -24,6 +24,12 @@ export const audioEditorContent = {
         waveform: "موج صدا / تایم‌لاین"
       },
       shared: {
+        heading: "فایل صوتی را اینجا رها کنید",
+        hint: "یا فایل را انتخاب کنید یا با Ctrl+V بچسبانید.",
+        replace: "جایگزینی فایل",
+        replaceHint: "برای جایگزینی، فایل جدید را اینجا رها کنید یا بچسبانید.",
+        remove: "حذف فایل صوتی",
+        emptyConvert: "برای تبدیل فرمت، ابتدا یک فایل صوتی اضافه کنید.",
         reading: "در حال آماده‌سازی صدا…",
         previousFile: "فایل جدید در مرورگر باز نشد. فایل قبلی در ابزارهای ویرایش باز مانده است. می‌توانید فایل جدید را در تب تبدیل فرمت امتحان کنید.",
         decodeError: "مرورگر نتوانست این فایل را برای ویرایش باز کند. تبدیل آن به WAV را امتحان کنید.",
@@ -195,6 +201,12 @@ export const audioEditorContent = {
         waveform: "Waveform / timeline"
       },
       shared: {
+        heading: "Drop your audio file here",
+        hint: "You can also choose a file or paste it with Ctrl+V or Command+V.",
+        replace: "Replace file",
+        replaceHint: "Drop or paste a new file here to replace it.",
+        remove: "Remove audio file",
+        emptyConvert: "Add an audio file to convert its format.",
         reading: "Preparing audio…",
         previousFile: "The browser could not open the new file. The editing tabs still use your previous file. Try the new file in Convert format.",
         decodeError: "The browser could not open this file for editing. Try converting it to WAV.",

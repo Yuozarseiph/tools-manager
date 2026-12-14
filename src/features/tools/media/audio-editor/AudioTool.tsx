@@ -24,7 +24,7 @@ export default function AudioTool() {
   const fileVersion = useRef(0);
   const [selectionId, setSelectionId] = useState(0);
   const objectUrl = useRef<string | null>(null);
-  const { decode, decodeFailed, isDecoding } = useAudioFileDecode();
+  const { decode, decodeFailed, isDecoding, reset } = useAudioFileDecode();
 
   useEffect(() => () => {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -42,10 +42,21 @@ export default function AudioTool() {
     });
   }
 
+  function removeFile() {
+    reset();
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+    setFile(null);
+    setSource(null);
+  }
+
   return <div className="space-y-4 rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] p-3 sm:p-5">
-    <FileTransfer accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.wma,.amr,.mka,.oga" keepPicker pickerLabel={ui.trim.upload.button}
-      onReady={([{ file }]) => load(file)} />
-    {file && (activeTab === "convert" || file !== source?.file) && <p className="break-all text-sm font-medium"><bdi>{file.name}</bdi></p>}
+    <FileTransfer accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.wma,.amr,.mka,.oga" keepPicker
+      heading={ui.shared.heading} pickerLabel={file ? ui.shared.replace : ui.trim.upload.button}
+      selection={file ? { file, removeLabel: ui.shared.remove, onRemove: removeFile } : undefined}
+      onReady={([{ file }]) => load(file)}>
+      {file ? ui.shared.replaceHint : ui.shared.hint}
+    </FileTransfer>
 
     <div role="tablist" aria-label={ui.header.smallTitle} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {AUDIO_TABS.map((tab, index) => <button key={tab} type="button" role="tab"
@@ -80,7 +91,8 @@ export default function AudioTool() {
         {tab === "trim" && props && <AudioTrimTool key={source.id} {...props} />}
         {tab === "volume" && props && <AudioVolumeTool key={source.id} {...props} />}
         {tab === "equalizer" && props && <AudioWaveformEqTool key={source.id} {...props} />}
-        {tab === "convert" && file && <AudioConvertTool key={selectionId} file={file} />}
+        {tab === "convert" && (file ? <AudioConvertTool key={selectionId} file={file} /> :
+          <p className="rounded-lg border border-[var(--app-border)] p-4 text-sm text-[var(--app-text-muted)]">{ui.shared.emptyConvert}</p>)}
       </section>;
     })}
   </div>;
