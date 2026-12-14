@@ -1,3 +1,5 @@
+const WINDOWS_RELEASE_VERSION = "27.1.1";
+
 export const downloadContent = {
   fa: {
     back: "بازگشت به خانه",
@@ -22,7 +24,7 @@ export const downloadContent = {
         setupCta: "دانلود Setup",
         portableCta: "دانلود Portable",
         hint: "لینک‌های فعلی Windows مربوط به آخرین بیلد منتشرشده دسکتاپ هستند.",
-        version: "27.1.0",
+        version: WINDOWS_RELEASE_VERSION,
       },
 
       android: {
@@ -74,7 +76,7 @@ export const downloadContent = {
         setupCta: "Download Setup",
         portableCta: "Download Portable",
         hint: "The current Windows links point to the latest published desktop build.",
-        version: "27.1.0",
+        version: WINDOWS_RELEASE_VERSION,
       },
 
       android: {

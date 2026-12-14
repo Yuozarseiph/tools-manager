@@ -130,12 +130,12 @@ export default function DownloadPage() {
   const content = downloadContent[locale];
   const isFa = locale === "fa";
 
+  const windowsVersion = content.cards.windows.version;
+  const windowsRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/${windowsVersion}`;
   const links = {
     pwa: "/",
-    windowsSetup:
-      "https://github.com/Yuozarseiph/tools-manager/releases/download/27.1.0/QodeForge-Setup-27.1.0.exe",
-    windowsPortable:
-      "https://github.com/Yuozarseiph/tools-manager/releases/download/27.1.0/QodeForge-Portable-27.1.0.exe",
+    windowsSetup: `${windowsRelease}/QodeForge-Setup-${windowsVersion}.exe`,
+    windowsPortable: `${windowsRelease}/QodeForge-Portable-${windowsVersion}.exe`,
   };
 
   return (

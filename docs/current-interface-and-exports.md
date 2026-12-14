@@ -8,7 +8,7 @@ Choose a file using the upload control, drop it in the upload area, or paste it 
 
 The audio editor shares one file across Trim, Volume, Equalizer and Convert format. Moving between tabs preserves editing settings and pauses preview playback. Format conversion uses the original file, with MP3, WAV, OGG, M4A and FLAC output. The browser may download FFmpeg on the first conversion. Audio files stay on the device.
 
-The web app is 27.1.1. The Windows download cards continue to link to the published 27.1.0 installers.
+The web app and Windows builds are at 27.1.1. The download page links to the Setup and Portable executables in the GitHub release.
 
 ## Saving a file
 
