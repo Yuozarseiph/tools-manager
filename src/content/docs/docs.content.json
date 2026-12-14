@@ -333,18 +333,17 @@
       "id": "audio-editor",
       "title": "ویرایشگر صوت (بتا)",
       "category": "audio",
-      "description": "برش و آماده‌سازی سریع فایل‌های صوتی به صورت کامل روی مرورگر، بدون نیاز به نصب نرم‌افزار یا آپلود فایل.",
+      "description": "برش، تنظیم بلندی، اکولایزر و تبدیل فرمت فایل صوتی در مرورگر.",
       "features": [
-        "برش بازه دلخواه از صدا (Trim)",
-        "پخش پیش‌نمایش بازه انتخاب‌شده",
-        "اعمال Fade In / Fade Out روی شروع و پایان کلیپ",
-        "خروجی‌گرفتن به صورت فایل WAV"
+        "برش و فید، تنظیم بلندی و اکولایزر ۳۱ باند با خروجی WAV",
+        "ورود فایل از طریق انتخاب، رها کردن یا Paste و حفظ فایل و تنظیمات بین تب‌ها",
+        "تبدیل فایل اصلی به MP3، WAV، OGG، M4A یا FLAC"
       ],
       "howItWorks": [
-        "فایل صوتی با استفاده از Web Audio API به AudioBuffer تبدیل شده و بازه انتخابی بر اساس ثانیه‌های شروع و پایان از آن جدا می‌شود.",
-        "روی داده‌های خام صوت، افکت‌های نرم‌کننده (Fade In / Fade Out) به صورت مستقیم اعمال شده و در نهایت خروجی به فرمت WAV در مرورگر ساخته می‌شود."
+        "فایل را انتخاب کنید، در کادر رها کنید یا از کلیپ‌بورد بچسبانید. همان فایل در تب‌های ویرایش در دسترس می‌ماند.",
+        "برای تغییر فرمت، تب تبدیل فرمت را باز کنید، فرمت خروجی را انتخاب کنید و روی تبدیل فایل بزنید. نتیجه را با دکمهٔ دانلود ذخیره کنید."
       ],
-      "privacyNote": "ورودی‌های محلی در مرورگر پردازش می‌شوند. دریافت فایل از آدرس اینترنتی و بارگذاری مدل‌ها درخواست شبکه دارند؛ جزئیات ذخیره‌سازی و ارسال داده را در صفحه حریم خصوصی ببینید."
+      "privacyNote": "فایل روی دستگاه شما پردازش می‌شود. در اولین تبدیل ممکن است مرورگر موتور FFmpeg را دریافت کند."
     },
     {
       "id": "html-to-pptx",
@@ -755,18 +754,17 @@
       "id": "audio-editor",
       "title": "Audio editor (beta)",
       "category": "audio",
-      "description": "Quickly trim and prepare audio files entirely in the browser, with no software installation or file upload.",
+      "description": "Trim, adjust, equalize and convert audio files directly in your browser.",
       "features": [
-        "Trim any custom range of audio",
-        "Preview playback of the selected range",
-        "Apply fade-in / fade-out at the start and end of the clip",
-        "Export as a WAV file"
+        "Trim, fade, adjust volume and use a 31-band equalizer with WAV export",
+        "Choose, drop or paste a file and keep it and your editing settings across tabs",
+        "Convert the original file to MP3, WAV, OGG, M4A or FLAC"
       ],
       "howItWorks": [
-        "The audio file is decoded into an AudioBuffer using the Web Audio API, and the selected range is cut out based on start and end times.",
-        "Fade-in and fade-out effects are applied directly to the raw audio data, and the final output is encoded as WAV in the browser."
+        "Choose, drop or paste an audio file. The same source stays available as you switch editing tabs.",
+        "For format conversion, open Convert format, choose an output format and select Convert file. Download the result when it is ready."
       ],
-      "privacyNote": "Local inputs are processed in your browser. File URL imports and model downloads make network requests. See the privacy page for storage and data-transfer details."
+      "privacyNote": "Audio is processed on your device. The browser may download the FFmpeg engine on the first conversion."
     },
     {
       "id": "html-to-pptx",

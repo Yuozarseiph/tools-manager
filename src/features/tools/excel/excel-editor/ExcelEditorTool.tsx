@@ -776,7 +776,7 @@ export default function ExcelEditorTool() {
       {/* Toolbar */}
       <div className={`p-3 sm:p-4 border-b ${theme.border} ${theme.card}`}>
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div data-activity-area="upload" className="flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               {!showTable ? (
                 <label data-file-control="pick" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.querySelector<HTMLInputElement>('input[type="file"]')?.click(); } }}

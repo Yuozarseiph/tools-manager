@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Download, Sparkles, UploadCloud, Trash2, X } from "lucide-react";
-import { useDropzone } from "react-dropzone";
+import { useTransferDropzone } from "@/hooks/useTransferDropzone";
 import { useLanguage } from "@/providers/LanguageContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { AccessibleInput, AccessiblePreview, AccessibleSelect } from "@/components/ui/AccessibleControls";
@@ -75,7 +75,7 @@ export default function ImageEnhancerTool(){
   useEffect(()=>{if(!result){setOutput("");return;}const url=URL.createObjectURL(result.blob);setOutput(url);return()=>URL.revokeObjectURL(url);},[result]);
   async function refreshCache(){try{const cache=await caches.open(CACHE);const keys=await cache.keys();if(mounted.current)setCacheInfo((Object.keys(models) as Model[]).filter(key=>keys.some(req=>new URL(req.url).pathname===ROOT+models[key])));}catch{/* cache unsupported */}}
   useEffect(()=>{void refreshCache();},[]);
-  const {getRootProps,getInputProps,isDragActive}=useDropzone({accept:{"image/png":[".png"],"image/jpeg":[".jpg",".jpeg"],"image/webp":[".webp"]},maxFiles:1,multiple:false,disabled:busy||clearing,onDropAccepted:files=>{setFile(files[0]);setResult(null);setError("");setStage("");},onDropRejected:()=>setError(t("یک تصویر PNG، JPG یا WebP انتخاب کنید.","Choose one PNG, JPG or WebP image."))});
+  const {getRootProps,getInputProps,isDragActive,fileQueue}=useTransferDropzone({accept:{"image/png":[".png"],"image/jpeg":[".jpg",".jpeg"],"image/webp":[".webp"]},maxFiles:1,multiple:false,disabled:busy||clearing,onDropAccepted:files=>{setFile(files[0]);setResult(null);setError("");setStage("");},onDropRejected:()=>setError(t("یک تصویر PNG، JPG یا WebP انتخاب کنید.","Choose one PNG, JPG or WebP image."))});
   const btn=`px-4 py-2 rounded-xl text-sm font-medium border ${theme.border} ${theme.secondary} ${theme.accent} disabled:opacity-50 disabled:cursor-not-allowed`;
   const select=`w-full rounded-xl border p-2 text-sm ${theme.border} ${theme.card} ${theme.text}`;
   function invalidate(){setResult(null);setStage("");setProgress(null);setError("");}
@@ -106,6 +106,7 @@ export default function ImageEnhancerTool(){
       <AccessibleInput {...getInputProps()} fieldLabel={t("انتخاب تصویر","Select image")} />
       <UploadCloud className={`mx-auto mb-2 ${theme.accent}`} size={30}/><p className={`font-semibold ${theme.text}`}>{t("تصویر را اینجا رها کنید یا انتخاب کنید","Drop an image here or click to select")}</p><p className={`mt-1 text-xs ${theme.textMuted}`}>PNG / JPG / WebP</p>
     </div>
+    {fileQueue}
     <p className={`text-xs ${theme.textMuted}`}>{t("تصویر هرگز آپلود نمی‌شود. مدل در اولین استفاده از هاست QodeForge دریافت می‌شود. محدودیت ثابت حجم یا ابعاد وجود ندارد؛ ظرفیت دستگاه، مرورگر و فرمت خروجی تعیین‌کننده است.","Your image is never uploaded. The model loads from the QodeForge host on first use. No fixed file size or image dimension limits; device, browser and output format capabilities apply.")}</p>
     {file&&<div className="flex items-center justify-between gap-2"><p className={`text-sm break-all ${theme.text}`}>{file.name} · {byteSize(file.size)}</p><button className={btn} disabled={busy} aria-label={t("حذف تصویر","Remove image")} onClick={()=>{setFile(null);invalidate();}}><Trash2 size={17}/></button></div>}
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">

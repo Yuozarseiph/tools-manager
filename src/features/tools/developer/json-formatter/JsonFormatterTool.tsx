@@ -144,7 +144,7 @@ export default function JsonFormatterTool() {
       <div
         className={`flex flex-col rounded-2xl border overflow-hidden shadow-sm ${theme.card} ${theme.border}`}
       >
-        <div
+        <div data-activity-area="upload"
           className={`flex items-center justify-between px-4 py-3 border-b ${theme.border} bg-gray-50/50 dark:bg-white/5`}
         >
           <div className="flex items-center gap-2">

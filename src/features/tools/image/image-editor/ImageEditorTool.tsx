@@ -117,20 +117,6 @@ export default function ImageEditorTool() {
   };
 
   useEffect(() => {
-    const onPaste = (event: ClipboardEvent) => {
-      if (!editor.doc) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      const file = Array.from(event.clipboardData?.items ?? []).map((item) => item.getAsFile()).find((f) => f?.type.startsWith("image/"));
-      if (!file) return;
-      event.preventDefault();
-      void editor.placeImageFile(file, content.ui.header.placeImage);
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, [content.ui.header.placeImage, editor]);
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
@@ -206,7 +192,7 @@ export default function ImageEditorTool() {
             <ImagePlus className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="hidden sm:inline">{content.ui.header.upload}</span>
           </label>
           {editor.doc && <>
-            <QueuedFileInput data-file-target="placeRef" ref={placeRef} multiple accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" className="hidden" onChange={onPlaceFile} />
+            <QueuedFileInput data-file-target="placeRef" ref={placeRef} pastePriority={1} multiple accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" className="hidden" onChange={onPlaceFile} />
             <button data-file-target="placeRef" data-file-control="pick" type="button" onClick={() => placeRef.current?.click()} title={content.ui.header.placeImage} aria-label={content.ui.header.placeImage}
               className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium ${theme.card} ${theme.border} ${theme.text}`}>
               <ImagePlus className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="hidden sm:inline">{content.ui.header.placeImage}</span>

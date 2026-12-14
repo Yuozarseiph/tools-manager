@@ -8,6 +8,7 @@
 
 - **Documents and PDFs** — Merge PDFs, edit pages, and convert between document and image formats.
 - **Images** — Compress and resize images, remove backgrounds, stitch photos, and extract text.
+- **Audio** — Trim, adjust volume and equalize the same source across tabs. Convert an audio file to MP3, WAV, OGG, M4A or FLAC in your browser.
 - **AI and development** — Prepare prompts and files, review AI responses, edit code, and format JSON.
 - **Forge Send** — Share files, folders, and text directly between devices. [Open Forge Send](https://send.qodeforge.ir/)
 
@@ -45,7 +46,7 @@ npm run verify-processing
 
 ## License
 
-QodeForge is proprietary software released under the XenonQode brand. Copyright © 2025 YUO ZAR SEIPH. All rights reserved.
+QodeForge is proprietary software released under the XenonQode brand. Copyright 2025 YUO ZAR SEIPH. All rights reserved.
 
 The license permits personal and educational use. It prohibits commercial use, redistribution, forks, derivative works, and reuse of the source code or interface design. The [full license](./LICENSE) governs use of the software and sets the terms for contributions.
 

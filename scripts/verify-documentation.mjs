@@ -62,4 +62,4 @@ for(const locale of ['fa','en'])for(const tool of TOOLS.filter(t=>t.href.startsW
 }
 const raw=JSON.parse(readFileSync('src/content/docs/docs.content.json','utf8'));
 for(const locale of ['fa','en'])assert(!raw[locale].some(d=>['ip-checker','user-agent'].includes(d.id)));
-console.log(`Documentation passed: matched bilingual 27.1.0 dates/categories, ${guides} Markdown guides, ${exports} localized export workflows and a ${TOOLS.length}-entry catalogue without retired tools.`);
+console.log(`Documentation passed: matched bilingual ${version} dates/categories, ${guides} Markdown guides, ${exports} localized export workflows and a ${TOOLS.length}-entry catalogue without retired tools.`);

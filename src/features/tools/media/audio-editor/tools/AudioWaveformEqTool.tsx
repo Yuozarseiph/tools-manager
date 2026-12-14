@@ -1,17 +1,14 @@
 "use client";
-import QueuedFileInput from "@/components/ui/QueuedFileInput";
 import { AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useEffect, useMemo, useRef } from "react";
 import {
-  Upload,
   Play,
   Pause,
   Repeat,
   RotateCcw,
   Download,
   Info,
-  SlidersHorizontal,
 } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -27,21 +24,18 @@ function clamp(n: number, min: number, max: number) {
 
 type DragMode = "start" | "end" | null;
 
-export default function AudioWaveformEqTool() {
+export default function AudioWaveformEqTool({ fileName, buffer, active }: {
+  fileName: string; buffer: AudioBuffer; active: boolean;
+}) {
   const theme = useThemeColors();
   const content: AudioEditorToolContent = useAudioEditorContent();
-  const tool = useAudioWaveformEq();
+  const tool = useAudioWaveformEq(buffer, fileName, active);
 
   // دسترسی ایمن به بخش‌های محتوا
   const tEq = content.ui.equalizer;
-  // @ts-ignore
   const tTrim = content.ui.trim;
 
   const ui = {
-    title: tEq.controls.title,
-    subtitle: tEq.controls.subtitle,
-    uploadBtn: tEq.upload.button,
-
     durationLabel: tEq.fileInfo.durationLabel,
     posLabel: tEq.fileInfo.currentPositionLabel,
     selectionLabel: tTrim?.fileInfo?.selectionLabel ?? "Selection:",
@@ -49,22 +43,16 @@ export default function AudioWaveformEqTool() {
     play: tEq.transport.play,
     pause: tEq.transport.pause,
 
-    loopOn: "Loop: ON", // این کلید در فایل ترجمه نبود، مقدار پیش‌فرض
-    loopOff: "Loop: OFF", // این کلید در فایل ترجمه نبود، مقدار پیش‌فرض
-
+    loopOn: tEq.controls.loopOn,
+    loopOff: tEq.controls.loopOff,
     resetEq: tEq.controls.resetLabel,
     rangeLabel: tEq.controls.rangeLabel,
-
-    segmentGainTitle: "Selection Volume", // مقدار پیش‌فرض
+    segmentGainTitle: tEq.controls.segmentGain,
     exportSel: tEq.actions.downloadIdle,
-    exportFull: "Download Full (With EQ)", // مقدار پیش‌فرض
-
-    noFileTitle: tEq.empty.title,
-    noFileDesc: tEq.empty.description,
+    exportFull: tEq.actions.downloadFull,
   };
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const dragState = useRef<{ mode: DragMode; pointerId: number | null }>({
     mode: null,
@@ -325,266 +313,234 @@ export default function AudioWaveformEqTool() {
   return (
     <div className="space-y-4">
       <div
-        className={`rounded-xl border p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${theme.bg} ${theme.border}`}
+        className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${theme.bg} ${theme.border}`}
       >
-        <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${theme.secondary}`}>
-            <SlidersHorizontal size={18} className={theme.accent} />
-          </div>
-          <div>
-            <p className={`text-sm font-medium ${theme.text}`}>{ui.title}</p>
-            <p className={`text-xs ${theme.textMuted}`}>{ui.subtitle}</p>
-          </div>
+        <div className="truncate max-w-[70%]">
+          <p className={`text-sm font-semibold truncate ${theme.text}`}>
+            {tool.fileName}
+          </p>
+          <p className={`text-xs ${theme.textMuted}`}>
+            {ui.durationLabel} {formatTime(tool.duration)} |{" "}
+            {ui.selectionLabel} {tool.selectionLabel}
+          </p>
         </div>
 
-        <button data-file-target="fileInputRef" data-file-control="pick"
-          onClick={() => fileInputRef.current?.click()}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${theme.primary}`}
-          type="button"
+        <div
+          className={`flex items-center gap-1 px-2 py-1 rounded-lg ${theme.secondary}`}
         >
-          <Upload size={16} />
-          {ui.uploadBtn}
-        </button>
-
-        <QueuedFileInput data-file-target="fileInputRef"
-          ref={fileInputRef}
-          accept="audio/*"
-          className="hidden"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            try {
-              await tool.loadFile(f);
-            } catch (err) {
-              console.error(err);
-              alert(content.ui.equalizer.errors.decode);
-            }
-          }}
-        />
+          <Info size={12} className={theme.accent} />
+          <span className={`text-xs ${theme.text}`}>
+            {ui.posLabel} {formatTime(tool.currentTime)}
+          </span>
+        </div>
       </div>
 
-      {!tool.audioUrl ? (
-        <div
-          className={`rounded-xl border border-dashed p-8 text-center ${theme.bg} ${theme.border}`}
-        >
-          <p className={`text-sm mb-2 ${theme.text}`}>{ui.noFileTitle}</p>
-          <p className={`text-xs ${theme.textMuted}`}>{ui.noFileDesc}</p>
+      <div className={`rounded-xl border p-3 ${theme.bg} ${theme.border}`}>
+        <canvas
+          ref={canvasRef}
+          className="w-full block"
+          style={{ height: 160 }}
+          onPointerDown={onWavePointerDown}
+          onPointerMove={onWavePointerMove}
+          onPointerUp={onWavePointerUp}
+        />
+
+        <div className="flex items-center gap-3 mt-3 flex-wrap">
+          <button
+            onClick={tool.togglePlay}
+            disabled={tool.disableControls}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              tool.disableControls
+                ? "opacity-50 cursor-not-allowed"
+                : theme.primary
+            }`}
+            type="button"
+          >
+            {tool.isPlaying ? <Pause size={16} /> : <Play size={16} />}
+            {tool.isPlaying ? ui.pause : ui.play}
+          </button>
+
+          <button
+            onClick={() => tool.setLoopSelection(!tool.loopSelection)}
+            disabled={tool.disableControls}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              tool.disableControls
+                ? "opacity-50 cursor-not-allowed"
+                : theme.primary
+            }`}
+            type="button"
+          >
+            <Repeat size={16} />
+            {tool.loopSelection ? ui.loopOn : ui.loopOff}
+          </button>
+
+          <button
+            onClick={tool.resetSelection}
+            disabled={tool.disableControls}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              tool.disableControls
+                ? "opacity-50 cursor-not-allowed"
+                : `${theme.secondary} ${theme.border}`
+            }`}
+            type="button"
+          >
+            <RotateCcw size={16} className={theme.accent} />
+            {tEq.controls.resetSelection}
+          </button>
         </div>
-      ) : (
-        <>
-          <div
-            className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${theme.bg} ${theme.border}`}
+      </div>
+
+      <div className={`rounded-xl border p-4 ${theme.bg} ${theme.border}`}>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <p className={`text-sm font-semibold ${theme.text}`}>
+            {ui.segmentGainTitle}
+          </p>
+          <p className={`text-xs ${theme.textMuted}`}>
+            {tool.segmentGainDb > 0 ? "+" : ""}
+            {tool.segmentGainDb.toFixed(1)} dB
+          </p>
+        </div>
+
+        <AccessibleInput
+          className="w-full mt-3"
+          type="range"
+          fieldLabel={ui.segmentGainTitle}
+          min={SEG_GAIN_MIN}
+          max={SEG_GAIN_MAX}
+          step={0.1}
+          value={tool.segmentGainDb}
+          onChange={(e) => tool.setSegmentGainDb(Number(e.target.value))}
+          disabled={tool.disableControls}
+        />
+
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button data-file-control="download" data-testid="download-result"
+            onClick={tool.exportSelectionWav}
+            disabled={tool.disableControls || tool.isExporting}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              tool.disableControls || tool.isExporting
+                ? "opacity-50 cursor-not-allowed"
+                : theme.primary
+            }`}
+            type="button"
           >
-            <div className="truncate max-w-[70%]">
-              <p className={`text-sm font-semibold truncate ${theme.text}`}>
-                {tool.fileName}
-              </p>
-              <p className={`text-xs ${theme.textMuted}`}>
-                {ui.durationLabel} {formatTime(tool.duration)} |{" "}
-                {ui.selectionLabel} {tool.selectionLabel}
-              </p>
-            </div>
+            <Download size={16} />
+            {ui.exportSel}
+          </button>
 
-            <div
-              className={`flex items-center gap-1 px-2 py-1 rounded-lg ${theme.secondary}`}
-            >
-              <Info size={12} className={theme.accent} />
-              <span className={`text-xs ${theme.text}`}>
-                {ui.posLabel} {formatTime(tool.currentTime)}
-              </span>
-            </div>
-          </div>
-
-          <div className={`rounded-xl border p-3 ${theme.bg} ${theme.border}`}>
-            <canvas
-              ref={canvasRef}
-              className="w-full block"
-              style={{ height: 160 }}
-              onPointerDown={onWavePointerDown}
-              onPointerMove={onWavePointerMove}
-              onPointerUp={onWavePointerUp}
-            />
-
-            <div className="flex items-center gap-3 mt-3 flex-wrap">
-              <button
-                onClick={tool.togglePlay}
-                disabled={tool.disableControls}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tool.disableControls
-                    ? "opacity-50 cursor-not-allowed"
-                    : theme.primary
-                }`}
-                type="button"
-              >
-                {tool.isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                {tool.isPlaying ? ui.pause : ui.play}
-              </button>
-
-              <button
-                onClick={() => tool.setLoopSelection(!tool.loopSelection)}
-                disabled={tool.disableControls}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tool.disableControls
-                    ? "opacity-50 cursor-not-allowed"
-                    : theme.primary
-                }`}
-                type="button"
-              >
-                <Repeat size={16} />
-                {tool.loopSelection ? ui.loopOn : ui.loopOff}
-              </button>
-
-              <button
-                onClick={tool.resetSelection}
-                disabled={tool.disableControls}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tool.disableControls
-                    ? "opacity-50 cursor-not-allowed"
-                    : `${theme.secondary} ${theme.border}`
-                }`}
-                type="button"
-              >
-                <RotateCcw size={16} className={theme.accent} />
-                Reset selection
-              </button>
-            </div>
-          </div>
-
-          <div className={`rounded-xl border p-4 ${theme.bg} ${theme.border}`}>
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className={`text-sm font-semibold ${theme.text}`}>
-                {ui.segmentGainTitle}
-              </p>
-              <p className={`text-xs ${theme.textMuted}`}>
-                {tool.segmentGainDb > 0 ? "+" : ""}
-                {tool.segmentGainDb.toFixed(1)} dB
-              </p>
-            </div>
-
-            <AccessibleInput
-              className="w-full mt-3"
-              type="range"
-              min={SEG_GAIN_MIN}
-              max={SEG_GAIN_MAX}
-              step={0.1}
-              value={tool.segmentGainDb}
-              onChange={(e) => tool.setSegmentGainDb(Number(e.target.value))}
-              disabled={tool.disableControls}
-            />
-
-            <div className="flex flex-wrap gap-2 mt-3">
-              <button data-file-control="download" data-testid="download-result"
-                onClick={tool.exportSelectionWav}
-                disabled={tool.disableControls || tool.isExporting}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tool.disableControls || tool.isExporting
-                    ? "opacity-50 cursor-not-allowed"
-                    : theme.primary
-                }`}
-                type="button"
-              >
-                <Download size={16} />
-                {ui.exportSel}
-              </button>
-
-              <button data-file-control="download" data-testid="download-result"
-                onClick={tool.exportFullWavSelectionOnly}
-                disabled={tool.disableControls || tool.isExporting}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tool.disableControls || tool.isExporting
-                    ? "opacity-50 cursor-not-allowed"
-                    : theme.primary
-                }`}
-                type="button"
-              >
-                <Download size={16} />
-                {ui.exportFull}
-              </button>
-            </div>
-          </div>
-
-          <div
-            className={`rounded-xl border p-4 space-y-3 ${theme.bg} ${theme.border}`}
+          <button data-file-control="download" data-testid="download-result"
+            onClick={tool.exportFullWavSelectionOnly}
+            disabled={tool.disableControls || tool.isExporting}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              tool.disableControls || tool.isExporting
+                ? "opacity-50 cursor-not-allowed"
+                : theme.primary
+            }`}
+            type="button"
           >
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className={`text-sm font-semibold ${theme.text}`}>
-                {ui.rangeLabel}
-              </p>
+            <Download size={16} />
+            {ui.exportFull}
+          </button>
+        </div>
+      </div>
 
-              <button
-                onClick={tool.resetEq}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all ${theme.secondary} ${theme.border}`}
-                disabled={!tool.bands.length}
-                type="button"
-              >
-                <RotateCcw size={16} className={theme.accent} />
-                {ui.resetEq}
-              </button>
-            </div>
+      <div
+        className={`rounded-xl border p-4 space-y-3 ${theme.bg} ${theme.border}`}
+      >
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <p className={`text-sm font-semibold ${theme.text}`}>
+            {ui.rangeLabel}
+          </p>
 
-            <div className="overflow-x-auto">
-              <div className="min-w-max flex flex-col gap-3 pb-2">
-                {gridChunks.map((row, rowIdx) => (
-                  <div key={rowIdx} className="min-w-max flex items-end gap-3">
-                    {row.map((b, idxInRow) => {
-                      const index = rowIdx * 16 + idxInRow;
-                      const pct = gainToPercent(b.gainDb);
+          <button
+            onClick={tool.resetEq}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all ${theme.secondary} ${theme.border}`}
+            disabled={!tool.bands.length}
+            type="button"
+          >
+            <RotateCcw size={16} className={theme.accent} />
+            {ui.resetEq}
+          </button>
+        </div>
 
-                      return (
+        <div className="overflow-x-auto">
+          <div className="min-w-max flex flex-col gap-3 pb-2">
+            {gridChunks.map((row, rowIdx) => (
+              <div key={rowIdx} className="min-w-max flex items-end gap-3">
+                {row.map((b, idxInRow) => {
+                  const index = rowIdx * 16 + idxInRow;
+                  const pct = gainToPercent(b.gainDb);
+
+                  return (
+                    <div
+                      key={b.id}
+                      className={`w-12 shrink-0 rounded-xl border px-2 py-2 flex flex-col items-center gap-2 ${theme.card} ${theme.border}`}
+                      title={`${b.label}: ${
+                        b.gainDb > 0 ? "+" : ""
+                      }${b.gainDb.toFixed(1)} dB`}
+                    >
+                      <div
+                        className={`text-xs font-mono ${theme.text}`}
+                      >
+                        {b.gainDb > 0 ? "+" : ""}
+                        {b.gainDb.toFixed(0)}
+                      </div>
+
+                      <div
+                        className={`eq-bar relative w-6 h-44 rounded-lg border ${theme.border} bg-black/5 dark:bg-white/5 overflow-hidden`}
+                        onPointerDown={(e) => onBarPointerDown(e, index)}
+                        onPointerMove={onBarPointerMove}
+                        onPointerUp={onBarPointerUp}
+                        onPointerCancel={onBarPointerUp}
+                        role="slider"
+                        tabIndex={0}
+                        aria-label={b.label}
+                        aria-valuemin={GAIN_MIN}
+                        aria-valuemax={GAIN_MAX}
+                        aria-valuenow={b.gainDb}
+                        aria-valuetext={`${b.gainDb.toFixed(1)} dB`}
+                        aria-orientation="vertical"
+                        onKeyDown={event => {
+                          const step = event.key === "ArrowUp" || event.key === "ArrowRight" ? 1 :
+                            event.key === "ArrowDown" || event.key === "ArrowLeft" ? -1 : 0;
+                          if (!step && event.key !== "Home" && event.key !== "End") return;
+                          event.preventDefault();
+                          const gain = event.key === "Home" ? GAIN_MIN : event.key === "End" ? GAIN_MAX : b.gainDb + step;
+                          tool.setBandGain(index, clamp(gain, GAIN_MIN, GAIN_MAX));
+                        }}
+                      >
+                        <div className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-white/35" />
                         <div
-                          key={b.id}
-                          className={`w-12 shrink-0 rounded-xl border px-2 py-2 flex flex-col items-center gap-2 ${theme.card} ${theme.border}`}
-                          title={`${b.label}: ${
-                            b.gainDb > 0 ? "+" : ""
-                          }${b.gainDb.toFixed(1)} dB`}
-                        >
-                          <div
-                            className={`text-xs font-mono ${theme.text}`}
-                          >
-                            {b.gainDb > 0 ? "+" : ""}
-                            {b.gainDb.toFixed(0)}
-                          </div>
+                          className="absolute left-0 right-0 bottom-0 bg-[var(--app-accent)]/80"
+                          style={{ height: `${pct}%` }}
+                        />
+                        <div
+                          className="absolute left-0 right-0 bg-white/60"
+                          style={{
+                            height: "2px",
+                            bottom: `${pct}%`,
+                            transform: "translateY(1px)",
+                          }}
+                        />
+                      </div>
 
-                          <div
-                            className={`eq-bar relative w-6 h-44 rounded-lg border ${theme.border} bg-black/5 dark:bg-white/5 overflow-hidden`}
-                            onPointerDown={(e) => onBarPointerDown(e, index)}
-                            onPointerMove={onBarPointerMove}
-                            onPointerUp={onBarPointerUp}
-                          >
-                            <div className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-white/35" />
-                            <div
-                              className="absolute left-0 right-0 bottom-0 bg-[var(--app-accent)]/80"
-                              style={{ height: `${pct}%` }}
-                            />
-                            <div
-                              className="absolute left-0 right-0 bg-white/60"
-                              style={{
-                                height: "2px",
-                                bottom: `${pct}%`,
-                                transform: "translateY(1px)",
-                              }}
-                            />
-                          </div>
-
-                          <div
-                            className={`text-xs leading-none ${theme.textMuted}`}
-                          >
-                            {b.label.replace("Hz", "")}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
+                      <div
+                        className={`text-xs leading-none ${theme.textMuted}`}
+                      >
+                        {b.label.replace("Hz", "")}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-
-            <p className={`text-xs ${theme.textMuted}`}>
-              EQ and Volume only apply to the exported file.
-            </p>
+            ))}
           </div>
-        </>
-      )}
+        </div>
+
+        <p className={`text-xs ${theme.textMuted}`}>
+          {tEq.controls.exportHint}
+        </p>
+      </div>
     </div>
   );
 }

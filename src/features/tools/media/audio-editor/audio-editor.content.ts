@@ -17,10 +17,27 @@ export const audioEditorContent = {
     ],
     ui: {
       tabs: {
+        convert: "تبدیل فرمت",
         trim: "برش صدا (بتا)",
         volume: "تنظیم بلندی / نرمال‌سازی",
         equalizer: "اکولایزر (۳۱ باند)",
         waveform: "موج صدا / تایم‌لاین"
+      },
+      shared: {
+        reading: "در حال آماده‌سازی صدا…",
+        previousFile: "فایل جدید در مرورگر باز نشد. فایل قبلی در ابزارهای ویرایش باز مانده است. می‌توانید فایل جدید را در تب تبدیل فرمت امتحان کنید.",
+        decodeError: "مرورگر نتوانست این فایل را برای ویرایش باز کند. تبدیل آن به WAV را امتحان کنید.",
+      },
+      convert: {
+        description: "تبدیل از فایل اصلی و روی دستگاه شما انجام می‌شود. در اولین اجرا ممکن است مرورگر موتور تبدیل را دریافت کند.",
+        format: "فرمت خروجی",
+        run: "تبدیل فایل",
+        loading: "در حال آماده‌سازی موتور تبدیل…",
+        running: "در حال تبدیل صدا…",
+        cancel: "لغو تبدیل",
+        ready: "فایل تبدیل‌شده آماده است.",
+        download: "دانلود فایل تبدیل‌شده",
+        error: "تبدیل انجام نشد. از سالم بودن فایل مطمئن شوید یا فرمت دیگری را امتحان کنید.",
       },
       header: {
         smallTitle: "ابزارهای صوتی",
@@ -123,6 +140,11 @@ export const audioEditorContent = {
           pause: "توقف"
         },
         controls: {
+          loopOn: "تکرار بازه روشن است",
+          loopOff: "تکرار بازه خاموش است",
+          resetSelection: "بازنشانی بازه",
+          segmentGain: "بلندی صدای بازه",
+          exportHint: "در خروجی کل فایل، تنظیمات فقط روی بازهٔ انتخابی اعمال می‌شوند.",
           title: "اکولایزر ۳۱ باند",
           subtitle: "ستون‌ها را بالا/پایین بکشید. خط وسط 0dB است.",
           resetLabel: "ریست اکولایزر",
@@ -130,6 +152,7 @@ export const audioEditorContent = {
           tip: "نکته: با کلیک روی ستون هم مقدار سریع تنظیم می‌شود."
         },
         actions: {
+          downloadFull: "دانلود کل فایل با ویرایش بازه",
           downloadIdle: "دانلود خروجی WAV",
           downloadWorking: "در حال ساخت فایل..."
         },
@@ -165,10 +188,27 @@ export const audioEditorContent = {
     ],
     ui: {
       tabs: {
+        convert: "Convert format",
         trim: "Trim audio (beta)",
         volume: "Volume / normalization",
         equalizer: "Equalizer (31-band)",
         waveform: "Waveform / timeline"
+      },
+      shared: {
+        reading: "Preparing audio…",
+        previousFile: "The browser could not open the new file. The editing tabs still use your previous file. Try the new file in Convert format.",
+        decodeError: "The browser could not open this file for editing. Try converting it to WAV.",
+      },
+      convert: {
+        description: "Convert the original file on your device. The browser may need to download the conversion engine on first use.",
+        format: "Output format",
+        run: "Convert file",
+        loading: "Preparing the conversion engine…",
+        running: "Converting audio…",
+        cancel: "Cancel conversion",
+        ready: "The converted file is ready.",
+        download: "Download converted file",
+        error: "Conversion failed. Check that the input plays or try another output format.",
       },
       header: {
         smallTitle: "Audio tools",
@@ -271,6 +311,11 @@ export const audioEditorContent = {
           pause: "Pause"
         },
         controls: {
+          loopOn: "Loop on",
+          loopOff: "Loop off",
+          resetSelection: "Reset selection",
+          segmentGain: "Selection volume",
+          exportHint: "In the full-file export, settings apply to the selected range.",
           title: "31-band Equalizer",
           subtitle: "Drag columns up/down. The middle line is 0dB.",
           resetLabel: "Reset EQ",
@@ -278,6 +323,7 @@ export const audioEditorContent = {
           tip: "Tip: Clicking a column also sets the value quickly."
         },
         actions: {
+          downloadFull: "Download full file with edited range",
           downloadIdle: "Download WAV output",
           downloadWorking: "Generating file..."
         },

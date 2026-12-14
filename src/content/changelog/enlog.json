@@ -1,5 +1,33 @@
 [
   {
+    "version": "27.1.1",
+    "date": "December 14, 2026",
+    "type": "update",
+    "changes": [
+      {
+        "category": "added",
+        "items": [
+          "Convert audio to MP3, WAV, OGG, M4A or FLAC in the browser. The converter works from the original file and shows progress with a cancel control."
+        ]
+      },
+      {
+        "category": "improved",
+        "items": [
+          "Choose, drop or paste files into shared upload controls. Drop targets cover the upload area, and text editors still accept normal text paste.",
+          "The audio editor keeps your file and editing settings when switching between Trim, Volume, Equalizer and Convert format. Playback pauses when leaving a tab."
+        ]
+      },
+      {
+        "category": "fixed",
+        "items": [
+          "An older audio decode can no longer replace the waveform or duration of a more recently selected file.",
+          "The equalizer stops pending playback and releases its audio context when a file is replaced or the editor closes.",
+          "Fixed OGG export in Audio Extractor and localized the mobile settings button for QR logo uploads."
+        ]
+      }
+    ]
+  },
+  {
     "version": "27.1.0",
     "date": "December 5, 2026",
     "type": "update",

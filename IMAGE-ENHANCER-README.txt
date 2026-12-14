@@ -1,4 +1,4 @@
-QodeForge 27.1.0 — local AI Image Enhancer integration
+QodeForge 27.1.1 — local AI Image Enhancer integration
 
 1. Extract the matching ZIP into the project root (where package.json lives).
 2. If not installed already: npm i @imgly/background-removal@1.7.0 onnxruntime-web@1.21.0 --save-exact

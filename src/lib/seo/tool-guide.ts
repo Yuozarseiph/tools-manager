@@ -24,6 +24,9 @@ export function networkNote(tool: Tool, locale: Locale): string {
   if (tool.href.endsWith("/code-editor")) return fa
     ? "فایل‌های ویرایشگر کد در Local Storage مرورگر ذخیره می‌شوند؛ برای حذف آن‌ها از امکانات پاک‌سازی ویرایشگر یا تنظیمات مرورگر استفاده کنید."
     : "The code editor saves its files in browser local storage. Clear them using the editor controls or browser settings.";
+  if (tool.id === "audio-editor") return fa
+    ? "ویرایش و تبدیل صوت روی دستگاه شما انجام می‌شود. مرورگر ممکن است در اولین تبدیل موتور FFmpeg را دریافت کند."
+    : "Editing and conversion run on your device. The browser may download the FFmpeg engine on the first conversion.";
   const remote = ["background-remover", "image-enhancer", "image-to-text", "audio-extractor"].includes(tool.href.split("/").pop()!);
   return fa
     ? `پردازش ورودی در مرورگر انجام می‌شود.${remote ? " بارگذاری اولیه مدل‌ها، بسته‌های زبان یا موتور پردازش به اینترنت نیاز دارد." : ""} ورود آدرس اینترنتی فایل، دریافت منابع خارجی یا نمایش محتوای دارای لینک خارجی ممکن است درخواست شبکه ایجاد کند.`
@@ -36,7 +39,7 @@ export function guideData(tool: Tool, locale: Locale) {
   const ai = AI_TOOLS[tool.id as AiToolId];
   const workflow = interfaceContent[locale];
   const hasDownload = hasNamedDownload(tool.href.split("/").pop()!);
-  const steps = ai ? [...ai.steps[fa ? 0 : 1]] : fa ? [
+  const steps = ai ? [...ai.steps[fa ? 0 : 1]] : tool.id === "audio-editor" && info.doc?.howItWorks ? [...info.doc.howItWorks] : fa ? [
     `ورودی موردنیاز «${info.name}» را در بخش ابزار وارد یا انتخاب کنید.`,
     "تنظیمات موجود را متناسب با نتیجه دلخواه انتخاب کنید.",
     "نتیجه و پیام‌های ابزار را بررسی کنید و در صورت وجود گزینه خروجی، آن را ذخیره کنید.",

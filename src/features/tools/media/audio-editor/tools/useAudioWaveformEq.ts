@@ -3,7 +3,6 @@ import { saveFile } from "@/lib/files/file-export";
 import { outputFilename } from "@/lib/files/output-name";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fileToAudioBuffer } from "@/lib/media/audio-actions";
 
 export type EqBand = {
   id: string;
@@ -144,20 +143,15 @@ type PlayingGraph = {
   startedAtOffsetSec: number;
 };
 
-export function useAudioWaveformEq() {
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
-  const [buffer, setBuffer] = useState<AudioBuffer | null>(null);
-
-  const [duration, setDuration] = useState(0);
-
+export function useAudioWaveformEq(buffer: AudioBuffer, fileName: string, active: boolean) {
+  const duration = buffer.duration;
   const [currentTime, setCurrentTime] = useState(0);
   const currentTimeRef = useRef(0);
 
   const [isPlaying, setIsPlaying] = useState(false);
 
   const [selStart, _setSelStart] = useState(0);
-  const [selEnd, _setSelEnd] = useState(0);
+  const [selEnd, _setSelEnd] = useState(duration);
   const [loopSelection, _setLoopSelection] = useState(false);
 
   const [segmentGainDb, _setSegmentGainDb] = useState(0);
@@ -167,6 +161,7 @@ export function useAudioWaveformEq() {
 
   const ctxRef = useRef<AudioContext | null>(null);
   const graphRef = useRef<PlayingGraph | null>(null);
+  const playbackRequest = useRef(0);
   const rafRef = useRef<number | null>(null);
 
   const lastUiUpdateAtRef = useRef(0);
@@ -226,6 +221,7 @@ export function useAudioWaveformEq() {
   };
 
   const pause = useCallback(() => {
+    playbackRequest.current += 1;
     const g = graphRef.current;
     const b = buffer;
     if (!g || !b) {
@@ -249,17 +245,19 @@ export function useAudioWaveformEq() {
     return () => {
       stopRaf();
       stopGraph();
-      try {
-        ctxRef.current?.close();
-      } catch {}
+      playbackRequest.current += 1;
+      const ctx = ctxRef.current;
       ctxRef.current = null;
-
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const disableControls = !audioUrl || !buffer;
+  useEffect(() => {
+    if (!active) pause();
+  }, [active, pause]);
+
+  const disableControls = !active;
 
   const setSelStart = useCallback((t: number) => _setSelStart(t), []);
   const setSelEnd = useCallback((t: number) => _setSelEnd(t), []);
@@ -359,10 +357,14 @@ export function useAudioWaveformEq() {
     async (fromTime: number) => {
       if (!buffer) return;
 
+      const id = ++playbackRequest.current;
       const ctx = ensureCtx();
       try {
         await ctx.resume();
-      } catch {}
+      } catch {
+        return;
+      }
+      if (playbackRequest.current !== id || ctxRef.current !== ctx) return;
 
       stopGraph();
       stopRaf();
@@ -484,33 +486,6 @@ export function useAudioWaveformEq() {
     [buffer, isPlaying, startPlayback]
   );
 
-  const loadFile = useCallback(
-    async (file: File) => {
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
-      pause();
-
-      const url = URL.createObjectURL(file);
-      setAudioUrl(url);
-      setFileName(file.name);
-
-      setBuffer(null);
-      setDuration(0);
-      currentTimeRef.current = 0;
-      setCurrentTime(0);
-
-      peaksCacheRef.current = null;
-
-      const b = await fileToAudioBuffer(file);
-      setBuffer(b);
-      setDuration(b.duration);
-
-      _setSelStart(0);
-      _setSelEnd(b.duration);
-      _setLoopSelection(false);
-    },
-    [audioUrl, pause]
-  );
-
   //  Peaks generator (cache + mix channels) => همیشه اگر buffer هست peaks می‌ده
   const getPeaks = useCallback(
     (columns: number): Peaks | null => {
@@ -561,17 +536,6 @@ export function useAudioWaveformEq() {
     [buffer]
   );
 
-  const downloadBlob = (blob: Blob, name: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = outputFilename(name);
-    document.body.appendChild(a);
-    void saveFile(a.href, a.download);
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
-
   const exportSelectionWav = useCallback(async () => {
     if (!buffer || disableControls) return;
 
@@ -621,7 +585,7 @@ export function useAudioWaveformEq() {
 
       const wav = audioBufferToWavBlobSafe(rendered);
       const baseName = (fileName || "audio").replace(/\.[^/.]+$/, "");
-      downloadBlob(wav, `${baseName}-selection-eq.wav`);
+      void saveFile(wav, outputFilename(`${baseName}-selection-eq.wav`));
     } finally {
       setIsExporting(false);
     }
@@ -684,7 +648,7 @@ export function useAudioWaveformEq() {
 
       const wav = audioBufferToWavBlobSafe(rendered);
       const baseName = (fileName || "audio").replace(/\.[^/.]+$/, "");
-      downloadBlob(wav, `${baseName}-full-selection-eq.wav`);
+      void saveFile(wav, outputFilename(`${baseName}-full-selection-eq.wav`));
     } finally {
       setIsExporting(false);
     }
@@ -697,7 +661,6 @@ export function useAudioWaveformEq() {
   }, [duration, selEnd, selStart]);
 
   return {
-    audioUrl,
     fileName,
     buffer,
     duration,
@@ -714,7 +677,6 @@ export function useAudioWaveformEq() {
     segmentGainDb,
     bands,
 
-    loadFile,
     togglePlay,
     pause,
     seek,

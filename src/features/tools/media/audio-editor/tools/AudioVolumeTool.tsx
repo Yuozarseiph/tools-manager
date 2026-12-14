@@ -1,15 +1,13 @@
 "use client";
-import QueuedFileInput from "@/components/ui/QueuedFileInput";
 import { saveFile } from "@/lib/files/file-export";
 import { outputFilename } from "@/lib/files/output-name";
 import { AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Upload, Volume2, Download, Play, Pause, Info } from "lucide-react";
+import { Volume2, Download, Play, Pause, Info } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
-  fileToAudioBuffer,
   applyGainDb,
   normalizeAudioBuffer,
   cloneAudioBuffer,
@@ -27,27 +25,23 @@ function dbToLinear(db: number) {
   return Math.pow(10, db / 20);
 }
 
-export default function AudioVolumeTool() {
+export default function AudioVolumeTool({ fileName, buffer: originalBuffer, audioUrl, active }: {
+  fileName: string; buffer: AudioBuffer; audioUrl: string; active: boolean;
+}) {
   const theme = useThemeColors();
   const content: AudioEditorToolContent = useAudioEditorContent();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // WebAudio graph for realtime preview
   const audioCtxRef = useRef<AudioContext | null>(null);
   const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
 
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
-  const [duration, setDuration] = useState(0);
+  const duration = originalBuffer.duration;
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const [originalBuffer, setOriginalBuffer] = useState<AudioBuffer | null>(
-    null
-  );
 
   const [volumeDb, setVolumeDb] = useState(0);
   const [normalize, setNormalize] = useState(false);
@@ -55,14 +49,11 @@ export default function AudioVolumeTool() {
 
   const [isExporting, setIsExporting] = useState(false);
 
-  const disableControls = !audioUrl || !originalBuffer;
+  const disableControls = !active;
 
-  // cleanup URL
   useEffect(() => {
-    return () => {
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
-    };
-  }, [audioUrl]);
+    if (!active) audioRef.current?.pause();
+  }, [active]);
 
   // cleanup AudioContext
   useEffect(() => {
@@ -155,49 +146,6 @@ export default function AudioVolumeTool() {
     return () => window.clearTimeout(t);
   }, [normalize, originalBuffer]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // stop current playback
-    if (audioRef.current) {
-      try {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      } catch {}
-    }
-    setIsPlaying(false);
-
-    if (audioUrl) URL.revokeObjectURL(audioUrl);
-
-    const url = URL.createObjectURL(file);
-    setAudioUrl(url);
-    setFileName(file.name);
-
-    setDuration(0);
-    setCurrentTime(0);
-
-    setOriginalBuffer(null);
-    setVolumeDb(0);
-    setNormalize(false);
-    setNormalizePeak(null);
-
-    try {
-      const buffer = await fileToAudioBuffer(file);
-      setOriginalBuffer(buffer);
-      setDuration(buffer.duration);
-    } catch (err) {
-      console.error("Error decoding audio file", err);
-      alert(content.ui.volume.errors.decode);
-    }
-  };
-
-  const handleLoadedMetadata = () => {
-    const el = audioRef.current;
-    if (!el) return;
-    setDuration(el.duration || 0);
-  };
-
   const handleTimeUpdate = () => {
     const el = audioRef.current;
     if (!el) return;
@@ -268,16 +216,8 @@ export default function AudioVolumeTool() {
       }
 
       const blob = audioBufferToWavBlobSafe(working);
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
       const baseName = fileName.replace(/\.[^/.]+$/, "") || "audio-volume";
-      a.download = outputFilename(`${baseName}-volume.wav`);
-      document.body.appendChild(a);
-      void saveFile(a.href, a.download);
-      a.remove();
-      URL.revokeObjectURL(url);
+      void saveFile(blob, outputFilename(`${baseName}-volume.wav`));
     } catch (err) {
       console.error("Error exporting processed audio", err);
       alert(content.ui.volume.errors.export);
@@ -288,197 +228,149 @@ export default function AudioVolumeTool() {
 
   return (
     <div className="space-y-4">
-      {/* Upload */}
+      {/* File info */}
       <div
-        className={`rounded-xl border p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${theme.bg} ${theme.border}`}
+        className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${theme.bg} ${theme.border}`}
       >
-        <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${theme.secondary}`}>
-            <Upload size={18} className={theme.accent} />
-          </div>
-          <div>
-            <p className={`text-sm font-medium ${theme.text}`}>
-              {content.ui.volume.upload.title}
-            </p>
-            <p className={`text-xs ${theme.textMuted}`}>
-              {content.ui.volume.upload.description}
-            </p>
-          </div>
+        <div className="truncate max-w-[65%]">
+          <p className={`text-sm font-semibold truncate ${theme.text}`}>
+            {fileName}
+          </p>
+          <p className={`text-xs ${theme.textMuted}`}>
+            {content.ui.volume.fileInfo.durationLabel}{" "}
+            {formatTime(duration)}
+          </p>
         </div>
 
-        <button data-file-target="fileInputRef" data-file-control="pick"
-          onClick={() => fileInputRef.current?.click()}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${theme.primary}`}
-        >
-          <Upload size={16} />
-          {content.ui.volume.upload.button}
-        </button>
-
-        <QueuedFileInput data-file-target="fileInputRef"
-          ref={fileInputRef}
-          accept="audio/*"
-          className="hidden"
-          onChange={handleFileChange}
-        />
+        <div className="flex flex-col items-end gap-1 text-xs">
+          <div
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg ${theme.secondary}`}
+          >
+            <Info size={12} className={theme.accent} />
+            <span className={theme.text}>
+              {content.ui.volume.fileInfo.currentPositionLabel}{" "}
+              {formatTime(currentTime)}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {audioUrl ? (
-        <div className="space-y-4">
-          {/* File info */}
-          <div
-            className={`rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${theme.bg} ${theme.border}`}
+      {/* Seek + transport */}
+      <div className="space-y-3">
+        <AccessibleInput
+          type="range"
+          fieldLabel={content.ui.volume.fileInfo.currentPositionLabel}
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={currentTime}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            setCurrentTime(v);
+            if (audioRef.current) audioRef.current.currentTime = v;
+          }}
+          disabled={disableControls}
+          className="w-full"
+        />
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={togglePlay}
+            disabled={disableControls}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              disableControls
+                ? "opacity-50 cursor-not-allowed"
+                : theme.primary
+            }`}
           >
-            <div className="truncate max-w-[65%]">
-              <p className={`text-sm font-semibold truncate ${theme.text}`}>
-                {fileName}
-              </p>
-              <p className={`text-xs ${theme.textMuted}`}>
-                {content.ui.volume.fileInfo.durationLabel}{" "}
-                {formatTime(duration)}
-              </p>
+            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+            {isPlaying
+              ? content.ui.volume.transport.stop
+              : content.ui.volume.transport.play}
+          </button>
+
+          <p className={`text-xs ${theme.textMuted}`}>
+            {content.ui.volume.transport.helper}
+          </p>
+        </div>
+      </div>
+
+      {/* Volume controls */}
+      <div
+        className={`rounded-xl border p-4 space-y-4 ${theme.bg} ${theme.border}`}
+      >
+        <div className="flex items-center gap-2 mb-1">
+          <Volume2 size={16} className={theme.accent} />
+          <p className={`text-sm font-semibold ${theme.text}`}>
+            {content.ui.volume.controls.title}
+          </p>
+        </div>
+
+        <p className={`text-xs ${theme.textMuted}`}>
+          {content.ui.volume.controls.description}
+        </p>
+
+        <div className="flex flex-col md:flex-row gap-4 md:items-center">
+          <div className="flex-1 space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className={theme.textMuted}>
+                {content.ui.volume.controls.gainLabel}
+              </span>
+              <span className={theme.text}>
+                {volumeDb > 0 ? "+" : ""}
+                {volumeDb.toFixed(1)} dB
+              </span>
             </div>
 
-            <div className="flex flex-col items-end gap-1 text-xs">
-              <div
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg ${theme.secondary}`}
-              >
-                <Info size={12} className={theme.accent} />
-                <span className={theme.text}>
-                  {content.ui.volume.fileInfo.currentPositionLabel}{" "}
-                  {formatTime(currentTime)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Seek + transport */}
-          <div className="space-y-3">
             <AccessibleInput
               type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={currentTime}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setCurrentTime(v);
-                if (audioRef.current) audioRef.current.currentTime = v;
-              }}
+              fieldLabel={content.ui.volume.controls.gainLabel}
+              min={-24}
+              max={24}
+              step={0.5}
+              value={volumeDb}
+              onChange={(e) => setVolumeDb(Number(e.target.value))}
               disabled={disableControls}
               className="w-full"
             />
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={togglePlay}
-                disabled={disableControls}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  disableControls
-                    ? "opacity-50 cursor-not-allowed"
-                    : theme.primary
-                }`}
-              >
-                {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                {isPlaying
-                  ? content.ui.volume.transport.stop
-                  : content.ui.volume.transport.play}
-              </button>
-
-              <p className={`text-xs ${theme.textMuted}`}>
-                {content.ui.volume.transport.helper}
-              </p>
-            </div>
           </div>
 
-          {/* Volume controls */}
-          <div
-            className={`rounded-xl border p-4 space-y-4 ${theme.bg} ${theme.border}`}
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <Volume2 size={16} className={theme.accent} />
-              <p className={`text-sm font-semibold ${theme.text}`}>
-                {content.ui.volume.controls.title}
-              </p>
-            </div>
-
-            <p className={`text-xs ${theme.textMuted}`}>
-              {content.ui.volume.controls.description}
-            </p>
-
-            <div className="flex flex-col md:flex-row gap-4 md:items-center">
-              <div className="flex-1 space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className={theme.textMuted}>
-                    {content.ui.volume.controls.gainLabel}
-                  </span>
-                  <span className={theme.text}>
-                    {volumeDb > 0 ? "+" : ""}
-                    {volumeDb.toFixed(1)} dB
-                  </span>
-                </div>
-
-                <AccessibleInput
-                  type="range"
-                  min={-24}
-                  max={24}
-                  step={0.5}
-                  value={volumeDb}
-                  onChange={(e) => setVolumeDb(Number(e.target.value))}
-                  disabled={disableControls}
-                  className="w-full"
-                />
-              </div>
-
-              <label className="flex items-center gap-2 text-xs">
-                <AccessibleInput hasVisibleLabel
-                  type="checkbox"
-                  checked={normalize}
-                  onChange={(e) => setNormalize(e.target.checked)}
-                  disabled={disableControls}
-                />
-                <span className={theme.text}>
-                  {content.ui.volume.controls.normalizeLabel}
-                </span>
-              </label>
-            </div>
-          </div>
-
-          {/* Export */}
-          <div className="flex flex-wrap gap-3">
-            <button data-file-control="download" data-testid="download-result"
-              onClick={handleDownloadProcessed}
-              disabled={disableControls || isExporting}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                disableControls || isExporting
-                  ? "opacity-50 cursor-not-allowed"
-                  : theme.primary
-              }`}
-            >
-              <Download size={16} />
-              {isExporting
-                ? content.ui.volume.actions.downloadWorking
-                : content.ui.volume.actions.downloadIdle}
-            </button>
-          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <AccessibleInput hasVisibleLabel
+              type="checkbox"
+              checked={normalize}
+              onChange={(e) => setNormalize(e.target.checked)}
+              disabled={disableControls}
+            />
+            <span className={theme.text}>
+              {content.ui.volume.controls.normalizeLabel}
+            </span>
+          </label>
         </div>
-      ) : (
-        <div
-          className={`mt-4 rounded-xl border border-dashed p-8 text-center ${theme.bg} ${theme.border}`}
+      </div>
+
+      {/* Export */}
+      <div className="flex flex-wrap gap-3">
+        <button data-file-control="download" data-testid="download-result"
+          onClick={handleDownloadProcessed}
+          disabled={disableControls || isExporting}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+            disableControls || isExporting
+              ? "opacity-50 cursor-not-allowed"
+              : theme.primary
+          }`}
         >
-          <p className={`text-sm mb-2 ${theme.text}`}>
-            {content.ui.volume.empty.title}
-          </p>
-          <p className={`text-xs ${theme.textMuted}`}>
-            {content.ui.volume.empty.description}
-          </p>
-        </div>
-      )}
+          <Download size={16} />
+          {isExporting
+            ? content.ui.volume.actions.downloadWorking
+            : content.ui.volume.actions.downloadIdle}
+        </button>
+      </div>
 
-      {/* Keep audio element in DOM; routed through WebAudio */}
       <audio
         ref={audioRef}
-        src={audioUrl ?? undefined}
-        onLoadedMetadata={handleLoadedMetadata}
+        src={audioUrl}
+        preload="metadata"
         onTimeUpdate={handleTimeUpdate}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}

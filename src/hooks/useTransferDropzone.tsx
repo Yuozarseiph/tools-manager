@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useDropzone, type DropEvent, type DropzoneOptions, type DropzoneRootProps, type FileRejection } from "react-dropzone";
-import { FileTransferRows, useFileTransfer } from "../components/ui/FileTransfer";
+import { FileTransferRows, registerFilePaste, useFileTransfer } from "../components/ui/FileTransfer";
 
 export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ...options }: DropzoneOptions) {
   const selection = useRef<{ event: DropEvent; rejected: FileRejection[] } | null>(null);
@@ -24,6 +24,12 @@ export function useTransferDropzone({ onDrop, onDropAccepted, onDropRejected, ..
       transfer.stage(accepted, rejected.map(item => item.file));
       if (rejected.length) onDropRejected?.(rejected, event);
     },
+  });
+  useEffect(() => {
+    const { inputRef, rootRef } = dropzone;
+    if (!options.disabled && inputRef.current && rootRef.current) {
+      return registerFilePaste(inputRef.current, rootRef.current);
+    }
   });
   const fileQueue = <FileTransferRows transfer={transfer} />;
   function getRootProps(props?: DropzoneRootProps) {

@@ -17,16 +17,16 @@ export const audioEditorContent = {
     page: {
       title: "ویرایشگر صوتی در مرورگر",
       description:
-        "فایل‌های صوتی را مستقیماً در مرورگر باز کن، برش بزن، فید این/اوت بده و نسخه‌ی جدید را بدون آپلود روی سرور دانلود کن.",
+        "فایل صوتی را در مرورگر برش دهید، بلندی آن را تنظیم کنید یا آن را به MP3، WAV، OGG، M4A و FLAC تبدیل کنید.",
     },
     seo: {
       title: "ویرایشگر صوتی آنلاین | QodeForge",
       description:
-        "ابزار ویرایش صوت که به تو اجازه می‌دهد بخش دلخواه را انتخاب کنی، فید این/اوت اعمال کنی و صدا را نرمال‌سازی کنی؛ همه روی دستگاه خودت.",
+        "صدا را روی دستگاه خود برش دهید، بلندی آن را تنظیم کنید یا فرمت فایل را تغییر دهید.",
       canonical: "https://qodeforge.ir/tools/audio-editor",
-      ogTitle: "ویرایشگر صوتی در مرورگر (Trim, Fade, Normalize)",
+      ogTitle: "ویرایش و تبدیل فرمت صوت در مرورگر",
       ogDescription:
-        "فایل‌های MP3، WAV یا OGG را در مرورگر باز کن، بازه‌ی دلخواه را ببُر و با چند کلیک نسخه‌ی جدید را به‌صورت WAV دریافت کن.",
+        "فایل صوتی را برش دهید یا آن را به MP3، WAV، OGG، M4A و FLAC تبدیل کنید.",
       applicationCategory: "MultimediaApplication",
       inLanguage: "fa-IR",
     } satisfies SeoContent,
@@ -36,16 +36,16 @@ export const audioEditorContent = {
     page: {
       title: "Browser audio editor",
       description:
-        "Open audio files in your browser, trim ranges, apply fades and download the result without uploading anything.",
+        "Trim, adjust or equalize audio in your browser. Convert the original file to MP3, WAV, OGG, M4A or FLAC.",
     },
     seo: {
       title: "Online audio editor | QodeForge",
       description:
-        "Edit audio directly in your browser: trim, fade and normalize sound with all processing done on your device.",
+        "Trim, normalize or convert audio files on your device. Export MP3, WAV, OGG, M4A or FLAC.",
       canonical: "https://qodeforge.ir/tools/audio-editor",
-      ogTitle: "Browser-based audio editor (Trim, Fade, Normalize)",
+      ogTitle: "Browser audio editor and format converter",
       ogDescription:
-        "Load MP3, WAV or OGG files in the browser, select a range, apply fade-in/fade-out and export a fresh WAV file locally.",
+        "Trim audio, apply fades, adjust volume or convert to MP3, WAV, OGG, M4A or FLAC in your browser.",
       applicationCategory: "MultimediaApplication",
       inLanguage: "en-US",
     } satisfies SeoContent,

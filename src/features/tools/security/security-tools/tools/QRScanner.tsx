@@ -147,7 +147,7 @@ export default function QRScanner() {
   return (
     <div className="space-y-6">
       {/* Upload & Camera Buttons */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-activity-area="upload" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <button data-file-target="fileInputRef" data-file-control="pick"
           onClick={() => fileInputRef.current?.click()}
           className={`flex items-center justify-center gap-2 py-3 rounded-xl font-bold ${theme.primary} text-white`}

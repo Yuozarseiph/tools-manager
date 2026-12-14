@@ -1,64 +1,87 @@
 "use client";
 
-import { useState } from "react";
-import { AudioLines } from "lucide-react";
-
-import { useThemeColors } from "@/hooks/useThemeColors";
+import { useEffect, useId, useRef, useState } from "react";
+import FileTransfer from "@/components/ui/FileTransfer";
+import { useLanguage } from "@/providers/LanguageContext";
 import AudioTrimTool from "./tools/AudioTrimTool";
 import AudioVolumeTool from "./tools/AudioVolumeTool";
 import AudioWaveformEqTool from "./tools/AudioWaveformEqTool";
-import { useAudioEditorContent, type AudioEditorToolContent } from "./audio-editor.content";
+import AudioConvertTool from "./tools/AudioConvertTool";
+import { useAudioFileDecode } from "./tools/useAudioFileDecode";
+import { useAudioEditorContent } from "./audio-editor.content";
 
-const AUDIO_TABS = [
-  { id: "trim" as const },
-  { id: "volume" as const },
-  { id: "equalizer" as const }
-];
-
-type TabId = (typeof AUDIO_TABS)[number]["id"];
+const AUDIO_TABS = ["trim", "volume", "equalizer", "convert"] as const;
+type TabId = (typeof AUDIO_TABS)[number];
+type AudioSource = { file: File; buffer: AudioBuffer; audioUrl: string; id: number };
 
 export default function AudioTool() {
-  const theme = useThemeColors();
-  const content: AudioEditorToolContent = useAudioEditorContent();
+  const { locale } = useLanguage();
+  const { ui } = useAudioEditorContent();
+  const id = useId();
   const [activeTab, setActiveTab] = useState<TabId>("trim");
+  const [file, setFile] = useState<File | null>(null);
+  const [source, setSource] = useState<AudioSource | null>(null);
+  const fileVersion = useRef(0);
+  const [selectionId, setSelectionId] = useState(0);
+  const objectUrl = useRef<string | null>(null);
+  const { decode, decodeFailed, isDecoding } = useAudioFileDecode();
 
-  const tabsAny = (content.ui as any)?.tabs ?? {};
+  useEffect(() => () => {
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+  }, []);
 
-  return (
-    <div className={`rounded-2xl p-4 sm:p-6 ${theme.card} ${theme.border}`}>
-      <div className="flex items-center gap-3 mb-4">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${theme.primary}`}>
-          <AudioLines className="w-6 h-6 text-white" />
-        </div>
+  function load(file: File) {
+    const id = ++fileVersion.current;
+    setSelectionId(id);
+    setFile(file);
+    void decode(file, buffer => {
+      const audioUrl = URL.createObjectURL(file);
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = audioUrl;
+      setSource({ file, buffer, audioUrl, id });
+    });
+  }
 
-        <div className="flex flex-col">
-          <span className="text-xs font-medium opacity-70">{content.ui.header.smallTitle}</span>
-          <span className="text-sm opacity-80">{content.ui.header.subtitle}</span>
-        </div>
-      </div>
+  return <div className="space-y-4 rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] p-3 sm:p-5">
+    <FileTransfer accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.wma,.amr,.mka,.oga" keepPicker pickerLabel={ui.trim.upload.button}
+      onReady={([{ file }]) => load(file)} />
+    {file && (activeTab === "convert" || file !== source?.file) && <p className="break-all text-sm font-medium"><bdi>{file.name}</bdi></p>}
 
-      <div className="flex flex-wrap gap-2 mb-4">
-        {AUDIO_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-              activeTab === tab.id ? theme.primary : `${theme.card} ${theme.border}`
-            }`}
-            type="button"
-          >
-            {tab.id === "trim" && (tabsAny.trim ?? "Trim")}
-            {tab.id === "volume" && (tabsAny.volume ?? "Volume")}
-            {tab.id === "equalizer" && (tabsAny.equalizer ?? "Equalizer")}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-2">
-        {activeTab === "trim" && <AudioTrimTool />}
-        {activeTab === "volume" && <AudioVolumeTool />}
-        {activeTab === "equalizer" && <AudioWaveformEqTool />}
-      </div>
+    <div role="tablist" aria-label={ui.header.smallTitle} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {AUDIO_TABS.map((tab, index) => <button key={tab} type="button" role="tab"
+        id={`${id}-${tab}`} aria-controls={`${id}-panel-${tab}`} aria-selected={tab === activeTab}
+        tabIndex={tab === activeTab ? 0 : -1}
+        className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-semibold
+          ${tab === activeTab ? "border-[var(--app-primary-bg)] bg-[var(--app-primary-bg)] text-white" : "border-[var(--app-border)] hover:bg-[var(--app-secondary-bg)]"}`}
+        onClick={() => setActiveTab(tab)}
+        onKeyDown={event => {
+          const direction = locale === "fa" ? -1 : 1;
+          const next = event.key === "Home" ? 0 : event.key === "End" ? AUDIO_TABS.length - 1 :
+            event.key === "ArrowRight" ? index + direction : event.key === "ArrowLeft" ? index - direction : null;
+          if (next === null) return;
+          event.preventDefault();
+          const target = AUDIO_TABS[(next + AUDIO_TABS.length) % AUDIO_TABS.length];
+          setActiveTab(target);
+          document.getElementById(`${id}-${target}`)?.focus();
+        }}>
+        {ui.tabs[tab]}
+      </button>)}
     </div>
-  );
+
+    {isDecoding && activeTab !== "convert" && <p role="status" className="text-sm">{ui.shared.reading}</p>}
+    {decodeFailed && activeTab !== "convert" && <p role="alert" className="text-sm text-[var(--app-error-text)]">
+      {source ? ui.shared.previousFile : ui.shared.decodeError}
+    </p>}
+
+    {AUDIO_TABS.map(tab => {
+      const active = tab === activeTab;
+      const props = source && { fileName: source.file.name, buffer: source.buffer, audioUrl: source.audioUrl, active };
+      return <section key={tab} hidden={!active} role="tabpanel" id={`${id}-panel-${tab}`} aria-labelledby={`${id}-${tab}`}>
+        {tab === "trim" && props && <AudioTrimTool key={source.id} {...props} />}
+        {tab === "volume" && props && <AudioVolumeTool key={source.id} {...props} />}
+        {tab === "equalizer" && props && <AudioWaveformEqTool key={source.id} {...props} />}
+        {tab === "convert" && file && <AudioConvertTool key={selectionId} file={file} />}
+      </section>;
+    })}
+  </div>;
 }

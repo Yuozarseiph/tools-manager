@@ -618,7 +618,7 @@ button[aria-expanded] svg { transition: transform 180ms var(--panel-motion-ease)
 [data-file-control="drop"]:is(:hover, :focus-within, [data-dragging="true"]) {
   border-color: var(--app-accent);
 }
-[data-dragging="true"]:is([data-file-control], [data-file-drop-area], [data-file-target], label:has(input[type="file"])) {
+[data-dragging="true"]:is([data-file-control], [data-file-drop-area], [data-file-target], [data-activity-area="upload"], label:has(input[type="file"])) {
   outline: 2px solid var(--app-accent);
   outline-offset: -2px;
   background: var(--app-secondary-bg);

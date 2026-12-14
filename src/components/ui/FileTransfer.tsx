@@ -5,6 +5,65 @@ import { FileUp } from "lucide-react";
 import { useLanguage } from "@/providers/LanguageContext";
 import { byteSize } from "@/lib/files/transfer";
 
+const clipboardInputs = new Map<HTMLInputElement, { surface: HTMLElement; priority: number }>();
+
+export function matchesFileAccept(file: File, accept?: string) {
+  if (!accept) return true;
+  const filename = file.name.toLowerCase();
+  const mime = file.type.toLowerCase();
+  return accept.split(",").some(part => {
+    const token = part.trim().toLowerCase();
+    if (!token) return false;
+    if (token.startsWith(".")) return filename.endsWith(token);
+    if (!mime) return true;
+    return token.endsWith("/*") ? mime.startsWith(token.slice(0, -1)) : mime === token;
+  });
+}
+
+function pasteFiles(event: ClipboardEvent) {
+  if (event.defaultPrevented || !event.clipboardData) return;
+  const target = event.target instanceof Element ? event.target : document.activeElement;
+  const textField = target?.closest(
+    "textarea, [contenteditable]:not([contenteditable=false]), [role=textbox], input:not([type=file])"
+  );
+  if (textField && event.clipboardData.types.some(type => type.startsWith("text/"))) return;
+  const { files, items } = event.clipboardData;
+  const pasted = files.length ? Array.from(files) : Array.from(items ?? [], item => item.getAsFile()).filter(file => file !== null);
+  if (!pasted.length) return;
+
+  const scopeSelector = '[role="dialog"], [data-image-editor-workspace], .ai-workspace, .tool-layout-shell, main';
+  const scope = target?.closest('[role="dialog"]') ?? target?.closest(scopeSelector);
+  const candidates = Array.from(clipboardInputs).filter(([input, { surface }]) =>
+    input.isConnected && !input.disabled && !input.hasAttribute("webkitdirectory") &&
+    !surface.closest("[hidden], [inert], [aria-hidden=true]") &&
+    (surface.getClientRects().length > 0 || surface.dataset.fileTransferPicker === "replaced") &&
+    (!scope || scope.contains(input)));
+  const focused = candidates.filter(([input, { surface }]) => target && (surface.contains(target) || input === target));
+  const eligible = focused.length ? focused : candidates;
+  eligible.sort((a, b) => b[1].priority - a[1].priority ||
+    (a[0].compareDocumentPosition(b[0]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const matching = eligible.find(([input]) => pasted.some(file => matchesFileAccept(file, input.accept)));
+  const input = (matching ?? eligible[0])?.[0];
+  if (!input) return;
+
+  event.preventDefault();
+  const transfer = new DataTransfer();
+  const selected = input.multiple ? pasted : [pasted.find(file => matchesFileAccept(file, input.accept)) ?? pasted[0]];
+  for (const file of selected) transfer.items.add(file);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  input.value = "";
+}
+
+export function registerFilePaste(input: HTMLInputElement, surface: HTMLElement, priority = 0) {
+  clipboardInputs.set(input, { surface, priority });
+  if (clipboardInputs.size === 1) window.addEventListener("paste", pasteFiles);
+  return () => {
+    clipboardInputs.delete(input);
+    if (!clipboardInputs.size) window.removeEventListener("paste", pasteFiles);
+  };
+}
+
 export type ReadyFile = { file: File };
 type Row = {
   id: number; file: File; loaded: number; status: "queued" | "reading" | "ready" | "cancelled" | "failed" | "invalid" | "skipped";
@@ -181,7 +240,7 @@ export function FileTransferRows({ transfer }: {
   </div>;
 }
 
-export default function FileTransfer({ accept, multiple, directory, disabled, validate, onReady, children, compact = false, pickerLabel }: {
+export default function FileTransfer({ accept, multiple, directory, disabled, validate, onReady, children, compact = false, keepPicker = false, pickerLabel }: {
   accept?: string;
   multiple?: boolean;
   directory?: boolean;
@@ -190,16 +249,25 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
   onReady: (files: ReadyFile[]) => void;
   children?: ReactNode;
   compact?: boolean;
+  keepPicker?: boolean;
   pickerLabel?: string;
 }) {
   const id = useId();
   const { locale } = useLanguage();
   const t = (fa: string, en: string) => locale === "fa" ? fa : en;
-  const transfer = useFileTransfer({ multiple: multiple || directory, validate, disabled, onReady });
+  const transfer = useFileTransfer({
+    multiple: multiple || directory,
+    validate: file => matchesFileAccept(file, accept) && (validate?.(file) ?? true),
+    disabled, onReady,
+  });
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  return <div className="space-y-3" data-activity-area="upload">
-    <div data-file-transfer-picker={transfer.rows.some(row => row.status !== "skipped") ? "replaced" : undefined} data-file-control="drop" data-compact={compact || undefined} data-dragging={dragging || undefined} data-disabled={disabled || undefined}
+  const surface = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (input.current && surface.current) return registerFilePaste(input.current, surface.current);
+  }, []);
+  return <div ref={surface} className="space-y-3" data-activity-area="upload">
+    <div data-file-transfer-picker={!keepPicker && transfer.rows.some(row => row.status !== "skipped") ? "replaced" : undefined} data-file-control="drop" data-compact={compact || undefined} data-dragging={dragging || undefined} data-disabled={disabled || undefined}
       onDragOver={event => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
@@ -210,10 +278,11 @@ export default function FileTransfer({ accept, multiple, directory, disabled, va
       onDrop={event => {
         if (!event.dataTransfer.files.length) return;
         event.preventDefault();
+        event.stopPropagation();
         setDragging(false);
         if (!disabled) transfer.stage(event.dataTransfer.files);
       }}>
-      {!compact && <p className="mb-3 text-sm">{children ?? t("فایل را اینجا رها کنید یا انتخاب کنید.", "Drop a file here or choose one.")}</p>}
+      {!compact && <p className="mb-3 text-sm">{children ?? t("فایل را اینجا رها کنید، بچسبانید یا انتخاب کنید.", "Drop, paste, or choose a file.")}</p>}
       <button type="button" className="ai-button" data-file-control="pick" disabled={disabled} onClick={() => input.current?.click()}>
         <FileUp size={17} aria-hidden="true" />
         {pickerLabel ?? (directory ? t("انتخاب پوشه", "Choose folder") : multiple ? t("انتخاب فایل‌ها", "Choose files") : t("انتخاب فایل", "Choose file"))}

@@ -491,7 +491,7 @@ export default function FileExplorer({
           {isFa ? "فایل‌ها" : "Explorer"}
         </span>
         <div className="flex items-center gap-1">
-          <button aria-label={isFa ? "وارد کردن فایل" : "Import file"}
+          <button data-file-target="fileInputRef" data-file-control="pick" aria-label={isFa ? "وارد کردن فایل" : "Import file"}
             onClick={() => document.getElementById("file-import")?.click()}
             className="qf-editor-icon-button rounded hover:bg-slate-100 dark:hover:bg-slate-800"
             title={isFa ? "وارد کردن فایل" : "Import file"}

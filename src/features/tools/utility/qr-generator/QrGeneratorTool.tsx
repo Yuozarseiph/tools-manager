@@ -536,12 +536,14 @@ export default function QrGeneratorTool() {
 
         {/* Advanced Settings Toggle (Mobile) */}
         <button
-          onClick={() => setShowAdvancedSettings(!showAdvancedSettings)}
+          onClick={() => setShowAdvancedSettings(previous => !previous)}
+          aria-expanded={showAdvancedSettings}
+          aria-controls="qr-advanced-settings"
           className={`w-full lg:hidden p-3 sm:p-4 rounded-2xl border flex items-center justify-between ${theme.card} ${theme.border} ${theme.text}`}
         >
           <span className="flex items-center gap-2 font-medium text-sm sm:text-base">
             <Settings size={18} />
-            تنظیمات پیشرفته
+            {locale === "fa" ? "تنظیمات پیشرفته" : "Advanced settings"}
           </span>
           {showAdvancedSettings ? (
             <ChevronUp size={20} />
@@ -551,7 +553,7 @@ export default function QrGeneratorTool() {
         </button>
 
         {/* Style & Colors - Collapsible on mobile */}
-        <div
+        <div id="qr-advanced-settings"
           className={`${
             showAdvancedSettings ? "block" : "hidden"
           } lg:block space-y-4 lg:space-y-6`}
@@ -707,7 +709,7 @@ export default function QrGeneratorTool() {
           </div>
 
           {/* Logo Upload */}
-          <div
+          <div data-activity-area="upload"
             className={`p-4 sm:p-6 rounded-2xl border ${theme.card} ${theme.border}`}
           >
             <h3

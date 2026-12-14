@@ -1,6 +1,14 @@
 # Current interface and file exports
 
-Applies to **27.1.0**. The active catalogue has 51 entries: 49 internal tools and two external games. My system info, What is my IP and the empty System category have been removed from the catalogue, docs, sitemap and routing configuration.
+Applies to **27.1.1**. The active catalogue has 53 entries. My system info, What is my IP and the empty System category have been removed from the catalogue, docs, sitemap and routing configuration.
+
+## Opening and converting files
+
+Choose a file using the upload control, drop it in the upload area, or paste it with Ctrl+V or Command+V when the browser supplies a file. Text-only clipboard content continues to work in editable fields. If a page has several upload controls, focus the intended control before pasting.
+
+The audio editor shares one file across Trim, Volume, Equalizer and Convert format. Moving between tabs preserves editing settings and pauses preview playback. Format conversion uses the original file, with MP3, WAV, OGG, M4A and FLAC output. The browser may download FFmpeg on the first conversion. Audio files stay on the device.
+
+The web app is 27.1.1. The Windows download cards continue to link to the published 27.1.0 installers.
 
 ## Saving a file
 
@@ -29,7 +37,7 @@ The save dialog selects the suggested filename, traps focus, blocks background s
 
 ## Developer integration
 
-Use `saveFile(blob, suggestedName, mime?)` from `src/lib/file-export.ts`, or `saveText(...)` from `src/lib/transfer.ts`, for downloadable output. The returned promise resolves to `true` after confirmation or `false` on cancellation. Anchor/downloadjs paths, XLSX serialization and PDF Blob generation feed this flow. Native download initiation belongs in `downloadExport`, after confirmation.
+Use `saveFile(blob, suggestedName, mime?)` from `src/lib/files/file-export.ts`, or `saveText(...)` from `src/lib/files/transfer.ts`, for downloadable output. The returned promise resolves to `true` after confirmation or `false` on cancellation. Anchor/downloadjs paths, XLSX serialization and PDF Blob generation feed this flow. Native download initiation belongs in `downloadExport`, after confirmation.
 
 `ExportDialog` mounts once in `SiteLayout`. `ActivityCenter` now routes inline notices to the initiating controls. `activity-origin.ts` scopes notices to the current route and retains nearby placement if controls are replaced. `OutputNameSettings` is a compatibility no-op with no visible panel.
 
@@ -46,6 +54,4 @@ node scripts/verify-export-flow.mjs
 node scripts/verify-processing.mjs
 ```
 
-Targeted browser checks covered Persian/English home views, search and filters, representative text/image/JSON tools, filename editing and cancellation, a real Markdown download with verified contents, keyboard file import, inline notices, focus restoration and narrow layouts. Contrast checks cover 52 text/control/header combinations, including the glass header against its worst-case background.
-
-These checks do not recertify all interactions in all 51 entries. Full-project TypeScript retains 32 pre-existing diagnostics with no additional diagnostics from these changes. A successful production build is not recorded for this revision. Apache HTTP checks require a running server; port 4186 was unavailable. Rebuild and verify the complete `out/` before publishing.
+Chromium smoke checks cover all 38 built-in tools with file inputs in Persian and English, at 1366 px and 390 px. Each tool received a small fixture of an accepted type. The home-page pinned settings import was also checked. End-to-end checks cover representative image, document, spreadsheet and text imports, keyboard paste, audio tab state and downloadable output in all five conversion formats. Browser and device limits still apply to large inputs and to formats made available by the system clipboard.

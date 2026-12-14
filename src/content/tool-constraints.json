@@ -146,7 +146,22 @@
     ]
   },
   "audio-editor": {
-    "acceptedFormats": []
+    "acceptedFormats": [
+      "audio/*",
+      ".wav",
+      ".mp3",
+      ".m4a",
+      ".aac",
+      ".flac",
+      ".ogg",
+      ".opus",
+      ".aif",
+      ".aiff",
+      ".wma",
+      ".amr",
+      ".mka",
+      ".oga"
+    ]
   },
   "audio-extractor": {
     "acceptedFormats": [

@@ -43,7 +43,7 @@ export default function Toolbar({
       <div className="qf-editor-brand">
         <span className="qf-editor-brand-symbol"><Files size={16}/></span>
         <span className="qf-editor-brand-label">QodeForge <strong>Code</strong></span>
-        <span className="qf-editor-version">27.1.0</span>
+        <span className="qf-editor-version">27.1.1</span>
       </div>
       <button className="qf-editor-command" onClick={onQuickOpen} type="button" title="Ctrl+P">
         <Search size={14}/>

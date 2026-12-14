@@ -8,7 +8,8 @@ import { AccessibleInput } from "@/components/ui/AccessibleControls";
 import { useState, useRef, useEffect } from "react";
 import { useTransferDropzone } from "@/hooks/useTransferDropzone";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { readLocalFile, downloadResource, startActivity } from "@/lib/files/transfer";
+import { AUDIO_OUTPUT_FORMATS, audioOutputArgs, loadAudioEngine } from "@/lib/media/audio-conversion";
+import { readLocalFile, startActivity } from "@/lib/files/transfer";
 import { useLanguage } from "@/providers/LanguageContext";
 import { saveFile as download } from "@/lib/files/file-export";
 
@@ -66,18 +67,10 @@ export default function AudioExtractorTool() {
     if (loadingController.current) return null;
     const controller = new AbortController(); loadingController.current = controller;
     setIsLoadingEngine(true); setError("");
-    const urls: string[] = [];
     const ffmpeg = new FFmpeg(); ffmpegRef.current = ffmpeg;
     try {
       ffmpeg.on("progress", ({ progress: value }: { progress: number }) => { const percent = Math.min(99, Math.max(0, Math.round(value * 100))); setProgress(percent); extractionTask.current?.progress(percent, 100); });
-      const baseURL = "/runtime/ffmpeg-v0.12.10";
-      const core = await downloadResource(`${baseURL}/ffmpeg-core.js`, "FFmpeg · JavaScript", controller.signal);
-      const wasm = await downloadResource(`${baseURL}/ffmpeg-core.wasm`, "FFmpeg · WebAssembly", controller.signal);
-      controller.signal.throwIfAborted();
-      const coreURL = URL.createObjectURL(new Blob([core], { type: "text/javascript" }));
-      const wasmURL = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" })); urls.push(coreURL, wasmURL);
-      await ffmpeg.load({ coreURL, wasmURL });
-      controller.signal.throwIfAborted();
+      await loadAudioEngine(ffmpeg, controller.signal);
       if (alive.current) setIsFFmpegLoaded(true);
       return ffmpeg;
     } catch {
@@ -85,7 +78,6 @@ export default function AudioExtractorTool() {
       if (alive.current && !controller.signal.aborted) setError(fa ? "دریافت یا راه‌اندازی موتور ناموفق بود؛ دوباره تلاش کنید." : "Engine download or initialization failed; please retry.");
       return null;
     } finally {
-      urls.forEach(url => URL.revokeObjectURL(url));
       if (loadingController.current === controller) {
         loadingController.current = null;
         if (alive.current) setIsLoadingEngine(false);
@@ -103,27 +95,39 @@ export default function AudioExtractorTool() {
       "video/*": [".mp4", ".avi", ".mov", ".mkv", ".webm", ".flv", ".wmv"],
     },
     maxFiles: 1,
+    disabled: isLoadingEngine || isProcessing,
     onDrop: (acceptedFiles) => {
       if (acceptedFiles.length > 0) {
         const videoFile = acceptedFiles[0];
         if (videoFile.size > 250 * 1024 * 1024) { setError(fa ? "حداکثر حجم ویدئو ۲۵۰ مگابایت است." : "Maximum video size is 250 MB."); return; }
+        setDuration("");
         setFile(videoFile);
         setExtractedAudio(null);
         setError("");
 
-        const video = document.createElement("video");
-        video.preload = "metadata";
-        video.onloadedmetadata = () => {
-          const mins = Math.floor(video.duration / 60);
-          const secs = Math.floor(video.duration % 60);
-          setDuration(`${mins}:${secs.toString().padStart(2, "0")}`);
-          URL.revokeObjectURL(video.src);
-        };
-        video.onerror = () => URL.revokeObjectURL(video.src);
-        video.src = URL.createObjectURL(videoFile);
       }
     },
   });
+
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      if (!Number.isFinite(video.duration)) return;
+      const minutes = Math.floor(video.duration / 60);
+      const seconds = Math.floor(video.duration % 60);
+      setDuration(`${minutes}:${String(seconds).padStart(2, "0")}`);
+    };
+    video.src = url;
+    return () => {
+      video.onloadedmetadata = null;
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
 
   const getBitrate = () => {
     const bitrates = {
@@ -153,26 +157,17 @@ export default function AudioExtractorTool() {
 
       await ffmpeg.writeFile(inputName, new Uint8Array(await readLocalFile(file)));
 
-      const bitrate = getBitrate();
-      const args = ["-y", "-i", inputName];
+      const profile = AUDIO_OUTPUT_FORMATS[format];
+      const vorbisQuality = { low: "3", medium: "5", high: "7" }[quality];
+      const args = ["-y", "-i", inputName, "-vn", ...audioOutputArgs(format, getBitrate(), vorbisQuality)];
 
-      if (format === "mp3") {
-        args.push("-vn", "-acodec", "libmp3lame", "-ab", bitrate, outputName);
-      } else if (format === "wav") {
-        args.push("-vn", "-acodec", "pcm_s16le", outputName);
-      } else if (format === "ogg") {
-        args.push("-vn", "-acodec", "libvorbis", "-ab", bitrate, outputName);
-      } else if (format === "m4a") {
-        args.push("-vn", "-acodec", "aac", "-ab", bitrate, outputName);
-      }
-
-      const exitCode = await ffmpeg.exec(args);
+      const exitCode = await ffmpeg.exec([...args, outputName]);
       if (exitCode !== 0) throw new Error("FFMPEG_FAILED");
 
       const data = await ffmpeg.readFile(outputName);
       if (typeof data === "string") throw new Error("INVALID_AUDIO_OUTPUT");
       const uint8 = new Uint8Array(data);
-      const blob = new Blob([uint8], { type: `audio/${format}` });
+      const blob = new Blob([uint8], { type: profile.mime });
       setExtractedAudio(blob);
       extractionTask.current?.progress(100, 100); extractionTask.current?.finish();
       await ffmpeg.deleteFile(inputName); await ffmpeg.deleteFile(outputName);
@@ -180,15 +175,17 @@ export default function AudioExtractorTool() {
       console.error("Extraction error:", err);
       if (ffmpegRef.current === ffmpeg) { setError(content.ui.status.error); extractionTask.current?.fail(err); }
     } finally {
-      setIsProcessing(false);
-      setProgress(0);
+      if (ffmpegRef.current === ffmpeg && alive.current) {
+        setIsProcessing(false);
+        setProgress(0);
+      }
     }
   };
 
   const handleDownload = () => {
     if (!extractedAudio || !file) return;
     const fileName = file.name.replace(/\.[^/.]+$/, "") + `.${format}`;
-    download(extractedAudio, outputFilename(fileName), `audio/${format}`);
+    download(extractedAudio, outputFilename(fileName));
   };
 
   const handleClear = () => {
@@ -361,8 +358,14 @@ export default function AudioExtractorTool() {
                   <button
                     key={fmt.value}
                     type="button"
-                    onClick={() => setFormat(fmt.value)}
-                    disabled={isProcessing}
+                    onClick={() => {
+                      if (fmt.value === format) return;
+                      setFormat(fmt.value);
+                      setExtractedAudio(null);
+                      setError("");
+                    }}
+                    aria-pressed={format === fmt.value}
+                    disabled={isProcessing || isLoadingEngine}
                     className={`p-3 rounded-xl text-sm font-medium transition-all border text-center disabled:opacity-50
                       ${
                         format === fmt.value
@@ -384,7 +387,7 @@ export default function AudioExtractorTool() {
                   {content.ui.quality.title}
                 </label>
                 <span className={`text-sm ${theme.accent}`}>
-                  {content.ui.quality.bitrate} {getBitrate()}
+                  {format === "ogg" ? content.ui.quality.variableBitrate : format !== "wav" && `${content.ui.quality.bitrate} ${getBitrate()}`}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -392,8 +395,14 @@ export default function AudioExtractorTool() {
                   <button
                     key={q}
                     type="button"
-                    onClick={() => setQuality(q)}
-                    disabled={isProcessing}
+                    onClick={() => {
+                      if (q === quality) return;
+                      setQuality(q);
+                      setExtractedAudio(null);
+                      setError("");
+                    }}
+                    aria-pressed={quality === q}
+                    disabled={isProcessing || isLoadingEngine}
                     className={`p-2 rounded-lg text-sm font-medium transition-all border disabled:opacity-50
                       ${
                         quality === q

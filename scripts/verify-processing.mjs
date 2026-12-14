@@ -106,13 +106,29 @@ try {
 } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 console.log("Processing checks passed: safe HTML/Markdown, PPTX CSS/RTL/links/lists/code/merges, UTF-16 BOM, single native file reads, streamed download bytes, known/unknown/manifest totals, cancellation and HTTP errors.");
 
+const { audioOutputArgs } = load("src/lib/media/audio-conversion.ts", {
+  require: name => name === "@/lib/files/transfer" ? transfer : require(name),
+});
+assert.deepEqual(Array.from(audioOutputArgs("ogg", "192k")), ["-c:a", "libvorbis", "-ar", "48000", "-q:a", "5"]);
+assert.deepEqual(Array.from(audioOutputArgs("ogg", undefined, "3")), ["-c:a", "libvorbis", "-ar", "48000", "-q:a", "3"]);
+assert.deepEqual(Array.from(audioOutputArgs("flac")), ["-c:a", "flac"]);
+assert.deepEqual(Array.from(audioOutputArgs("mp3", "128k")), ["-c:a", "libmp3lame", "-b:a", "128k"]);
+console.log("Audio export profiles passed: Vorbis resampling and VBR, lossless FLAC, and compressed bitrate.");
+
 const uploadDom = new JSDOM("<div id='root'></div>", { url: "http://localhost:3000/en" });
 globalThis.window = uploadDom.window;
 globalThis.document = uploadDom.window.document;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { createElement: h, act } = require("react");
 const { createRoot } = require("react-dom/client");
+class FixtureDataTransfer {
+  files = [];
+  items = { add: file => this.files.push(file) };
+}
 const uploadWidgets = load("src/components/ui/FileTransfer.tsx", {
+  Element: uploadDom.window.Element,
+  Event: uploadDom.window.Event,
+  DataTransfer: FixtureDataTransfer,
   window: uploadDom.window,
   document: uploadDom.window.document,
   require: name => {
@@ -193,5 +209,29 @@ for (const wholeArea of [false, true]) {
 }
 await act(async () => queuedRoot.unmount());
 
+const testRoot = document.getElementById("root");
+testRoot.innerHTML = '<main><div><input type="file" accept=".wav"></div><div><input type="file" accept=".pdf"></div><textarea></textarea></main>';
+const [audioInput, pdfInput] = testRoot.querySelectorAll('input[type="file"]');
+const cleanup = [];
+const pastedFiles = [];
+for (const input of [audioInput, pdfInput]) {
+  Object.defineProperty(input, "files", { writable: true });
+  input.parentElement.getClientRects = () => [{}];
+  cleanup.push(uploadWidgets.registerFilePaste(input, input.parentElement));
+  input.addEventListener("change", () => pastedFiles.push(input.files[0].name));
+}
+const pdfFile = new uploadDom.window.File(["fake fixture"], "clipboard.pdf", { type: "application/pdf" });
+function paste(target, types = ["Files"]) {
+  const event = new uploadDom.window.Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "clipboardData", { value: { files: [pdfFile], types } });
+  target.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+assert.equal(paste(testRoot.querySelector("main")), true);
+assert.deepEqual(pastedFiles, ["clipboard.pdf"], "one compatible uploader receives the clipboard file");
+assert.equal(paste(testRoot.querySelector("textarea"), ["Files", "text/plain"]), false, "text paste stays with the editor");
+cleanup.forEach(dispose => dispose());
+assert.equal(paste(testRoot.querySelector("main")), false, "unmounted uploaders do not handle paste");
+
 uploadDom.window.close();
-console.log("Transfer UX passed: independent file progress, drops on associated labels and upload areas, cancellation, retry, picker replacement and immediate handoff.");
+console.log("Transfer UX passed: independent file progress, drops on associated labels and upload areas, file paste routing, cancellation, retry, picker replacement and immediate handoff.");

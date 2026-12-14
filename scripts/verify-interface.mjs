@@ -19,9 +19,11 @@ assert.equal(navigation.preferredLocaleTarget("https://qodeforge.ir/en/tools/ban
 assert.equal(navigation.preferredLocaleTarget("https://qodeforge.ir/fa/tools/bank", "en"), "https://qodeforge.ir/en/tools/bank");
 assert.equal(navigation.preferredLocaleTarget("https://qodeforge.ir/fa/tools/bank", "fa"), null);
 const fa = JSON.parse(readFileSync("src/content/changelog/falog.json", "utf8")), en = JSON.parse(readFileSync("src/content/changelog/enlog.json", "utf8"));
-assert.equal(fa[0].version, "27.1.0"); assert.equal(en[0].version, "27.1.0");
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+assert.equal(fa[0].version, version); assert.equal(en[0].version, version);
 assert.equal(fa[0].status, undefined); assert.equal(en[0].status, undefined);
-assert.equal(fa[0].date, "۱۴ آذر ۱۴۰۵"); assert.equal(en[0].date, "December 5, 2026");
+const releaseDate = new Date(en[0].date + " 12:00:00 UTC");
+assert.equal(fa[0].date, new Intl.DateTimeFormat("fa-IR", { calendar: "persian", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tehran" }).format(releaseDate));
 assert.equal(fa[0].changes.reduce((total, group) => total + group.items.length, 0), en[0].changes.reduce((total, group) => total + group.items.length, 0));
 const css = readFileSync("src/app/globals.css", "utf8");
 for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -125,4 +127,4 @@ function loadJsx(file, require = () => { throw new Error("Unexpected JSX depende
  assert(readFileSync("src/features/home/PinnedSection.tsx", "utf8").includes("pinned-remove-btn"), "Expected PinnedSection delete button to use pinned-remove-btn class");
 }
 
-console.log("Interface passed: saved language preference, redirects/query/hash/no loop, initial & route skeleton loading (fa/en), compact pinned remove badges, bilingual 27.1.0 release notes, compact panels/floating header and readable light/dark text/button contrast.");
+console.log("Interface passed: saved language preference, redirects/query/hash/no loop, initial & route skeleton loading (fa/en), compact pinned remove badges, bilingual release notes, compact panels/floating header and readable light/dark text/button contrast.");

@@ -186,7 +186,7 @@ export default function ExcelViewerTool() {
       <div
         className={`p-4 border-b flex flex-col gap-4 ${theme.border} bg-gray-50/80 dark:bg-black/20 backdrop-blur-sm`}
       >
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div data-activity-area={rows.length === 0 ? "upload" : undefined} className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 no-scrollbar">
             {rows.length === 0 ? (
               <label data-file-control="pick" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.querySelector<HTMLInputElement>('input[type="file"]')?.click(); } }} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--app-primary-bg)] text-white font-bold rounded-xl cursor-pointer hover:bg-[var(--app-primary-hover)] active:scale-95 transition-all shadow-lg shadow-[var(--app-primary-bg)]/20 whitespace-nowrap">

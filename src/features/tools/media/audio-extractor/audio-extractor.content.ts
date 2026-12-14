@@ -32,11 +32,12 @@ export const audioExtractorContent = {
         wav: "WAV",
         wavDesc: "کیفیت بالا، بدون فشرده‌سازی",
         ogg: "OGG",
-        oggDesc: "منبع باز، کیفیت خوب",
+        oggDesc: "صدای Vorbis در قالب OGG",
         m4a: "M4A",
         m4aDesc: "کیفیت عالی، فشرده‌سازی هوشمند"
       },
       quality: {
+        variableBitrate: "نرخ بیت متغیر",
         title: "کیفیت صدا",
         low: "کم",
         medium: "متوسط",
@@ -99,11 +100,12 @@ export const audioExtractorContent = {
         wav: "WAV",
         wavDesc: "High quality, uncompressed",
         ogg: "OGG",
-        oggDesc: "Open source, good quality",
+        oggDesc: "Vorbis audio in an OGG container",
         m4a: "M4A",
         m4aDesc: "Excellent quality, smart compression"
       },
       quality: {
+        variableBitrate: "Variable bitrate",
         title: "Audio quality",
         low: "Low",
         medium: "Medium",
