@@ -134,14 +134,14 @@ export default function DownloadPage() {
   const isFa = locale === "fa";
 
   const windowsVersion = content.cards.windows.version;
-  const windowsRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/${windowsVersion}`;
+  const windowsRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/v${windowsVersion}`;
   const androidVersion = content.cards.android.version;
-  const androidRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/${androidVersion}`;
+  const androidRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/v${androidVersion}`;
   const links = {
     pwa: "/",
     windowsSetup: `${windowsRelease}/QodeForge-Setup-${windowsVersion}.exe`,
     windowsPortable: `${windowsRelease}/QodeForge-Portable-${windowsVersion}.exe`,
-    androidApk: `${androidRelease}/QodeForge-Android-${androidVersion}.apk`,
+    androidApk: `${androidRelease}/QodeForge-${androidVersion}.apk`,
     androidMyket: "https://myket.ir/app/co.median.android.pwbayzw",
   };
 

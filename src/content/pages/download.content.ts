@@ -1,5 +1,5 @@
-const WINDOWS_RELEASE_VERSION = "27.1.1";
-const ANDROID_RELEASE_VERSION = "27.1.1";
+const WINDOWS_RELEASE_VERSION = "27.1.2";
+const ANDROID_RELEASE_VERSION = "27.1.2";
 
 export const downloadContent = {
   fa: {
@@ -7,7 +7,7 @@ export const downloadContent = {
     hero: {
       title: "دانلود QodeForge",
       lead: "نسخه مناسب دستگاه خود را انتخاب کنید. نسخه وب بدون نصب در دسترس است و نسخه‌های Windows و Android نیز برای دانلود آماده هستند.",
-      badge: "نسخه وب: 27.1.1",
+      badge: "نسخه وب: 27.1.2",
     },
 
     cards: {
@@ -16,7 +16,7 @@ export const downloadContent = {
         desc: "مستقیماً در مرورگر اجرا می‌شود و در مرورگرهای پشتیبانی‌شده می‌توانید آن را مانند یک برنامه روی دستگاه نصب کنید.",
         cta: "باز کردن QodeForge",
         hint: "برای نصب PWA از گزینه Install یا Add to Home Screen مرورگر استفاده کنید.",
-        version: "27.1.1",
+        version: "27.1.2",
       },
 
       windows: {
@@ -61,7 +61,7 @@ export const downloadContent = {
     hero: {
       title: "Download QodeForge",
       lead: "Choose the version that fits your device. The web app works without installation, and dedicated builds are available for Windows and Android.",
-      badge: "Web version: 27.1.1",
+      badge: "Web version: 27.1.2",
     },
 
     cards: {
@@ -70,7 +70,7 @@ export const downloadContent = {
         desc: "Runs directly in your browser and can be installed like an app on supported browsers and devices.",
         cta: "Open QodeForge",
         hint: "Use your browser's Install or Add to Home Screen option to install the PWA.",
-        version: "27.1.1",
+        version: "27.1.2",
       },
 
       windows: {
