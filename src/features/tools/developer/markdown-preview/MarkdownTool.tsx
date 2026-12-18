@@ -83,10 +83,14 @@ export default function MarkdownTool() {
         >
           {/* استایل‌های اختصاصی برای پیش‌نمایش */}
           <style jsx global>{`
-            .markdown-body h1 {
+            .markdown-body h1,
+            .markdown-body .md-h1 {
               font-size: 2em;
               font-weight: 800;
               margin-bottom: 0.5em;
+              border-bottom: none;
+              padding-bottom: 0;
+              margin-top: 0;
             }
             .markdown-body h2 {
               font-size: 1.5em;
@@ -175,7 +179,7 @@ export default function MarkdownTool() {
             }
           `}</style>
 
-          <ReactMarkdown>{markdown}</ReactMarkdown>
+          <ReactMarkdown components={{ h1: ({ children }) => <h2 className="md-h1">{children}</h2> }}>{markdown}</ReactMarkdown>
         </div>
       </div>
     </div>

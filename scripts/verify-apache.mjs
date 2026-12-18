@@ -22,13 +22,17 @@ for (const locale of ["fa", "en"]) {
   for (const file of [`out/${locale}.html`, ...walk(`out/${locale}`).filter(file => file.endsWith(".html"))]) {
     const route = file.slice(3, -5);
     // Repeat the clean URL to cover a fresh navigation followed by refresh.
-    for (const suffix of ["", "", "/", ".html"]) {
+    for (const suffix of ["", "", ".html"]) {
       const response = await checkFile(route + suffix, file, "text/html", "text/html");
       if (slugs.some(slug => route === `/${locale}/tools/${slug}`)) {
         assert(response.headers.get("link")?.includes(`${route}.md`), `${route}: alternate Link`);
         assert(response.headers.get("vary")?.toLowerCase().includes("accept"), `${route}: Vary Accept`);
       }
     }
+    const slash = await get(`${route}/`, "text/html");
+    assert.equal(slash.status, 301, `${route}/: trailing slash redirect`);
+    assert.equal(new URL(slash.headers.get("location"), base).pathname, route, `${route}/: trailing slash target`);
+    await slash.arrayBuffer();
   }
   for (const slug of slugs) {
     const route = `/${locale}/tools/${slug}`;

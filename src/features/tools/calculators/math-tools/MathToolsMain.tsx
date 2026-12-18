@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useLanguage } from "@/providers/LanguageContext";
 import { useMathToolsUIContent } from "./math-tools.content";
 
 // Import all tools
@@ -113,6 +114,7 @@ const toolIds: ToolId[] = [
 
 export default function MathToolsMain() {
   const theme = useThemeColors();
+  const { locale } = useLanguage();
   const content = useMathToolsUIContent();
   const [activeTool, setActiveTool] = useState<ToolId>("calculator");
 
@@ -124,13 +126,15 @@ export default function MathToolsMain() {
       <div
         className={`lg:col-span-1 p-4 rounded-2xl border ${theme.card} ${theme.border}`}
       >
-        <h3 className={`font-bold mb-4 ${theme.text}`}>انتخاب ابزار</h3>
+        <h3 className={`font-bold mb-4 ${theme.text}`}>
+          {locale === "fa" ? "انتخاب ابزار" : "Select Tool"}
+        </h3>
         <div className="space-y-1 max-h-[600px] overflow-y-auto">
           {toolIds.map((id) => (
             <button
               key={id}
               onClick={() => setActiveTool(id)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl text-right transition-all ${
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-start transition-all ${
                 activeTool === id
                   ? `${theme.primary} text-white`
                   : `${theme.bg} ${theme.text} hover:opacity-80`

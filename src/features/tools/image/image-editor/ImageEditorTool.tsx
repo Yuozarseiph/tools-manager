@@ -169,7 +169,7 @@ export default function ImageEditorTool() {
   const workbench = (
     <div ref={containerRef}
       data-image-editor-workspace={immersive ? "fullscreen-workspace" : "embedded"}
-      style={immersive ? { zIndex: 2147483647, width: "100%", height: "100dvh", maxHeight: "100dvh" } : undefined}
+      style={immersive ? { zIndex: 60, width: "100%", height: "100dvh", maxHeight: "100dvh" } : undefined}
       className={`flex min-h-0 min-w-0 flex-col ${immersive
         ? `fixed inset-0 overflow-hidden overscroll-none ${theme.bg}`
         : `relative w-full gap-4 ${theme.bg}`} ${theme.text}`}>
@@ -193,29 +193,29 @@ export default function ImageEditorTool() {
           </label>
           {editor.doc && <>
             <QueuedFileInput data-file-target="placeRef" ref={placeRef} pastePriority={1} multiple accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" className="hidden" onChange={onPlaceFile} />
-            <button data-file-target="placeRef" data-file-control="pick" type="button" onClick={() => placeRef.current?.click()} title={content.ui.header.placeImage} aria-label={content.ui.header.placeImage}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium ${theme.card} ${theme.border} ${theme.text}`}>
+            <button data-file-target="placeRef" data-file-control="pick" type="button" onClick={() => placeRef.current?.click()} title={content.ui.header.placeImage}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium ${theme.card} ${theme.border} ${theme.text}`}>
               <ImagePlus className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="hidden sm:inline">{content.ui.header.placeImage}</span>
             </button>
             <button type="button" onClick={() => {
               if (!window.confirm(content.ui.header.replaceWarning)) return;
               if (document.fullscreenElement) void document.exitFullscreen();
               editor.closeDocument();
-            }} title={content.ui.header.newDocument}
-              className={`grid h-9 w-9 place-items-center rounded-lg border ${theme.card} ${theme.border} ${theme.text}`}>
+            }} title={content.ui.header.newDocument} aria-label={content.ui.header.newDocument}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${theme.card} ${theme.border} ${theme.text}`}>
               <FilePlus2 className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" disabled={!editor.canUndo} title={content.ui.history.undo} onClick={editor.undo}
-              className={`grid h-9 w-9 place-items-center rounded-lg border disabled:opacity-40 ${theme.card} ${theme.border} ${theme.text}`}>
+            <button type="button" disabled={!editor.canUndo} title={content.ui.history.undo} aria-label={content.ui.history.undo} onClick={editor.undo}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border disabled:opacity-40 ${theme.card} ${theme.border} ${theme.text}`}>
               <Undo2 className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" disabled={!editor.canRedo} title={content.ui.history.redo} onClick={editor.redo}
-              className={`grid h-9 w-9 place-items-center rounded-lg border disabled:opacity-40 ${theme.card} ${theme.border} ${theme.text}`}>
+            <button type="button" disabled={!editor.canRedo} title={content.ui.history.redo} aria-label={content.ui.history.redo} onClick={editor.redo}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border disabled:opacity-40 ${theme.card} ${theme.border} ${theme.text}`}>
               <Redo2 className="h-4 w-4" aria-hidden="true" />
             </button>
             <button data-file-control="download" type="button" onClick={() => setExportOpen(true)}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[11px] font-semibold ${theme.primary}`}>
-              <Download className="h-4 w-4" aria-hidden="true" />{content.ui.header.export}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[11px] font-semibold ${theme.primary}`}>
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />{content.ui.header.export}
             </button>
             <button type="button" onClick={() => setMobileInspectorOpen(true)}
               title={content.ui.header.mobileInspector} aria-label={content.ui.header.mobileInspector}

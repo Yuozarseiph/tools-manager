@@ -15,10 +15,24 @@ export function pageAlternates(path: string) {
 const persianSearchTitles: Record<string, string> = {
   "/tools/image-compressor": "کاهش حجم عکس آنلاین رایگان",
   "/tools/image-resizer": "تغییر اندازه عکس آنلاین",
+  "/tools/image-converter": "تبدیل فرمت عکس آنلاین رایگان",
+  "/tools/image-enhancer": "افزایش کیفیت عکس با هوش مصنوعی آنلاین",
+  "/tools/background-remover": "حذف پس‌زمینه عکس آنلاین رایگان",
+  "/tools/image-to-pdf": "تبدیل عکس به PDF آنلاین رایگان",
+  "/tools/pdf-to-image": "تبدیل PDF به عکس آنلاین رایگان",
   "/tools/pdf-to-word": "تبدیل PDF به ورد آنلاین رایگان",
   "/tools/word-to-pdf": "تبدیل ورد به PDF آنلاین رایگان",
   "/tools/pdf-merge": "ادغام فایل PDF آنلاین رایگان",
-  "/tools/image-to-text": "تبدیل عکس به متن آنلاین",
+  "/tools/pdf-editor": "ویرایش آنلاین فایل PDF رایگان",
+  "/tools/image-to-text": "تبدیل عکس به متن آنلاین (OCR فارسی)",
+  "/tools/qr-generator": "ساخت QR کد آنلاین رایگان",
+  "/tools/qr-reader": "اسکن و خواندن QR کد آنلاین",
+  "/tools/password-generator": "ساخت رمز عبور قوی آنلاین",
+  "/tools/date-converter": "تبدیل تاریخ شمسی به میلادی و قمری آنلاین",
+  "/tools/word-counter": "شمارش کلمات و حروف آنلاین",
+  "/tools/json-formatter": "مرتب‌سازی و بررسی JSON آنلاین",
+  "/tools/audio-extractor": "استخراج صدا از ویدیو آنلاین رایگان",
+  "/tools/exif-remover": "حذف اطلاعات EXIF عکس آنلاین",
 };
 export function pageMetadata(locale: Locale, path: string, title: string, description: string, tool = false): Metadata {
   const localizedTitle = locale === "fa" ? persianSearchTitles[path] ?? title : title;

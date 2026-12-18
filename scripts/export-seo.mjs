@@ -10,9 +10,9 @@ const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pattern = legacy.map(escapeRegex).join("|");
 const redirect = `# Preserve legacy URLs and explicit English selection.
   RewriteCond %{QUERY_STRING} (^|&)lang=en(&|$) [NC]
-  RewriteRule ^(${pattern})/?$ /en/$1 [R=301,L]
+  RewriteRule ^(${pattern})/?$ /en/$1 [R=301,QSD,L]
   RewriteCond %{QUERY_STRING} (^|&)lang=en(&|$) [NC]
-  RewriteRule ^$ /en [R=301,L]
+  RewriteRule ^$ /en [R=301,QSD,L]
   RewriteRule ^(${pattern})/?$ /fa/$1 [R=301,L]
   RewriteRule ^$ /fa [R=301,L]`;
 

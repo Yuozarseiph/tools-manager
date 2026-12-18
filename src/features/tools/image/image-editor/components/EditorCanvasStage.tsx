@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Copy, Eye, EyeOff, FlipHorizontal2, Layers, Lock, Maximize2, Redo2, SquareDashed, Trash2, Undo2, Unlock } from "lucide-react";
 import type { ThemePalette } from "@/config/themes";
+import { useLanguage } from "@/providers/LanguageContext";
 import type { EditorPoint, EditorSelectionRect } from "../editor-types";
 import {
   drawGradientFill,
@@ -256,6 +258,33 @@ export default function EditorCanvasStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitRequest, docWidth, docHeight]);
 
+  const { locale } = useLanguage();
+  const isFa = locale === "fa";
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const close = () => setContextMenu(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setContextMenu(null);
+    };
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [contextMenu]);
+
+  const handleContextMenu = (event: ReactMouseEvent<HTMLCanvasElement>) => {
+    event.preventDefault();
+    const menuWidth = 220;
+    const menuHeight = 360;
+    const x = Math.min(event.clientX, window.innerWidth - menuWidth - 12);
+    const y = Math.min(event.clientY, window.innerHeight - menuHeight - 12);
+    setContextMenu({ x: Math.max(8, x), y: Math.max(8, y) });
+  };
+
   if (!doc) return null;
 
   const displayWidth = Math.max(1, Math.round(doc.width * zoom));
@@ -352,10 +381,19 @@ export default function EditorCanvasStage({
           return;
         }
       }
-      // Select whichever visible layer is actually clicked, rather than requiring a detour through the layer list.
-      const target = [...doc.layers].reverse().find((layer) =>
-        layer.kind !== "adjustment" && layer.visible && !layer.locked && inRect(point, getLayerBounds(layer, doc))
-      );
+      // Select whichever visible layer is actually clicked, ignoring transparent pixels on raster layers.
+      const target = [...doc.layers].reverse().find((layer) => {
+        if (layer.kind === "adjustment" || !layer.visible || layer.locked) return false;
+        if (!inRect(point, getLayerBounds(layer, doc))) return false;
+        if (layer.kind === "raster" && layer.canvas) {
+          const lx = Math.floor((point.x - layer.x) / (layer.scaleX || 1));
+          const ly = Math.floor((point.y - layer.y) / (layer.scaleY || 1));
+          if (lx < 0 || ly < 0 || lx >= layer.canvas.width || ly >= layer.canvas.height) return false;
+          const ctx = layer.canvas.getContext("2d", { willReadFrequently: true });
+          if (ctx && ctx.getImageData(lx, ly, 1, 1).data[3] <= 8) return false;
+        }
+        return true;
+      });
       if (target) {
         if (target.id !== selected?.id) editor.setActiveLayer(target.id);
         dragRef.current = { kind: "move", id: target.id, start: point, x: target.x, y: target.y, changed: false };
@@ -600,6 +638,7 @@ export default function EditorCanvasStage({
             onPointerMove={onPointerMove}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
+            onContextMenu={handleContextMenu}
             onPointerLeave={() => {
               hoverRef.current = null;
               drawOverlay();
@@ -607,6 +646,134 @@ export default function EditorCanvasStage({
           />
         </div>
       </div>
+
+      {contextMenu && (
+        <div
+          role="menu"
+          onPointerDown={(e) => e.stopPropagation()}
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+          className={`fixed z-[100] w-56 rounded-xl border p-1.5 text-xs shadow-2xl ${theme.card} ${theme.border} ${theme.text}`}
+        >
+          <button
+            type="button"
+            disabled={!editor.canUndo}
+            onClick={() => { editor.undo(); setContextMenu(null); }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+          >
+            <span className="flex items-center gap-2"><Undo2 size={13} />{content.ui.history.undo}</span>
+            <span className={`text-[10px] ${theme.textMuted}`}>Ctrl+Z</span>
+          </button>
+          <button
+            type="button"
+            disabled={!editor.canRedo}
+            onClick={() => { editor.redo(); setContextMenu(null); }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+          >
+            <span className="flex items-center gap-2"><Redo2 size={13} />{content.ui.history.redo}</span>
+            <span className={`text-[10px] ${theme.textMuted}`}>Ctrl+Y</span>
+          </button>
+
+          {editor.activeLayer && (
+            <>
+              <div className={`my-1 border-t ${theme.border}`} />
+              <div className={`px-2.5 py-1 text-[10px] font-bold truncate ${theme.textMuted}`}>
+                {editor.activeLayer.name}
+              </div>
+              <button
+                type="button"
+                onClick={() => { editor.duplicateLayer(content.ui.layers.duplicate); setContextMenu(null); }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                <Copy size={13} />{content.ui.layers.duplicate}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const l = editor.activeLayer!;
+                  editor.patchLayer(l.id, { locked: !l.locked }, l.locked ? (isFa ? "باز کردن قفل" : "Unlock layer") : content.ui.layers.lock);
+                  setContextMenu(null);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                {editor.activeLayer.locked ? <Unlock size={13} /> : <Lock size={13} />}
+                {editor.activeLayer.locked ? (isFa ? "باز کردن قفل" : "Unlock layer") : content.ui.layers.lock}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const l = editor.activeLayer!;
+                  editor.patchLayer(l.id, { visible: !l.visible }, l.visible ? (isFa ? "مخفی کردن لایه" : "Hide layer") : (isFa ? "نمایش لایه" : "Show layer"));
+                  setContextMenu(null);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                {editor.activeLayer.visible ? <EyeOff size={13} /> : <Eye size={13} />}
+                {editor.activeLayer.visible ? (isFa ? "مخفی کردن لایه" : "Hide layer") : (isFa ? "نمایش لایه" : "Show layer")}
+              </button>
+              <button
+                type="button"
+                disabled={doc.layers.length < 2}
+                onClick={() => { editor.mergeDown(content.ui.layers.mergeDown); setContextMenu(null); }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+              >
+                <Layers size={13} />{content.ui.layers.mergeDown}
+              </button>
+              <button
+                type="button"
+                disabled={doc.layers.length < 2 || editor.activeLayer.locked}
+                onClick={() => { editor.deleteLayer(content.ui.layers.delete); setContextMenu(null); }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[var(--app-error-text)] hover:bg-[var(--app-error-bg)] disabled:opacity-40"
+              >
+                <Trash2 size={13} />{content.ui.layers.delete}
+              </button>
+            </>
+          )}
+
+          <div className={`my-1 border-t ${theme.border}`} />
+          <button
+            type="button"
+            onClick={() => { editor.selectAll(); setContextMenu(null); }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <span className="flex items-center gap-2"><SquareDashed size={13} />{isFa ? "انتخاب همه" : "Select all"}</span>
+            <span className={`text-[10px] ${theme.textMuted}`}>Ctrl+A</span>
+          </button>
+          {doc.selection && (
+            <button
+              type="button"
+              onClick={() => { editor.deselect(); setContextMenu(null); }}
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+            >
+              <span className="flex items-center gap-2"><SquareDashed size={13} />{isFa ? "لغو انتخاب" : "Deselect"}</span>
+              <span className={`text-[10px] ${theme.textMuted}`}>Ctrl+D</span>
+            </button>
+          )}
+
+          <div className={`my-1 border-t ${theme.border}`} />
+          <button
+            type="button"
+            onClick={() => { editor.flipImage("horizontal", isFa ? "قرینه افقی" : "Flip horizontal"); setContextMenu(null); }}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <FlipHorizontal2 size={13} />{isFa ? "قرینه افقی" : "Flip horizontal"}
+          </button>
+          <button
+            type="button"
+            onClick={() => { editor.zoomFit(); setContextMenu(null); }}
+            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <span className="flex items-center gap-2"><Maximize2 size={13} />{content.ui.header.fit}</span>
+            <span className={`text-[10px] ${theme.textMuted}`}>Ctrl+0</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { editor.zoomActual(); setContextMenu(null); }}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <Maximize2 size={13} />{isFa ? "بزرگ‌نمایی ۱۰۰٪" : "Zoom 100%"}
+          </button>
+        </div>
+      )}
 
       {cropRect && (
         <div

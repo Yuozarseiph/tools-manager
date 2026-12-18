@@ -46,12 +46,12 @@ export default function DocSection({ data, theme }: Props) {
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1
+            <h2
               id="doc-title"
               className={`text-3xl font-black leading-tight tracking-[-0.025em] sm:text-4xl ${theme.text}`}
             >
               {data.title}
-            </h1>
+            </h2>
 
             <p
               className={`mt-4 max-w-3xl text-base leading-8 sm:text-lg ${theme.textMuted}`}

@@ -94,10 +94,16 @@ export default function EditorEmptyState({
                 {labels.psd}
               </span>
               <p className={`text-[11px] ${theme.textMuted}`}>{content.ui.messages.psdLoaded}</p>
-              <MiniButton data-file-target="inputRef" theme={theme} onClick={() => inputRef.current?.click()} title={labels.upload}>
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                {labels.psd}
-              </MiniButton>
+              <button
+                type="button"
+                data-file-target="inputRef"
+                onClick={() => inputRef.current?.click()}
+                title={labels.upload}
+                className={`mt-auto inline-flex w-fit items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${theme.card} ${theme.border} ${theme.text} hover:border-[var(--app-accent)]`}
+              >
+                <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{labels.psd}</span>
+              </button>
             </div>
 
             <div className={`flex flex-col gap-2 rounded-xl border p-4 ${theme.border} ${theme.bg}`}>
@@ -170,14 +176,15 @@ export default function EditorEmptyState({
         </div>
 
         <div className="mt-4">
-          <MiniButton
-            theme={theme}
+          <button
+            type="button"
             onClick={() => editor.newDocument(width, height, background, content.ui.messages.newDocument)}
             title={labels.create}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90 ${theme.primary}`}
           >
-            <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {labels.create}
-          </MiniButton>
+            <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{labels.create}</span>
+          </button>
         </div>
       </div>
     </div>

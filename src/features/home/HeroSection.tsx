@@ -6,6 +6,7 @@ import { useLanguage } from "@/providers/LanguageContext";
 import { TOOLS } from "@/config/tools";
 import { homeContent } from "@/content/home.content";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import UniversalDrop from "./UniversalDrop";
 
 const forgeSend = TOOLS.find(({ id }) => id === "send-forge");
 
@@ -72,6 +73,8 @@ export default function HeroSection() {
           <ShieldCheck size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
           <span>{content.hero.privacyNote}</span>
         </div>
+
+        <UniversalDrop />
       </div>
     </section>
   );

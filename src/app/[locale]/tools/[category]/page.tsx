@@ -43,8 +43,30 @@ export default async function Page({ params }: Props) {
       <p className="guide-copy mt-4 max-w-3xl">{copy.description}</p>
       <div className="guide-badges mt-6"><span><Sparkles className="h-4 w-4" aria-hidden="true" />{fa ? "رایگان و در دسترس" : "Free and accessible"}</span><Link href={`/${locale}`} className="category-all">{fa ? "مشاهده همه ابزارها" : "Explore all tools"}<Arrow className="h-4 w-4" aria-hidden="true" /></Link></div>
     </header>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "ItemList", name: copy.title,
-      itemListElement: tools.map((tool, index) => ({ "@type": "ListItem", position: index + 1, name: toolInfo(tool, locale).name, url: tool.href.startsWith("/") ? `${SITE_URL}/${locale}${tool.href}` : tool.href })),
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          name: copy.title,
+          description: copy.description,
+          url: `${SITE_URL}/${locale}/tools/${category}`,
+          inLanguage: fa ? "fa-IR" : "en-US",
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: fa ? "خانه" : "Home", item: `${SITE_URL}/${locale}` },
+            { "@type": "ListItem", position: 2, name: copy.label, item: `${SITE_URL}/${locale}/tools/${category}` },
+          ],
+        },
+        {
+          "@type": "ItemList",
+          name: copy.title,
+          itemListElement: tools.map((tool, index) => ({ "@type": "ListItem", position: index + 1, name: toolInfo(tool, locale).name, url: tool.href.startsWith("/") ? `${SITE_URL}/${locale}${tool.href}` : tool.href })),
+        },
+      ],
     }) }} />
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{tools.map(tool => {
       const info = toolInfo(tool, locale);

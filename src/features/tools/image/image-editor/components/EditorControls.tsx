@@ -59,7 +59,7 @@ export function SliderRow({
           {suffix ? ` ${suffix}` : ""}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <AccessibleInput
           fieldLabel={label}
           type="range"
@@ -70,7 +70,7 @@ export function SliderRow({
           onChange={(event) => onChange(Number(event.target.value))}
           onPointerUp={onCommit}
           onKeyUp={onCommit}
-          className="h-1.5 flex-1 cursor-pointer accent-[var(--app-accent)]"
+          className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[var(--app-accent)]"
         />
         <AccessibleInput
           fieldLabel={`${label} value`}
@@ -81,7 +81,7 @@ export function SliderRow({
             if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
           }}
           onBlur={onCommit}
-          className={`h-9 w-[70px] shrink-0 rounded-lg border px-2 text-[11px] tabular-nums ${theme.border} ${theme.bg} ${theme.text}`}
+          className={`h-8 w-14 shrink-0 rounded-lg border px-1.5 text-center text-[11px] tabular-nums ${theme.border} ${theme.bg} ${theme.text}`}
         />
       </div>
     </div>
@@ -298,7 +298,7 @@ export function MiniButton({
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         danger
           ? "border-[var(--app-error-border)] bg-[var(--app-error-bg)] text-[var(--app-error-text)]"
           : active
@@ -306,7 +306,9 @@ export function MiniButton({
             : `${theme.card} ${theme.border} ${theme.text} hover:${theme.secondary}`
       }`}
     >
-      {children}
+      <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+        {children}
+      </span>
     </button>
   );
 }

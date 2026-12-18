@@ -350,16 +350,23 @@ export function useImageEditor() {
   const newDocument = useCallback(
     (width: number, height: number, background: "white" | "black" | "transparent", label: string) => {
       const size = limitDimension(width, height);
-      const layer =
+      const layers =
         background === "transparent"
-          ? createRasterLayer(size.width, size.height, "Layer 1")
-          : createRasterLayer(size.width, size.height, "Background", background === "white" ? "#ffffff" : "#000000");
+          ? [createRasterLayer(size.width, size.height, "Layer 1")]
+          : [
+              {
+                ...createRasterLayer(size.width, size.height, "Background", background === "white" ? "#ffffff" : "#000000"),
+                locked: true,
+              },
+              createRasterLayer(size.width, size.height, "Layer 1"),
+            ];
+      const activeLayer = layers[layers.length - 1];
       const next: EditorDocument = {
         name: "Untitled",
         width: size.width,
         height: size.height,
-        layers: [layer],
-        activeLayerId: layer.id,
+        layers,
+        activeLayerId: activeLayer.id,
         selection: null,
       };
       loadDocument(next, label);
@@ -771,23 +778,26 @@ export function useImageEditor() {
     (): { canvas: HTMLCanvasElement; layer: EditorRasterLayer } | null => {
       const current = docRef.current;
       if (!current) return null;
-      const layer = current.layers.find((item) => item.id === current.activeLayerId);
+      let layer = current.layers.find((item) => item.id === current.activeLayerId);
+      let baseLayers = current.layers;
       if (!layer || layer.kind !== "raster" || layer.locked) {
-        notify("rasterRequired", "error");
-        return null;
+        // Auto-create an unlocked raster layer on top so Brush/Fill/Gradient always work on first stroke.
+        const fresh = createRasterLayer(current.width, current.height, `Layer ${current.layers.length + 1}`);
+        layer = fresh;
+        baseLayers = [...current.layers, fresh];
       }
       const canvas = cloneCanvas(layer.canvas);
-      const layers = current.layers.map((item) =>
+      const layers = baseLayers.map((item) =>
         item.id === layer.id ? ({ ...item, canvas, contentRect: undefined } as EditorLayer) : item
       );
-      const next = { ...current, layers };
+      const next = { ...current, layers, activeLayerId: layer.id };
       docRef.current = next;
       setDoc(next);
       setPreview(null);
       bump();
       return { canvas, layer };
     },
-    [bump, notify]
+    [bump]
   );
 
   const deleteSelection = useCallback(

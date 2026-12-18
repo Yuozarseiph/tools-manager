@@ -1,5 +1,27 @@
 [
   {
+    "version": "27.1.2",
+    "date": "December 18, 2026",
+    "type": "update",
+    "changes": [
+      {
+        "category": "added",
+        "items": [
+          "Added Universal Drop on the homepage: drag, browse, or paste (Ctrl+V) one or more files or text to get matching tools with automatic handoff.",
+          "Added a global Quick Search command palette (Ctrl+K) with Persian/English search, keyboard navigation, and automatic Recent Tools tracking.",
+          "Added local file hashing (SHA-1, SHA-256, SHA-384, SHA-512) in Hash Generator and direct file-to-Base64 encoding in Base64 Converter."
+        ]
+      },
+      {
+        "category": "fixed",
+        "items": [
+          "Fixed the input textarea height and centered the Swap button between cards in Base64 Converter for both RTL and LTR layouts.",
+          "Prevented the Upload JSON file button in JSON Formatter from wrapping across multiple lines."
+        ]
+      }
+    ]
+  },
+  {
     "version": "27.1.1",
     "date": "December 14, 2026",
     "type": "update",

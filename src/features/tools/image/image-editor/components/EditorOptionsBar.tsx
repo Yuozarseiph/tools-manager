@@ -32,7 +32,7 @@ export default function EditorOptionsBar({
 
       {(tool === "brush" || tool === "eraser") && (
         <>
-          <div className="w-36">
+          <div className="w-44 min-w-0">
             <SliderRow
               label={tool === "brush" ? options.brushSize : options.eraserSize}
               value={tool === "brush" ? editor.brush.size : editor.eraser.size}
@@ -46,7 +46,7 @@ export default function EditorOptionsBar({
               }
             />
           </div>
-          <div className="w-32">
+          <div className="w-40 min-w-0">
             <SliderRow
               label={options.hardness}
               value={tool === "brush" ? editor.brush.hardness : editor.eraser.hardness}
@@ -61,7 +61,7 @@ export default function EditorOptionsBar({
               }
             />
           </div>
-          <div className="w-32">
+          <div className="w-40 min-w-0">
             <SliderRow
               label={options.opacity}
               value={tool === "brush" ? editor.brush.opacity : editor.eraser.opacity}
@@ -76,7 +76,7 @@ export default function EditorOptionsBar({
               }
             />
           </div>
-          <div className="w-32">
+          <div className="w-40 min-w-0">
             <SliderRow
               label={options.flow}
               value={tool === "brush" ? editor.brush.flow : editor.eraser.flow}
@@ -92,7 +92,7 @@ export default function EditorOptionsBar({
             />
           </div>
           {tool === "brush" && (
-            <div className="w-44">
+            <div className="w-44 min-w-0">
               <ColorRow
                 label={options.fill}
                 value={editor.foregroundColor}

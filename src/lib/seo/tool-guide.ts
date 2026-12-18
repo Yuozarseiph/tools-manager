@@ -39,7 +39,7 @@ export function guideData(tool: Tool, locale: Locale) {
   const ai = AI_TOOLS[tool.id as AiToolId];
   const workflow = interfaceContent[locale];
   const hasDownload = hasNamedDownload(tool.href.split("/").pop()!);
-  const steps = ai ? [...ai.steps[fa ? 0 : 1]] : tool.id === "audio-editor" && info.doc?.howItWorks ? [...info.doc.howItWorks] : fa ? [
+  const steps = ai ? [...ai.steps[fa ? 0 : 1]] : info.doc?.howItWorks?.length ? [...info.doc.howItWorks] : fa ? [
     `ورودی موردنیاز «${info.name}» را در بخش ابزار وارد یا انتخاب کنید.`,
     "تنظیمات موجود را متناسب با نتیجه دلخواه انتخاب کنید.",
     "نتیجه و پیام‌های ابزار را بررسی کنید و در صورت وجود گزینه خروجی، آن را ذخیره کنید.",
@@ -53,20 +53,18 @@ export function guideData(tool: Tool, locale: Locale) {
   const formatNote = input?.acceptedFormats.length ? `${fa ? "فرمت‌های ورودی" : "Accepted input formats"}: ${input.acceptedFormats.join(", ")}. ` : "";
   const countNote = input?.maxFiles ? `${fa ? "حداکثر تعداد فایل در هر انتخاب" : "Maximum files per selection"}: ${input.maxFiles}. ` : "";
   const limit = ai ? ai.limit[fa ? 0 : 1] : formatNote + countNote + (fa
-    ? "فرمت‌های پذیرفته‌شده و محدودیت‌های ورودی در کنترل‌های همین ابزار مشخص‌اند. ظرفیت فایل و سرعت پردازش به حافظه و توان دستگاه بستگی دارد؛ خروجی را پیش از استفاده بررسی کنید."
-    : "Accepted formats and input constraints are shown in this tool's controls. File capacity and processing speed depend on device memory and performance; review the output before use.");
+    ? `ظرفیت پردازش در «${info.name}» به حافظه و توان دستگاه شما بستگی دارد؛ خروجی نهایی را پیش از استفاده بررسی کنید.`
+    : `Processing capacity in ${info.name} depends on your device memory and performance; review the final output before use.`);
   const faq = fa ? [
-    ["آیا استفاده از این ابزار رایگان است؟", "بله؛ استفاده از ابزارهای فعال QodeForge رایگان است و به حساب کاربری نیاز ندارد."],
-    ["پردازش داده کجا انجام می‌شود؟", networkNote(tool, locale)],
-    ["محدودیت‌های ورودی و خروجی چیست؟", limit],
-    ["اگر نتیجه مورد انتظار را نگرفتم چه کنم؟", "فرمت و تنظیمات ورودی را بررسی کنید؛ برای فایل‌های سنگین ورودی کوچک‌تری امتحان کنید و جزئیات خطا را از صفحه تماس گزارش دهید."],
-    ["این ابزار چه قابلیت‌هایی دارد؟", info.doc?.features?.join("؛ ") || info.description],
+    [`آیا استفاده از ${info.name} رایگان است؟`, `بله؛ استفاده از ${info.name} در QodeForge کاملاً رایگان است و نیازی به ثبت‌نام یا حساب کاربری ندارد.`],
+    [`پردازش داده در ${info.name} کجا انجام می‌شود؟`, networkNote(tool, locale)],
+    [`محدودیت‌های ورودی و خروجی ${info.name} چیست؟`, limit],
+    [`ابزار ${info.name} چه قابلیت‌هایی دارد؟`, info.doc?.features?.join("؛ ") || info.description],
   ] : [
-    ["Is this tool free?", "Yes. Active QodeForge tools are free and do not require an account."],
-    ["Where is my data processed?", networkNote(tool, locale)],
-    ["What are the input and output limitations?", limit],
-    ["What if the result is unexpected?", "Check the input format and settings; try a smaller input for large files and report error details through the contact page."],
-    ["What can this tool do?", info.doc?.features?.join("; ") || info.description],
+    [`Is ${info.name} free to use?`, `Yes. ${info.name} on QodeForge is free to use and does not require an account.`],
+    [`Where does ${info.name} process my data?`, networkNote(tool, locale)],
+    [`What are the limitations of ${info.name}?`, limit],
+    [`What can ${info.name} do?`, info.doc?.features?.join("; ") || info.description],
   ];
   if (hasDownload) faq.push([workflow.saveQuestion, workflow.saveAnswer], [workflow.activityQuestion, workflow.activityAnswer]);
   const related = TOOLS.filter(other => other.status === "active" && other.category === tool.category && other.id !== tool.id).slice(0, 3);

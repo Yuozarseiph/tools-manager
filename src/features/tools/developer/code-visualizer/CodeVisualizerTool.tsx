@@ -390,13 +390,13 @@ export default function CodeVisualizerTool() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-4">
           <div className="w-full md:w-auto">
             <div className="flex justify-between items-center md:block">
-              <h1
+              <h2
                 className={`${
                   fullscreen ? "text-lg md:text-xl" : "text-lg md:text-2xl"
                 } font-bold ${theme.text}`}
               >
                 {content.ui.header.title}
-              </h1>
+              </h2>
               {isMobile && (
                 <button
                   onClick={toggleView}
@@ -673,12 +673,13 @@ export default function CodeVisualizerTool() {
 
             <div className="relative flex-1 overflow-hidden">
               <AccessibleTextarea
+                dir="ltr"
                 value={code}
                 onChange={(e) => {
                   setCode(e.target.value);
                   setError(null);
                 }}
-                className={`w-full h-full p-3 md:p-4 font-mono text-xs md:text-sm resize-none outline-none bg-transparent ${theme.text} leading-relaxed`}
+                className={`w-full h-full py-3 pr-3 pl-10 md:py-4 md:pr-4 md:pl-12 font-mono text-xs md:text-sm resize-none outline-none bg-transparent ${theme.text} leading-6 md:leading-7`}
                 spellCheck={false}
                 placeholder={getPlaceholder()}
                 rows={isMobile ? 10 : undefined}

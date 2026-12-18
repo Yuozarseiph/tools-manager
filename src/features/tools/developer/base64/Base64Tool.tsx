@@ -2,21 +2,27 @@
 "use client";
 import { AccessibleButton } from "@/components/ui/AccessibleControls";
 import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
+import QueuedFileInput from "@/components/ui/QueuedFileInput";
 
-import { useState, useEffect } from "react";
-import { ArrowLeftRight, Copy, Trash2, Check, AlertCircle } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ArrowLeftRight, Copy, Trash2, Check, AlertCircle, FileUp } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useLanguage } from "@/providers/LanguageContext";
 import { useBase64Content, type Base64ToolContent } from "./base64.content";
 export default function Base64Tool() {
   const theme = useThemeColors();
+  const { locale } = useLanguage();
+  const isFa = locale === "fa";
   const content: Base64ToolContent = useBase64Content();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [encodedFileName, setEncodedFileName] = useState<string | null>(null);
   const utf8_to_b64 = (str: string) => {
     try {
       return window.btoa(unescape(encodeURIComponent(str)));
@@ -34,6 +40,7 @@ export default function Base64Tool() {
   };
 
   useEffect(() => {
+    if (encodedFileName) return;
     if (!input.trim()) {
       setOutput("");
       setError(null);
@@ -54,9 +61,10 @@ export default function Base64Tool() {
       setError(content.ui.errors.invalid);
       setOutput("");
     }
-  }, [input, mode, content.ui.errors.invalid]);
+    }, [input, mode, encodedFileName, content.ui.errors.invalid]);
 
   const handleSwap = () => {
+    setEncodedFileName(null);
     setMode(mode === "encode" ? "decode" : "encode");
     setInput(output);
     setOutput("");
@@ -86,7 +94,18 @@ export default function Base64Tool() {
       : content.ui.output.labelPlain;
 
   return (
-    <div className="grid lg:grid-cols-2 gap-6 h-[600px]">
+    <div className="relative grid lg:grid-cols-2 gap-6 h-[600px]">
+      {/* دکمه جابجایی دسکتاپ */}
+      <button
+        type="button"
+        aria-label={content.ui.buttons.swapTitle}
+        onClick={handleSwap}
+        className={`hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 p-3.5 rounded-full shadow-xl transition-transform hover:scale-110 active:scale-95 ${theme.primary}`}
+        title={content.ui.buttons.swapTitle}
+      >
+        <ArrowLeftRight size={20} />
+      </button>
+
       <div
         className={`flex flex-col rounded-3xl border overflow-hidden shadow-sm ${theme.card} ${theme.border}`}
       >
@@ -101,6 +120,7 @@ export default function Base64Tool() {
           </div>
           <AccessibleButton purpose="delete"
             onClick={() => {
+              setEncodedFileName(null);
               setInput("");
               setOutput("");
               setError(null);
@@ -110,12 +130,60 @@ export default function Base64Tool() {
             <Trash2 size={18} />
           </AccessibleButton>
         </div>
-        <AccessibleTextarea fieldLabel={inputLabel}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={inputPlaceholder}
-          className={`flex-1 w-full p-6 resize-none focus:outline-none bg-transparent text-lg leading-relaxed font-mono ${theme.text}`}
-        />
+
+        <div className="shrink-0 px-4 pt-4">
+          <div
+            data-file-drop-area="true"
+            role="button"
+            tabIndex={0}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-4 py-3 text-xs font-bold transition-all duration-200 hover:border-[var(--app-accent)] ${theme.bg} ${theme.border} ${theme.text}`}
+          >
+            <QueuedFileInput
+              ref={fileInputRef}
+              tabIndex={-1}
+              fieldLabel={isFa ? "تبدیل فایل به Base64" : "Encode file to Base64"}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const result = String(reader.result ?? "");
+                  const base64Part = result.includes(",") ? result.split(",")[1] ?? "" : result;
+                  setMode("encode");
+                  setEncodedFileName(file.name);
+                  setInput(`[${file.name}]`);
+                  setOutput(base64Part);
+                  setError(null);
+                };
+                reader.readAsDataURL(file);
+              }}
+            />
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${theme.secondary}`}>
+              <FileUp size={15} className={theme.accent} aria-hidden="true" />
+            </div>
+            <span>
+              {isFa ? "فایل را اینجا رها کنید یا برای تبدیل به Base64 کلیک کنید" : "Drop a file here or click to encode to Base64"}
+            </span>
+          </div>
+        </div>
+        <div className="flex-1 min-h-0 p-6">
+          <AccessibleTextarea fieldLabel={inputLabel}
+            value={input}
+            onChange={(e) => {
+              setEncodedFileName(null);
+              setInput(e.target.value);
+            }}
+            placeholder={inputPlaceholder}
+            className={`w-full h-full resize-none focus:outline-none bg-transparent text-lg leading-relaxed font-mono ${theme.text}`}
+          />
+        </div>
       </div>
 
       {/* دکمه جابجایی موبایل */}
@@ -133,14 +201,6 @@ export default function Base64Tool() {
       <div
         className={`flex flex-col rounded-3xl border overflow-hidden shadow-sm relative ${theme.card} ${theme.border}`}
       >
-        {/* دکمه جابجایی دسکتاپ */}
-        <button aria-label={content.ui.buttons.swapTitle}
-          onClick={handleSwap}
-          className={`hidden lg:flex absolute -right-10 top-1/2 -translate-y-1/2 z-20 p-4 rounded-full shadow-xl transition-transform hover:scale-110 active:scale-95 ${theme.primary}`}
-          title={content.ui.buttons.swapTitle}
-        >
-          <ArrowLeftRight size={24} />
-        </button>
 
         <div
           className={`flex items-center justify-between px-6 py-4 border-b ${theme.border} ${theme.bg}`}

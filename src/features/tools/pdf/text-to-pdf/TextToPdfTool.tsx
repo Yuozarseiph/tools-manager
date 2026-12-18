@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useLanguage } from "@/providers/LanguageContext";
 import {
   useTextToPdfContent,
   type TextToPdfToolContent,
@@ -21,12 +22,13 @@ import {
 
 export default function TextToPdfTool() {
   const theme = useThemeColors();
+  const { locale } = useLanguage();
   const content: TextToPdfToolContent = useTextToPdfContent();
 
   const [text, setText] = useState("");
   const [fontSize, setFontSize] = useState(12);
   const [alignment, setAlignment] = useState<"left" | "center" | "right">(
-    "right"
+    locale === "fa" ? "right" : "left"
   );
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -207,7 +209,7 @@ export default function TextToPdfTool() {
         <div
           className={`absolute bottom-4 left-4 text-xs px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 ${theme.textMuted}`}
         >
-          {charCount.toLocaleString("fa-IR")}{" "}
+          {charCount.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}{" "}
           {content.ui.editor.counterSuffixChars}{" "}
           {content.ui.editor.counterSeparator} {lineCount}{" "}
           {content.ui.editor.counterSuffixLines}

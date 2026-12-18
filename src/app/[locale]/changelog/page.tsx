@@ -2,7 +2,7 @@ import Client from "./Client";
 import { parseLocale } from "@/lib/i18n/localized-path";
 import { pageMetadata, jsonLd, SITE_URL } from "@/lib/seo/page-metadata";
 type Props = { params: Promise<{ locale: string }> };
-const copy = {"fa": {"title": "تغییرات QodeForge", "description": "آخرین تغییرات، قابلیت‌ها و بهبودهای ابزارهای QodeForge."}, "en": {"title": "QodeForge changelog", "description": "Latest QodeForge releases, improvements and new features."}};
+const copy = {"fa": {"title": "تاریخچه تغییرات و به‌روزرسانی‌های QodeForge", "description": "آخرین تغییرات، نسخه‌های منتشرشده، ابزارهای جدید و بهبودهای عملکردی و امنیتی مجموعه‌ابزار آنلاین QodeForge."}, "en": {"title": "QodeForge Changelog & Release Notes", "description": "Follow the latest QodeForge releases, new browser-based tools, performance improvements, and bug fixes."}};
 export async function generateMetadata({ params }: Props) {
  const locale = parseLocale((await params).locale);
  return pageMetadata(locale, "/changelog", copy[locale].title, copy[locale].description);

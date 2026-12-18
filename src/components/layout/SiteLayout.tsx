@@ -7,6 +7,7 @@ import ActivityCenter from "@/components/ui/ActivityCenter";
 import ExportDialog from "@/components/ui/ExportDialog";
 import Accessibility from "@/components/common/Accessibility";
 import AgentTools from "@/components/common/AgentTools";
+import CommandPalette from "@/components/common/CommandPalette";
 import LocalePreferenceGuard from "@/components/common/LocalePreferenceGuard";
 import { ThemeProvider } from "@/providers/ThemeContext";
 import ThemeBody from "@/components/layout/ThemeBody";
@@ -19,11 +20,6 @@ import Footer from "@/components/layout/Footer";
 const iranYekan = localFont({
   src: [
     {
-      path: "../../../public/fonts/IRANYekanXFaNum-Light-C1K6kEyq.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
       path: "../../../public/fonts/IRANYekanXFaNum-Regular-NJOSFezJ.woff2",
       weight: "400",
       style: "normal",
@@ -31,11 +27,6 @@ const iranYekan = localFont({
     {
       path: "../../../public/fonts/IRANYekanXFaNum-Medium-DtIGUAVZ.woff2",
       weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../../../public/fonts/IRANYekanXFaNum-DemiBold-DOu07JpD.woff2",
-      weight: "600",
       style: "normal",
     },
     {
@@ -48,11 +39,6 @@ const iranYekan = localFont({
       weight: "800",
       style: "normal",
     },
-    {
-      path: "../../../public/fonts/IRANYekanXFaNum-Black-CChIAnIp.woff2",
-      weight: "900",
-      style: "normal",
-    },
   ],
   preload: false,
   variable: "--font-iran-yekan",
@@ -60,7 +46,7 @@ const iranYekan = localFont({
   fallback: ["tahoma", "arial", "sans-serif"],
 });
 
-// فونت وزیرمتن - برای تیترها یا استفاده خاص
+// فونت وزیرمتن - فقط در صورت نیاز بارگذاری می‌شود (بدون preload برای کاهش حجم اولیه)
 const vazirmatn = localFont({
   src: [
     {
@@ -69,6 +55,7 @@ const vazirmatn = localFont({
       style: "normal",
     },
   ],
+  preload: false,
   variable: "--font-vazir",
   display: "swap",
   fallback: ["tahoma", "arial", "sans-serif"],
@@ -140,6 +127,7 @@ export default function SiteLayout({
             <LocalePreferenceGuard />
             <main id="main-content" tabIndex={-1}>{children}</main>
             <ActivityCenter />
+            <CommandPalette />
             <ExportDialog />
             <Accessibility />
             <AgentTools />

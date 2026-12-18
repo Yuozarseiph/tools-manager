@@ -188,20 +188,22 @@ function InputPreparer({ t }: { t: Translate }) {
         <FileTransfer accept=".txt,.md,.html,.htm,.docx" disabled={reading}
           validate={file => file.size <= 2 * 1024 * 1024 && /\.(txt|md|html?|docx)$/i.test(file.name)}
           onReady={([{ file }]) => void importFile(file)} />
-        <label className="ai-option"><input type="checkbox" checked={clean} onChange={event => {
+        <label className="ai-option flex"><input type="checkbox" checked={clean} onChange={event => {
           setClean(event.target.checked);
           setReview(undefined);
           setResult(undefined);
         }} />{t("پاک‌سازی فاصله‌ها و یکسان‌سازی حروف فارسی", "Clean whitespace and normalize Persian letters")}</label>
-        <button className="ai-button ai-primary" disabled={!input.trim()} onClick={() => {
-          setError("");
-          setResult(undefined);
-          try {
-            const data = prepareInput(input, clean);
-            setReview(data);
-            setApproved(new Set(data.matches.map((_, index) => index)));
-          } catch { setError(t("تعداد موارد زیاد است. متن کوتاه‌تری وارد کنید.", "Too many matches. Try a smaller input.")); }
-        }}>{t("بازبینی اطلاعات حساس", "Review sensitive data")}</button>
+        <div>
+          <button className="ai-button ai-primary" disabled={!input.trim()} onClick={() => {
+            setError("");
+            setResult(undefined);
+            try {
+              const data = prepareInput(input, clean);
+              setReview(data);
+              setApproved(new Set(data.matches.map((_, index) => index)));
+            } catch { setError(t("تعداد موارد زیاد است. متن کوتاه‌تری وارد کنید.", "Too many matches. Try a smaller input.")); }
+          }}>{t("بازبینی اطلاعات حساس", "Review sensitive data")}</button>
+        </div>
       </fieldset>
     </div>
     {error && <p role="alert" className="guide-panel">{error}</p>}

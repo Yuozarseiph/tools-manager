@@ -1,6 +1,6 @@
 {
   "name": "qodeforge",
-  "version": "27.1.1",
+  "version": "27.1.2",
   "private": true,
   "scripts": {
     "copy-pdf-worker": "node scripts/copy-pdf-worker.mjs",

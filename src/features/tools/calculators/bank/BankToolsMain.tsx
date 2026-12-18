@@ -62,7 +62,7 @@ export default function BankToolsMain() {
             <button
               key={id}
               onClick={() => setActiveTool(id)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl text-right transition-all ${
+              className={`w-full flex items-center gap-3 p-3 rounded-xl text-start transition-all ${
                 activeTool === id
                   ? `${theme.primary} text-white`
                   : `${theme.bg} ${theme.text} hover:opacity-80`

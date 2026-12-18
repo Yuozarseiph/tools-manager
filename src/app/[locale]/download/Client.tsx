@@ -22,6 +22,7 @@ type DownloadAction = {
   href?: string;
   disabled?: boolean;
   download?: boolean;
+  external?: boolean;
 };
 
 type DownloadCardProps = {
@@ -105,6 +106,8 @@ function DownloadCard({
                 key={action.label}
                 href={action.href}
                 download={action.download}
+                target={action.external ? "_blank" : undefined}
+                rel={action.external ? "noopener noreferrer" : undefined}
                 className={`flex min-h-12 items-center justify-center gap-2 rounded-[15px] px-4 text-sm font-black text-white shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${theme.primary}`}
               >
                 <Download size={16} aria-hidden="true" />
@@ -132,10 +135,14 @@ export default function DownloadPage() {
 
   const windowsVersion = content.cards.windows.version;
   const windowsRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/${windowsVersion}`;
+  const androidVersion = content.cards.android.version;
+  const androidRelease = `https://github.com/Yuozarseiph/tools-manager/releases/download/${androidVersion}`;
   const links = {
     pwa: "/",
     windowsSetup: `${windowsRelease}/QodeForge-Setup-${windowsVersion}.exe`,
     windowsPortable: `${windowsRelease}/QodeForge-Portable-${windowsVersion}.exe`,
+    androidApk: `${androidRelease}/QodeForge-Android-${androidVersion}.apk`,
+    androidMyket: "https://myket.ir/app/co.median.android.pwbayzw",
   };
 
   return (
@@ -215,15 +222,22 @@ export default function DownloadPage() {
             icon={Smartphone}
             title={content.cards.android.title}
             description={content.cards.android.desc}
+            hint={content.cards.android.hint}
             version={content.cards.android.version}
             actions={[
               {
-                label: content.cards.android.cta,
-                disabled: true,
+                label: content.cards.android.githubCta,
+                href: links.androidApk,
+              },
+              {
+                label: content.cards.android.myketCta,
+                href: links.androidMyket,
+                external: true,
               },
             ]}
             theme={theme}
             locale={locale}
+            featured
           />
 
           <DownloadCard

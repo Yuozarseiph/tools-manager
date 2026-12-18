@@ -1,11 +1,12 @@
 const WINDOWS_RELEASE_VERSION = "27.1.1";
+const ANDROID_RELEASE_VERSION = "27.1.1";
 
 export const downloadContent = {
   fa: {
     back: "بازگشت به خانه",
     hero: {
       title: "دانلود QodeForge",
-      lead: "نسخه مناسب دستگاه خود را انتخاب کنید. نسخه وب بدون نصب در دسترس است و نسخه Windows را می‌توانید به‌صورت Setup یا Portable دریافت کنید.",
+      lead: "نسخه مناسب دستگاه خود را انتخاب کنید. نسخه وب بدون نصب در دسترس است و نسخه‌های Windows و Android نیز برای دانلود آماده هستند.",
       badge: "نسخه وب: 27.1.1",
     },
 
@@ -29,9 +30,11 @@ export const downloadContent = {
 
       android: {
         title: "Android",
-        desc: "نسخه اختصاصی Android در حال آماده‌سازی است.",
-        cta: "به‌زودی",
-        version: "در راه",
+        desc: "فایل APK را مستقیماً از گیت‌هاب دانلود کنید یا اپلیکیشن را از مایکت نصب کنید.",
+        githubCta: "دانلود از گیت‌هاب (APK)",
+        myketCta: "دانلود از مایکت",
+        hint: "نسخه Android از طریق مایکت و فایل مستقیم APK در گیت‌هاب منتشر شده است.",
+        version: ANDROID_RELEASE_VERSION,
       },
 
       linux: {
@@ -57,7 +60,7 @@ export const downloadContent = {
     back: "Back to home",
     hero: {
       title: "Download QodeForge",
-      lead: "Choose the version that fits your device. The web app works without installation, while Windows is available as both Setup and Portable builds.",
+      lead: "Choose the version that fits your device. The web app works without installation, and dedicated builds are available for Windows and Android.",
       badge: "Web version: 27.1.1",
     },
 
@@ -81,9 +84,11 @@ export const downloadContent = {
 
       android: {
         title: "Android",
-        desc: "A dedicated Android build is in development.",
-        cta: "Coming soon",
-        version: "Planned",
+        desc: "Download the APK directly from GitHub or install QodeForge from Myket.",
+        githubCta: "Download APK (GitHub)",
+        myketCta: "Get on Myket",
+        hint: "The Android release is available on Myket and as a direct APK on GitHub.",
+        version: ANDROID_RELEASE_VERSION,
       },
 
       linux: {

@@ -25,10 +25,21 @@ export default function ToolGuide({ slug, locale }: { slug: string; locale: Loca
   const guide = guideData(tool, locale);
   const fa = locale === "fa";
   const url = `${SITE_URL}/${locale}${tool.href}`;
+  const langTag = fa ? "fa-IR" : "en-US";
+  const categoryMap: Record<string, string> = {
+    developer: "DeveloperApplication",
+    image: "MultimediaApplication",
+    media: "MultimediaApplication",
+    audio: "MultimediaApplication",
+    office: "BusinessApplication",
+    pdf: "BusinessApplication",
+    security: "SecurityApplication",
+    game: "GameApplication",
+  };
   const schema = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebApplication", "@id": `${url}#application`, name: guide.name,
-      description: guide.description, url, inLanguage: locale,
-      applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true,
+      description: guide.description, url, inLanguage: langTag,
+      applicationCategory: categoryMap[tool.category] ?? "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       browserRequirements: "Requires a modern browser with JavaScript enabled",
       featureList: guide.doc?.features ?? [guide.description], image: `${url}/opengraph-image.png`,
@@ -39,8 +50,8 @@ export default function ToolGuide({ slug, locale }: { slug: string; locale: Loca
       { "@type": "ListItem", position: 3, name: guide.name, item: url },
     ] },
     { "@type": "HowTo", name: fa ? `چگونه از ${guide.name} استفاده کنیم؟` : `How to use ${guide.name}`,
-      inLanguage: locale, step: guide.steps.map((text, index) => ({ "@type": "HowToStep", position: index + 1, text })) },
-    { "@type": "FAQPage", inLanguage: locale, mainEntity: guide.faq.map(([name, text]) => ({
+      inLanguage: langTag, step: guide.steps.map((text, index) => ({ "@type": "HowToStep", position: index + 1, text })) },
+    { "@type": "FAQPage", inLanguage: langTag, mainEntity: guide.faq.map(([name, text]) => ({
       "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
     })) },
   ] };

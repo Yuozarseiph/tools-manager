@@ -14,9 +14,11 @@ import {
   Home,
   Download,
   MoreHorizontal,
+  Search,
   X,
 } from "lucide-react";
 import ThemeSwitcher from "@/components/common/ThemeSwitcher";
+import { openCommandPalette } from "@/lib/utils/recent-tools";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";
 import { HeaderContent } from "@/content/layout/header.content";
@@ -179,6 +181,26 @@ export default function Header() {
 
           {/* Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label={locale === "fa" ? "جستجوی سریع ابزارها (Ctrl+K)" : "Quick search tools (Ctrl+K)"}
+              title={locale === "fa" ? "جستجوی سریع (Ctrl+K)" : "Quick search (Ctrl+K)"}
+              className={`
+                ui-control inline-flex min-h-11 items-center justify-center gap-2
+                rounded-full border px-3 text-xs font-semibold
+                ${theme.text}
+                backdrop-blur-sm
+                hover:opacity-90 transition-opacity
+              `}
+            >
+              <Search size={15} className={theme.accent} aria-hidden="true" />
+              <span className="hidden md:inline">{locale === "fa" ? "جستجو" : "Search"}</span>
+              <kbd className={`hidden sm:inline rounded border px-1.5 py-0.5 font-mono text-[10px] ${theme.border} ${theme.textMuted}`}>
+                Ctrl+K
+              </kbd>
+            </button>
+
             <button aria-label={locale === "fa" ? "Switch to English" : "تغییر به فارسی"}
               onClick={toggleLocale}
               className={`

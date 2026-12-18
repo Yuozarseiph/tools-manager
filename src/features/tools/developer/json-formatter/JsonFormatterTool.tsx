@@ -149,9 +149,9 @@ export default function JsonFormatterTool() {
         >
           <div className="flex items-center gap-2">
             <label data-file-control="pick" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.querySelector<HTMLInputElement>('input[type="file"]')?.click(); } }}
-              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-colors bg-[var(--app-primary-bg)] text-white hover:bg-[var(--app-primary-hover)]`}
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-colors bg-[var(--app-primary-bg)] text-white hover:bg-[var(--app-primary-hover)]`}
             >
-              <UploadCloud size={14} />
+              <UploadCloud size={14} className="shrink-0" />
               <span>{content.ui.upload.button}</span>
               <QueuedFileInput hasVisibleLabel
                 accept=".json"

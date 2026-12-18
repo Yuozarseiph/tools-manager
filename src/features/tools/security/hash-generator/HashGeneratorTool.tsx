@@ -1,10 +1,13 @@
 "use client";
 import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
+import QueuedFileInput from "@/components/ui/QueuedFileInput";
 
-import { useState, useEffect } from "react";
-import { Copy, Check } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Copy, Check, FileUp, X } from "lucide-react";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { byteSize } from "@/lib/files/transfer";
+import { useLanguage } from "@/providers/LanguageContext";
 import {
   useHashGeneratorContent,
   type HashGeneratorToolContent,
@@ -12,9 +15,13 @@ import {
 
 export default function HashGeneratorTool() {
   const theme = useThemeColors();
+  const { locale } = useLanguage();
+  const isFa = locale === "fa";
   const content: HashGeneratorToolContent = useHashGeneratorContent();
 
   const [input, setInput] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [hashes, setHashes] = useState({
     sha1: "",
     sha256: "",
@@ -23,37 +30,39 @@ export default function HashGeneratorTool() {
   });
   const [copied, setCopied] = useState<string | null>(null);
 
-  const generateHash = async (text: string, algorithm: string) => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(text);
+  const digestBuffer = async (data: BufferSource, algorithm: string) => {
     const hashBuffer = await crypto.subtle.digest(algorithm, data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   };
 
   useEffect(() => {
-    if (!input) {
-      setHashes({
-        sha1: "",
-        sha256: "",
-        sha384: "",
-        sha512: "",
-      });
+    let cancelled = false;
+
+    if (!selectedFile && !input) {
+      setHashes({ sha1: "", sha256: "", sha384: "", sha512: "" });
       return;
     }
 
     const updateHashes = async () => {
+      const data: BufferSource = selectedFile
+        ? await selectedFile.arrayBuffer()
+        : new TextEncoder().encode(input);
+      if (cancelled) return;
       const [sha1, sha256, sha384, sha512] = await Promise.all([
-        generateHash(input, "SHA-1"),
-        generateHash(input, "SHA-256"),
-        generateHash(input, "SHA-384"),
-        generateHash(input, "SHA-512"),
+        digestBuffer(data, "SHA-1"),
+        digestBuffer(data, "SHA-256"),
+        digestBuffer(data, "SHA-384"),
+        digestBuffer(data, "SHA-512"),
       ]);
-      setHashes({ sha1, sha256, sha384, sha512 });
+      if (!cancelled) setHashes({ sha1, sha256, sha384, sha512 });
     };
 
     updateHashes();
-  }, [input]);
+    return () => {
+      cancelled = true;
+    };
+  }, [input, selectedFile]);
 
   const copyToClipboard = (text: string, type: string) => {
     if (!text) return;
@@ -65,14 +74,67 @@ export default function HashGeneratorTool() {
   return (
     <div className="grid gap-8">
       <div
-        className={`p-6 rounded-3xl border shadow-sm ${theme.card} ${theme.border}`}
+        className={`p-6 rounded-3xl border shadow-sm space-y-4 ${theme.card} ${theme.border}`}
       >
-        <label className={`block text-sm font-bold mb-4 ${theme.textMuted}`}>
+        <label className={`block text-sm font-bold ${theme.textMuted}`}>
           {content.ui.input.label}
         </label>
+
+        <div
+          data-file-drop-area="true"
+          role="button"
+          tabIndex={0}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-200 hover:border-[var(--app-accent)] ${theme.bg} ${theme.border}`}
+        >
+          <QueuedFileInput
+            ref={fileInputRef}
+            tabIndex={-1}
+            fieldLabel={isFa ? "انتخاب فایل برای محاسبه هش" : "Choose file to hash"}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                setSelectedFile(file);
+                setInput("");
+              }
+            }}
+          />
+          <div className={`flex h-10 w-10 items-center justify-center rounded-full ${theme.secondary}`}>
+            <FileUp size={18} className={theme.accent} aria-hidden="true" />
+          </div>
+          <div className={`text-xs font-bold ${theme.text}`}>
+            {isFa ? "فایل را اینجا رها کنید یا برای انتخاب کلیک کنید" : "Drop a file here or click to browse"}
+          </div>
+        </div>
+
+        {selectedFile && (
+          <div className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${theme.secondary} ${theme.border}`}>
+            <span className={`truncate font-bold ${theme.text}`}>
+              {selectedFile.name} <span className={`font-normal ${theme.textMuted}`}>({byteSize(selectedFile.size)})</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedFile(null)}
+              aria-label={isFa ? "حذف فایل" : "Clear file"}
+              className={`rounded-lg p-1 ${theme.textMuted} hover:text-[var(--app-error-text)]`}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         <AccessibleTextarea fieldLabel={content.ui.input.label}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setSelectedFile(null);
+            setInput(e.target.value);
+          }}
           placeholder={content.ui.input.placeholder}
           className={`w-full p-4 h-32 rounded-2xl resize-none outline-none border focus:ring-2 ring-[var(--app-accent)]/20 transition-all ${theme.bg} ${theme.border} ${theme.text}`}
         />
