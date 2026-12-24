@@ -30,10 +30,10 @@ export const downloadContent = {
 
       android: {
         title: "Android",
-        desc: "فایل APK را مستقیماً از گیت‌هاب دانلود کنید یا اپلیکیشن را از مایکت نصب کنید.",
+        desc: "فایل APK را مستقیماً از گیت‌هاب دانلود کنید؛ نسخه مایکت نیز به‌زودی در دسترس خواهد بود.",
         githubCta: "دانلود از گیت‌هاب (APK)",
-        myketCta: "دانلود از مایکت",
-        hint: "نسخه Android از طریق مایکت و فایل مستقیم APK در گیت‌هاب منتشر شده است.",
+        myketCta: "مایکت (به‌زودی)",
+        hint: "نسخه Android فعلاً به‌صورت فایل مستقیم APK در گیت‌هاب منتشر شده و نسخه مایکت به‌زودی اضافه می‌شود.",
         version: ANDROID_RELEASE_VERSION,
       },
 
@@ -84,10 +84,10 @@ export const downloadContent = {
 
       android: {
         title: "Android",
-        desc: "Download the APK directly from GitHub or install QodeForge from Myket.",
+        desc: "Download the APK directly from GitHub. The Myket release is coming soon.",
         githubCta: "Download APK (GitHub)",
-        myketCta: "Get on Myket",
-        hint: "The Android release is available on Myket and as a direct APK on GitHub.",
+        myketCta: "Myket (Coming soon)",
+        hint: "The Android release is currently available as a direct APK on GitHub, and the Myket listing is coming soon.",
         version: ANDROID_RELEASE_VERSION,
       },
 

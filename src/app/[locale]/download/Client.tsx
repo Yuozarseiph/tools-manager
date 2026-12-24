@@ -142,7 +142,6 @@ export default function DownloadPage() {
     windowsSetup: `${windowsRelease}/QodeForge-Setup-${windowsVersion}.exe`,
     windowsPortable: `${windowsRelease}/QodeForge-Portable-${windowsVersion}.exe`,
     androidApk: `${androidRelease}/QodeForge-${androidVersion}.apk`,
-    androidMyket: "https://myket.ir/app/co.median.android.pwbayzw",
   };
 
   return (
@@ -231,8 +230,7 @@ export default function DownloadPage() {
               },
               {
                 label: content.cards.android.myketCta,
-                href: links.androidMyket,
-                external: true,
+                disabled: true,
               },
             ]}
             theme={theme}
