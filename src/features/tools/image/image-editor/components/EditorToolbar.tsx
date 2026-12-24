@@ -14,7 +14,7 @@ import {
   Type,
   ZoomIn,
   Blend,
-} from "lucide-react";
+} from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { EditorToolId } from "../editor-types";
 import { EDITOR_TOOLS } from "../editor-constants";

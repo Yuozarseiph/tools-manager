@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "@/components/icons";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { AccessibleSelect } from "@/components/ui/AccessibleControls";
 import { AUDIO_OUTPUT_FORMATS, audioOutputArgs, loadAudioEngine, type AudioOutputFormat } from "@/lib/media/audio-conversion";

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Presentation } from "lucide-react";
+import { ArrowRight, Presentation } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const HtmlToPptxTool = dynamic(() => import("@/features/tools/presentation/html-to-pptx/HtmlToPptx"));

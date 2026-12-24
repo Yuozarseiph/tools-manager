@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, FileImage, X } from "lucide-react";
+import { Download, FileImage, X } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { ImageEditorContent } from "../image-editor.content";
 import type { ImageEditorController } from "../useImageEditor";

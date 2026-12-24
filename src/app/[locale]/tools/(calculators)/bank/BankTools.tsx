@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Calculator } from "lucide-react";
+import { ArrowRight, Calculator } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const BankToolsMain = dynamic(() => import("@/features/tools/calculators/bank/BankToolsMain"));

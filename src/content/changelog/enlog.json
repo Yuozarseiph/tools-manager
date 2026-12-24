@@ -1,5 +1,26 @@
 [
   {
+    "version": "27.1.3",
+    "date": "December 24, 2026",
+    "type": "update",
+    "changes": [
+      {
+        "category": "added",
+        "items": [
+          "Added 4 workspace layout modes (Cards, Compact, Tiles, and 2-column Detailed List), an Expand All Categories toggle, and a direct Search tab in the mobile bottom bar."
+        ]
+      },
+      {
+        "category": "improved",
+        "items": [
+          "Upgraded tool search (homepage and Ctrl+K) to support bilingual Persian/English queries in any locale, typo tolerance (e.g. Respinse, Imput), and automatic FA/EN keyboard-layout recovery.",
+          "Upgraded application icons to Solar BoldDuotone (@icons-d2/react) for richer two-tone visual depth and higher legibility.",
+          "Redesigned the floating header, dropdown menus, hero section, smart dropzone, and tool cards into a sleeker, more compact layout that shows more tools above the fold."
+        ]
+      }
+    ]
+  },
+  {
     "version": "27.1.2",
     "date": "December 18, 2026",
     "type": "update",

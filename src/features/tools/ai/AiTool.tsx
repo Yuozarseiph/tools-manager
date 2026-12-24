@@ -4,7 +4,7 @@ import { AccessibleSelect } from "@/components/ui/AccessibleControls";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, Copy, Download, FileUp, FolderOpen, Play, RotateCcw, ShieldCheck, Square, X } from "lucide-react";
+import { Check, Copy, Download, FileUp, FolderOpen, Play, RotateCcw, ShieldCheck, Square, X } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 import { AI_TOOLS, type AiToolId } from "@/config/ai-tools";
 import { type Match, type DiffLine, type TextOptions, fence, projectExclusion, projectTree, isBinary } from "@/lib/ai/ai-text";

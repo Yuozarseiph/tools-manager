@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Download,
   Info,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

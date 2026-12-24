@@ -3,7 +3,7 @@
 import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 
 import { useState, useMemo } from "react";
-import { Trash2, Copy, Check, Clock, AlignLeft } from "lucide-react";
+import { Trash2, Copy, Check, Clock, AlignLeft } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

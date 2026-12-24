@@ -4,7 +4,7 @@ import { AccessibleInput } from "@/components/ui/AccessibleControls";
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useMathToolsUIContent } from "../math-tools.content";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 
 export default function PrimeChecker() {
   const theme = useThemeColors();

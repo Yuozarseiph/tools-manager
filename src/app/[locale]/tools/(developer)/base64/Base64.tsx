@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Binary } from "lucide-react";
+import { ArrowRight, Binary } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const Base64Tool = dynamic(() => import("@/features/tools/developer/base64/Base64Tool"));

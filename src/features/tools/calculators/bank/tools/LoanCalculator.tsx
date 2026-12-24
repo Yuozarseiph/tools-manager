@@ -6,7 +6,7 @@ import { AccessibleInput } from "@/components/ui/AccessibleControls";
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useBankToolsUIContent } from "../bank-tools.content";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 
 interface PaymentRow {
   month: number;

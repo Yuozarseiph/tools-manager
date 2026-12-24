@@ -2,7 +2,7 @@
 import { AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { ArrowLeftRight, Copy, Check, Search } from "lucide-react";
+import { ArrowLeftRight, Copy, Check, Search } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";

@@ -4,7 +4,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";

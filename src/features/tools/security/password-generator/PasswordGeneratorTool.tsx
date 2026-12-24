@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   Eye,
   EyeOff,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { generateSecurePassword } from "@/lib/utils/secure-password";

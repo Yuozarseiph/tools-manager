@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Braces, ChevronRight, Files, FolderOpen, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Braces, ChevronRight, Files, FolderOpen, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "@/components/icons";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useTheme } from "@/providers/ThemeContext";
 import { useFileSystem } from "./hooks/useFileSystem";

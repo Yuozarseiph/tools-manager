@@ -17,7 +17,7 @@ import {
   Loader2,
   Maximize,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { usePdfToImageToolContent } from "./pdf-to-image.content";
 import {

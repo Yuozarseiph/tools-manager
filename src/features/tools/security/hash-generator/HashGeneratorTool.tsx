@@ -3,7 +3,7 @@ import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import QueuedFileInput from "@/components/ui/QueuedFileInput";
 
 import { useState, useEffect, useRef } from "react";
-import { Copy, Check, FileUp, X } from "lucide-react";
+import { Copy, Check, FileUp, X } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { byteSize } from "@/lib/files/transfer";

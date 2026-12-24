@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/icons";
 import PanelDropdown, { type PanelOption } from "./PanelDropdown";
 
 interface CustomDropdownProps {

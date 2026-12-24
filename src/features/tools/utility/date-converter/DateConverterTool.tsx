@@ -9,7 +9,7 @@ import {
   Check,
   CalendarDays,
   ArrowLeftRight,
-} from "lucide-react";
+} from "@/components/icons";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const jalaali: any = require("jalaali-js");

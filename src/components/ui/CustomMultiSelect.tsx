@@ -1,7 +1,7 @@
 "use client";
 import { usePanelPresence } from "@/hooks/usePanelPresence";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDown, Check, X } from "lucide-react";
+import { ChevronDown, Check, X } from "@/components/icons";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useViewportMenu } from "@/hooks/useViewportMenu";
 import { useLanguage } from "@/providers/LanguageContext";

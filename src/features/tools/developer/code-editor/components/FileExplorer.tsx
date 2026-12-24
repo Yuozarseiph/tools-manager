@@ -18,7 +18,7 @@ import {
   Upload,
   Search,
   FolderPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import { VirtualFile, SUPPORTED_LANGUAGES, SupportedLanguage } from "../types";
 import CustomDropdown from "@/components/ui/CustomDropdown";
 

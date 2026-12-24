@@ -2,7 +2,7 @@
 "use client";
 import QueuedFileInput from "@/components/ui/QueuedFileInput";
 import { saveFile } from "@/lib/files/file-export";
-import { LoaderCircle, CircleCheck, Ruler, ArrowUpDown, Type, Ratio } from "lucide-react";
+import { LoaderCircle, CircleCheck, Ruler, ArrowUpDown, Type, Ratio } from "@/components/icons";
 
 import { AccessibleInput, AccessibleTextarea, AccessibleSelect } from "@/components/ui/AccessibleControls";
 
@@ -23,7 +23,7 @@ import {
   Sparkles,
   Image as ImageIcon,
   FileDown,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

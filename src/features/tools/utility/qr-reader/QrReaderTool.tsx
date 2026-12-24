@@ -12,7 +12,7 @@ import {
   QrCode,
   RotateCcw,
   UploadCloud,
-} from "lucide-react";
+} from "@/components/icons";
 import jsQR from "jsqr";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

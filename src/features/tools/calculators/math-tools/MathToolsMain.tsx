@@ -18,7 +18,7 @@ import {
   ArrowLeftRight,
   Waves,
   Sigma,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";

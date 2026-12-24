@@ -20,7 +20,7 @@ import {
   Shapes,
   ImagePlus,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { EditorLayer } from "../editor-types";
 import type { ImageEditorContent } from "../image-editor.content";

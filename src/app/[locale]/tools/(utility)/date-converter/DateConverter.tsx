@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const DateConverterTool = dynamic(() => import("@/features/tools/utility/date-converter/DateConverterTool"));

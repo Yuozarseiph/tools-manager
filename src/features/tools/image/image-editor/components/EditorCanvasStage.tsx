@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { Copy, Eye, EyeOff, FlipHorizontal2, Layers, Lock, Maximize2, Redo2, SquareDashed, Trash2, Undo2, Unlock } from "lucide-react";
+import { Copy, Eye, EyeOff, FlipHorizontal2, Layers, Lock, Maximize2, Redo2, SquareDashed, Trash2, Undo2, Unlock } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import { useLanguage } from "@/providers/LanguageContext";
 import type { EditorPoint, EditorSelectionRect } from "../editor-types";

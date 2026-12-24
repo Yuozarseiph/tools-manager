@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Download, FileCheck2, X } from "lucide-react";
+import { Download, FileCheck2, X } from "@/components/icons";
 import { AnimatePresence } from "framer-motion";
 import { AnimatedDialog } from "@/components/ui/PanelMotion";
 import { useLanguage } from "@/providers/LanguageContext";

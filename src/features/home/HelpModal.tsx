@@ -3,7 +3,7 @@ import { usePanelPresence } from "@/hooks/usePanelPresence";
 
 
 import { useEffect } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 import { helpContent } from "./HelpContent";
 
@@ -48,7 +48,7 @@ export default function HelpModal({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-lg overflow-hidden rounded-[26px] border shadow-2xl ${theme.card} ${theme.border}`}
+        className={`w-full max-w-lg overflow-hidden rounded-xl border shadow-2xl ${theme.card} ${theme.border}`}
         onClick={(event) => event.stopPropagation()}
       >
         <div
@@ -79,10 +79,10 @@ export default function HelpModal({
               return (
                 <div
                   key={`${section.title}-${index}`}
-                  className={`flex gap-4 rounded-[18px] border p-4 ${theme.border}`}
+                  className={`flex gap-4 rounded-lg border p-4 ${theme.border}`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                   >
                     <Icon size={18} className={theme.accent} aria-hidden="true" />
                   </div>

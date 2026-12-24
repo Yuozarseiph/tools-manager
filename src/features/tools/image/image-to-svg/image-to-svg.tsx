@@ -14,7 +14,7 @@ import {
   X,
   Maximize2,
   Minimize2,
-} from "lucide-react";
+} from "@/components/icons";
 import ImageTracer from "imagetracerjs";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

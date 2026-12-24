@@ -19,7 +19,7 @@ import {
   AlignLeft,
   Check,
   AlertCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import ReactFlow, {
   Background,
   Controls,

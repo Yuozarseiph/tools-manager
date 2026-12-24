@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";
 import { pwaContent } from "@/content/pwa.content";

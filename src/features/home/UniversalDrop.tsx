@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ClipboardPaste, FileText, FileUp, Plus, Trash2, X } from "lucide-react";
+import { ClipboardPaste, FileText, FileUp, Plus, Trash2, X } from "@/components/icons";
 
 import Link from "@/components/common/LocalizedLink";
 import { TOOLS } from "@/config/tools";
@@ -111,7 +111,7 @@ export default function UniversalDrop() {
   const hasContent = files.length > 0 || Boolean(pastedText);
 
   return (
-    <div className="mx-auto mt-6 max-w-2xl text-start">
+    <div className="mx-auto mt-4 max-w-2xl text-start">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -128,9 +128,9 @@ export default function UniversalDrop() {
           const text = e.dataTransfer.getData("text/plain");
           if (text) handleText(text);
         }}
-        className={`rounded-2xl border-2 border-dashed p-5 transition-all duration-200 ${theme.bg} ${
+        className={`rounded-2xl border border-dashed px-4 py-3 transition-all duration-150 ${theme.bg} ${
           dragging
-            ? "border-[var(--app-accent)] scale-[0.99]"
+            ? "border-[var(--app-accent)] bg-[var(--app-secondary-bg)] scale-[0.995]"
             : `${theme.border} hover:border-[var(--app-accent)]`
         }`}
       >
@@ -157,22 +157,26 @@ export default function UniversalDrop() {
                 inputRef.current?.click();
               }
             }}
-            className="flex cursor-pointer flex-col items-center gap-3 py-2 text-center focus-visible:outline-none"
+            className="flex cursor-pointer flex-wrap items-center justify-between gap-3 focus-visible:outline-none"
           >
-            <div className={`flex h-12 w-12 items-center justify-center rounded-full ${theme.secondary}`}>
-              <FileUp size={22} className={theme.accent} aria-hidden="true" />
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.secondary}`}>
+                <FileUp size={18} className={theme.accent} aria-hidden="true" />
+              </div>
+              <div className="min-w-0 text-start">
+                <p className={`text-xs font-bold sm:text-[13px] ${theme.text}`}>
+                  {isFa ? "رها کردن هوشمند فایل یا متن" : "Smart file & text drop"}
+                </p>
+                <p className={`truncate text-[11px] ${theme.textMuted}`}>
+                  {isFa
+                    ? "کلیک کنید، بکشید یا Ctrl+V بزنید تا ابزار مناسب پیشنهاد شود"
+                    : "Click, drag files, or press Ctrl+V for instant tool suggestions"}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className={`text-sm font-bold ${theme.text}`}>
-                {isFa ? "فایل‌ها را اینجا رها کنید یا کلیک کنید" : "Drop files here or click to browse"}
-              </p>
-              <p className={`mt-1 text-xs ${theme.textMuted}`}>
-                {isFa
-                  ? "پشتیبانی از چند فایل همزمان و پیست با Ctrl+V — ابزار مناسب خودکار پیشنهاد می‌شود."
-                  : "Supports multiple files and Ctrl+V paste — matching tools are suggested instantly."}
-              </p>
-            </div>
-            <div className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${theme.card} ${theme.border} ${theme.textMuted}`}>
+            <div
+              className={`hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold ${theme.card} ${theme.border} ${theme.textMuted}`}
+            >
               <ClipboardPaste size={12} aria-hidden="true" />
               <span>Ctrl+V</span>
             </div>

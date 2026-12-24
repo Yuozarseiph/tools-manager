@@ -6,7 +6,7 @@ const PdfEditorTool = dynamic(() => import("@/features/tools/pdf/pdf-editor/PdfE
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { usePdfEditorPageContent } from "./content";
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, FileStack } from "lucide-react";
+import { ArrowRight, FileStack } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 
 export default function PdfEditorClient() {

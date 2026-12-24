@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Calculator } from "lucide-react";
+import { ArrowRight, Calculator } from "@/components/icons";
 import { useThemeColors } from "@/hooks/useThemeColors";
 const MathToolsMain = dynamic(() => import("@/features/tools/calculators/math-tools/MathToolsMain"));
 import { useMathToolsPageContent } from "./content";

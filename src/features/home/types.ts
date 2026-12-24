@@ -1,6 +1,6 @@
 // components/home/types.ts
 
-export type ToolsLayoutMode = "grid" | "list";
+export type ToolsLayoutMode = "grid" | "compact" | "tiles" | "list";
 export type PinnedLayoutMode =
   | "horizontal-scroll"
   | "grid-small"
@@ -11,11 +11,13 @@ export type PinnedLayoutMode =
 export interface LayoutSettings {
   toolsLayout: ToolsLayoutMode;
   pinnedLayout: PinnedLayoutMode;
+  expandAll?: boolean;
 }
 
 export const DEFAULT_LAYOUT: LayoutSettings = {
   toolsLayout: "grid",
   pinnedLayout: "grid-medium",
+  expandAll: false,
 };
 
 export const LAYOUT_STORAGE_KEY = "tm_layout_settings";

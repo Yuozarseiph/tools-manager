@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { usePanelPresence } from "@/hooks/usePanelPresence";
 
-import { Palette, Check, Moon, Sun, MoonStar } from "lucide-react";
+import { Palette, Check, Moon, Sun, MoonStar } from "@/components/icons";
 
 import { useTheme, ThemeName } from "@/providers/ThemeContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -87,6 +87,7 @@ export default function ThemeSwitcher({ buttonClassName = "h-11 w-11" }: { butto
 
   // برای تعیین جهت منو (RTL / LTR)
   const isRTL = locale === "fa";
+  const ActiveThemeIcon = (options.find((o) => o.id === themeName) ?? options[0]).icon;
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -98,37 +99,38 @@ export default function ThemeSwitcher({ buttonClassName = "h-11 w-11" }: { butto
         className={`
           ${buttonClassName} ui-control rounded-lg p-0 flex items-center justify-center
           border
-          duration-300 transition-all
-          backdrop-blur-sm cursor-pointer
-          hover:opacity-90
+          duration-150 transition-colors
+          cursor-pointer
         `}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={content.switchTitle}
         title={content.switchTitle}
       >
-        <Palette
-          size={18}
-          className={isOpen ? theme.accent : theme.textMuted}
+        <ActiveThemeIcon
+          size={16}
+          className={isOpen ? theme.accent : theme.text}
         />
       </button>
 
       {/* منوی انتخاب تم */}
       <>
         {presence.present && (
-          <div {...presence.attributes}
+          <div
+            {...presence.attributes}
             className={`
-              absolute top-full mt-2 
+              absolute top-full mt-2
               ${isRTL ? "left-0 origin-top-left" : "right-0 origin-top-right"}
-              w-[170px] max-w-[calc(100vw-2rem)] rounded-xl border ${theme.border} bg-[var(--app-menu)] shadow-xl
-              p-1.5 z-50 flex flex-col gap-1
+              w-[152px] max-w-[calc(100vw-2rem)] rounded-2xl border ${theme.border} bg-[var(--app-menu)]
+              shadow-xl shadow-black/15 dark:shadow-black/40
+              p-1 z-50 flex flex-col gap-0.5
             `}
             role="menu"
           >
             {options.map((opt) => {
               const Icon = opt.icon;
               const active = themeName === opt.id;
-              const label = opt.label[locale]; //  انتخاب لیبل بر اساس زبان
+              const label = opt.label[locale];
 
               return (
                 <button
@@ -141,22 +143,24 @@ export default function ThemeSwitcher({ buttonClassName = "h-11 w-11" }: { butto
                   role="menuitemradio"
                   aria-checked={active}
                   className={`
-                    min-h-11 w-full flex items-center gap-3 p-2
-                    rounded-lg text-sm font-medium
-                    backdrop-blur-sm
-                    border ${theme.border}
+                    min-h-[34px] w-full flex items-center gap-2.5 px-2.5 py-1.5
+                    rounded-xl text-xs font-semibold
                     transition-colors
-                    ${active ? theme.secondary : `hover:opacity-90`}
+                    ${
+                      active
+                        ? `${theme.secondary} ${theme.accent}`
+                        : `${theme.text} hover:bg-black/5 dark:hover:bg-white/5`
+                    }
                   `}
                 >
                   <Icon
-                    size={16}
+                    size={15}
                     className={active ? theme.accent : theme.textMuted}
                   />
-                  <span className={theme.text}>{label}</span>
+                  <span>{label}</span>
 
                   {active && (
-                    <Check size={14} className={`ms-auto ${theme.accent}`} />
+                    <Check size={13} className={`ms-auto ${theme.accent}`} />
                   )}
                 </button>
               );

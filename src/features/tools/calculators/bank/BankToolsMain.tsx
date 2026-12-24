@@ -7,7 +7,7 @@ import {
   PiggyBank,
   ShoppingCart,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useBankToolsUIContent } from "./bank-tools.content";

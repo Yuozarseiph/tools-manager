@@ -22,7 +22,7 @@ import {
   Waves,
   Move3d,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 export interface UnitDef {
   factor: number; // to SI base unit

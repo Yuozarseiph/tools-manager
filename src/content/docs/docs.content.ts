@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/icons";
 import {
   BookOpen,
   Code2,
@@ -15,7 +15,7 @@ import {
   Calculator,
   Landmark,
   Gamepad2,
-} from "lucide-react";
+} from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 import { getDocumentationEntries } from "./entries";
 

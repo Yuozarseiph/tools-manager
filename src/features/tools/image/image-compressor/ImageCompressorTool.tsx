@@ -17,7 +17,7 @@ import {
   Loader2,
   Download,
   Sliders,
-} from "lucide-react";
+} from "@/components/icons";
 import { motion } from "framer-motion";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, Check, FlipHorizontal, FlipVertical, Link2, RotateCcw, RotateCw, Trash2, Unlink2 } from "lucide-react";
+import { ArrowDown, Check, FlipHorizontal, FlipVertical, Link2, RotateCcw, RotateCw, Trash2, Unlink2 } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { ImageEditorContent } from "../image-editor.content";
 import type { ImageEditorController } from "../useImageEditor";

@@ -6,7 +6,7 @@ import { AccessibleButton } from "@/components/ui/AccessibleControls";
 import { AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useState } from "react";
-import { Upload, Download, X, FileImage } from "lucide-react";
+import { Upload, Download, X, FileImage } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

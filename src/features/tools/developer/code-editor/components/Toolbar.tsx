@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   Check, Download, Files, FolderOpen, HardDriveDownload, Maximize2, Minimize2,
   MoreHorizontal, RotateCcw, Save, Search, X,
-} from "lucide-react";
+} from "@/components/icons";
 import type { VirtualFile } from "../types";
 
 type Props = {

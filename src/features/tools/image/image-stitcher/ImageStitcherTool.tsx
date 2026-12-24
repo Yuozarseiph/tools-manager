@@ -14,7 +14,7 @@ import {
   Loader2,
   Download,
   Images,
-} from "lucide-react";
+} from "@/components/icons";
 import { saveFile as download } from "@/lib/files/file-export";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

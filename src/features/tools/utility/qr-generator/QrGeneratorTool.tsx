@@ -16,7 +16,7 @@ import {
   Settings,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
+} from "@/components/icons";
 import QRCodeStyling from "qr-code-styling";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

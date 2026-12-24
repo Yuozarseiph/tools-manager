@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Scaling } from "lucide-react";
+import { ArrowRight, Scaling } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ImageResizerTool = dynamic(() => import("@/features/tools/image/image-resizer/ImageResizerTool"));

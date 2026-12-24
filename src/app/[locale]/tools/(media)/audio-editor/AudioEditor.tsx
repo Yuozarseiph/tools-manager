@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, AudioLines } from "lucide-react";
+import { ArrowRight, AudioLines } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const AudioTool = dynamic(() => import("@/features/tools/media/audio-editor/AudioTool"));

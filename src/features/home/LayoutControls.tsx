@@ -14,7 +14,7 @@ import {
   GripHorizontal,
   Minimize2,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import type { PinnedLayoutMode } from "./types";
 
@@ -113,7 +113,7 @@ function MobileSheet({
                   onChange(option.value);
                   onClose();
                 }}
-                className={`flex min-h-13 items-center gap-3 rounded-[16px] px-3.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
+                className={`flex min-h-12 items-center gap-3 rounded-lg px-3.5 text-sm font-bold focus-visible:outline-none ${
                   active
                     ? `${theme.secondary} ${theme.accent}`
                     : `${theme.text} hover:bg-black/5 dark:hover:bg-white/5`
@@ -232,12 +232,12 @@ function Dropdown({
         onClick={onToggle}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`ui-control flex min-h-12 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold ${theme.card} ${theme.text}`}
+        className={`ui-control flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold ${theme.card} ${theme.text}`}
       >
-        <Icon size={16} className={theme.accent} aria-hidden="true" />
+        <Icon size={14} className={theme.accent} aria-hidden="true" />
         <span>{label}</span>
         <ChevronDown
-          size={14}
+          size={13}
           className={`${theme.textMuted} ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
@@ -248,7 +248,7 @@ function Dropdown({
           role="menu"
           {...presence.attributes}
           ref={panelRef}
-          className={`absolute end-0 top-full z-50 mt-2 w-52 max-w-[calc(100vw-2rem)] rounded-[20px] border p-2 shadow-xl bg-[var(--app-menu)] ${theme.border}`}
+          className={`absolute end-0 top-full z-50 mt-1.5 w-44 max-w-[calc(100vw-2rem)] rounded-2xl border p-1 shadow-xl bg-[var(--app-menu)] ${theme.border}`}
         >
           {options.map((option: any) => {
             const OptionIcon = option.icon;
@@ -261,15 +261,15 @@ function Dropdown({
                 role="menuitemradio"
                 aria-checked={active}
                 onClick={() => onChange(option.value)}
-                className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-ring)] ${
+                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none ${
                   active
                     ? `${theme.secondary} ${theme.accent}`
                     : `${theme.text} hover:bg-black/5 dark:hover:bg-white/5`
                 }`}
               >
-                <OptionIcon size={16} aria-hidden="true" />
+                <OptionIcon size={15} aria-hidden="true" />
                 <span className="flex-1 text-start">{option.label[locale]}</span>
-                {active && <Check size={14} aria-hidden="true" />}
+                {active && <Check size={13} aria-hidden="true" />}
               </button>
             );
           })}
@@ -284,14 +284,11 @@ function MobileTrigger({ label, value, icon: Icon, onClick, theme }: any) {
     <button
       type="button"
       onClick={onClick}
-      className={`ui-control flex min-h-12 items-center gap-2 rounded-lg border px-3 text-start ${theme.card}`}
+      className={`ui-control flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-start ${theme.card}`}
     >
-      <Icon size={16} className={theme.accent} aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <div className={`text-xs font-bold ${theme.textMuted}`}>{label}</div>
-        <div className={`truncate text-xs font-black ${theme.text}`}>{value}</div>
-      </div>
-      <ChevronDown size={13} className={theme.textMuted} aria-hidden="true" />
+      <Icon size={14} className={theme.accent} aria-hidden="true" />
+      <span className={`truncate text-xs font-semibold ${theme.text}`}>{value || label}</span>
+      <ChevronDown size={12} className={theme.textMuted} aria-hidden="true" />
     </button>
   );
 }

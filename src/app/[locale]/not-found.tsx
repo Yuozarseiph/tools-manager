@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowLeft, ArrowRight, BookOpen, Home, SearchX, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Home, SearchX, Wrench } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
 

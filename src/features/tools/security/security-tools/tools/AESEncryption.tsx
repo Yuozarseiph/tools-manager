@@ -4,7 +4,7 @@ import { AccessibleInput, AccessibleTextarea } from "@/components/ui/AccessibleC
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Lock, Unlock, Copy, Check } from "lucide-react";
+import { Lock, Unlock, Copy, Check } from "@/components/icons";
 import CryptoJS from "crypto-js";
 
 export default function AESEncryption() {

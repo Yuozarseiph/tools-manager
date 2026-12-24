@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const HashGeneratorTool = dynamic(() => import("@/features/tools/security/hash-generator/HashGeneratorTool"));

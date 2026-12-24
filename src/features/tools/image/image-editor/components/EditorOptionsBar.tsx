@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/icons";
 import { AccessibleSelect } from "@/components/ui/AccessibleControls";
 import type { ThemePalette } from "@/config/themes";
 import { EDITOR_FONTS } from "../editor-constants";

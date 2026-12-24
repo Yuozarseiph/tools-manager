@@ -24,7 +24,7 @@ import {
   XCircle,
   Info,
   AlertTriangle,
-} from "lucide-react";
+} from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

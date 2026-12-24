@@ -2,7 +2,7 @@
 import QueuedFileInput, { stageDroppedFiles } from "@/components/ui/QueuedFileInput";
 
 import { useRef, useState } from "react";
-import { FilePlus2, ImagePlus, Link2, Sparkles, Upload } from "lucide-react";
+import { FilePlus2, ImagePlus, Link2, Sparkles, Upload } from "@/components/icons";
 import { AccessibleDropzone, AccessibleInput } from "@/components/ui/AccessibleControls";
 import type { ThemePalette } from "@/config/themes";
 import { EDITOR_DOCUMENT_PRESETS } from "../editor-constants";

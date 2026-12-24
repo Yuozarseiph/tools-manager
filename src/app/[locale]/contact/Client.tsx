@@ -14,7 +14,7 @@ import {
   Mail,
   MessageSquarePlus,
   Send,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { contactContent } from "@/content/pages/contact.content";

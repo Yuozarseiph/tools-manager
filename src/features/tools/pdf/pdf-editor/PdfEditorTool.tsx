@@ -16,7 +16,7 @@ import {
   Download,
   Trash2,
   ExternalLink,
-} from "lucide-react";
+} from "@/components/icons";
 import { PDFDocument } from "pdf-lib";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

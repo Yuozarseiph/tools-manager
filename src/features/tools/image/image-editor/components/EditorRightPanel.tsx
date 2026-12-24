@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, SlidersHorizontal, Sparkles, History, FileImage, Sliders, X } from "lucide-react";
+import { Layers, SlidersHorizontal, Sparkles, History, FileImage, Sliders, X } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { ImageEditorContent } from "../image-editor.content";
 import type { ImageEditorController } from "../useImageEditor";

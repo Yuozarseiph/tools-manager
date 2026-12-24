@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Clock, Pin, Search, X } from "lucide-react";
+import { Clock, Pin, Search, X } from "@/components/icons";
 
 import { TOOLS } from "@/config/tools";
 import { toolsContent } from "@/content/tools.content";
@@ -17,9 +17,11 @@ import {
   getToolIdFromPath,
   recordRecentTool,
 } from "@/lib/utils/recent-tools";
+import { buildToolSearchIndex, searchToolIds } from "@/lib/utils/tool-search";
 import { useLanguage } from "@/providers/LanguageContext";
 
 const activeTools = TOOLS.filter((tool) => tool.status === "active");
+const ACTIVE_TOOL_SEARCH_INDEX = buildToolSearchIndex(activeTools);
 
 export default function CommandPalette() {
   const theme = useThemeColors();
@@ -175,13 +177,15 @@ export default function CommandPalette() {
   }, [locale]);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const byId = new Map(itemsMap.map((item) => [item.id, item]));
+    const q = query.trim();
     if (q) {
-      const terms = q.split(/\s+/).filter(Boolean);
-      return itemsMap.filter((item) => terms.every((term) => item.haystack.includes(term))).slice(0, 14);
+      return searchToolIds(ACTIVE_TOOL_SEARCH_INDEX, q)
+        .slice(0, 14)
+        .map((id) => byId.get(id))
+        .filter((item): item is NonNullable<typeof item> => item !== undefined);
     }
 
-    const byId = new Map(itemsMap.map((item) => [item.id, item]));
     const ordered: typeof itemsMap = [];
     const seen = new Set<string>();
 
@@ -244,10 +248,11 @@ export default function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className={`flex items-center gap-3 border-b px-4 py-3 ${theme.border}`}>
-          <Search size={18} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
+        <div className={`flex items-center gap-2.5 border-b px-3.5 py-2.5 ${theme.border}`}>
+          <Search size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
           <input
             ref={inputRef}
+            data-bare-input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -257,22 +262,22 @@ export default function CommandPalette() {
                 ? "جستجوی سریع ابزارها (فارسی یا انگلیسی)..."
                 : "Quick search tools (English or Persian)..."
             }
-            className={`w-full bg-transparent text-sm font-medium outline-none placeholder:opacity-60 ${theme.text}`}
+            className={`w-full bg-transparent py-1 text-sm font-medium outline-none placeholder:opacity-60 ${theme.text}`}
           />
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label={isFa ? "بستن" : "Close"}
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${theme.border} ${theme.textMuted} hover:opacity-80`}
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${theme.textMuted} hover:bg-black/5 dark:hover:bg-white/10`}
           >
-            <X size={15} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
 
         {/* Results */}
-        <div className="max-h-[55vh] overflow-y-auto p-2">
+        <div className="max-h-[55vh] overflow-y-auto p-1.5">
           {!query.trim() && (recentIds.length > 0 || pinnedIds.length > 0) && (
-            <div className={`px-3 py-1.5 text-[11px] font-bold ${theme.textMuted}`}>
+            <div className={`px-2.5 py-1 text-[11px] font-bold ${theme.textMuted}`}>
               {isFa ? "اخیر و پین‌شده‌ها" : "Recent & Pinned"}
             </div>
           )}
@@ -282,7 +287,7 @@ export default function CommandPalette() {
               {isFa ? "ابزاری با این عبارت پیدا نشد." : "No matching tools found."}
             </div>
           ) : (
-            <ul role="listbox" className="space-y-1">
+            <ul role="listbox" className="space-y-0.5">
               {results.map((tool, index) => {
                 const isSelected = index === activeIndex;
                 const isRecent = recentSet.has(tool.id);
@@ -294,26 +299,26 @@ export default function CommandPalette() {
                       type="button"
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => navigateTo(tool.href, tool.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors ${
-                        isSelected ? theme.secondary : "hover:opacity-90"
+                      className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start transition-colors ${
+                        isSelected ? theme.secondary : "hover:bg-black/5 dark:hover:bg-white/5"
                       }`}
                     >
                       <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${theme.border} ${theme.card}`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                       >
-                        <tool.Icon size={17} className={theme.accent} aria-hidden="true" />
+                        <tool.Icon size={16} className={theme.accent} aria-hidden="true" />
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className={`truncate text-sm font-bold ${theme.text}`}>
+                          <span className={`truncate text-[13px] font-bold ${theme.text}`}>
                             {tool.title}
                           </span>
-                          <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${theme.secondary} ${theme.textMuted}`}>
+                          <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none ${theme.secondary} ${theme.textMuted}`}>
                             {tool.categoryLabel}
                           </span>
                         </div>
-                        <p className={`truncate text-xs ${theme.textMuted}`}>
+                        <p className={`mt-0.5 truncate text-xs ${theme.textMuted}`}>
                           {tool.description}
                         </p>
                       </div>

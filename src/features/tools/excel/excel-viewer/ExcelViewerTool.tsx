@@ -19,7 +19,7 @@ import {
   ZoomIn,
   ZoomOut,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

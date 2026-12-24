@@ -1,11 +1,11 @@
 // components/tools/developer/code-editor/components/SimpleEditor.tsx
 "use client";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/icons";
 
 import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 
 import { useRef, useEffect } from "react";
-import { Save } from "lucide-react";
+import { Save } from "@/components/icons";
 import { VirtualFile, SUPPORTED_LANGUAGES } from "../types";
 
 interface SimpleEditorProps {

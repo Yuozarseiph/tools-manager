@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { File as FileIcon, FileUp, Trash2 } from "lucide-react";
+import { File as FileIcon, FileUp, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 import { byteSize } from "@/lib/files/transfer";
 

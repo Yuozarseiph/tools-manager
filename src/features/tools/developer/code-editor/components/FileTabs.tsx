@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, X } from "lucide-react";
+import { FileText, X } from "@/components/icons";
 import { EditorTab, SUPPORTED_LANGUAGES, VirtualFile } from "../types";
 
 interface FileTabsProps {

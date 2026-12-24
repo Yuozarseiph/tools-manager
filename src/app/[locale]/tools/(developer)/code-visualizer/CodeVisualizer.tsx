@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, GitGraph } from "lucide-react";
+import { ArrowRight, GitGraph } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const CodeVisualizerTool = dynamic(() => import("@/features/tools/developer/code-visualizer/CodeVisualizerTool"));

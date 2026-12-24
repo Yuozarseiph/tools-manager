@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronLeft, ExternalLink, LayoutGrid, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ExternalLink, LayoutGrid, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { TOOLS } from "@/config/tools";
 import { toolsContent } from "@/content/tools.content";

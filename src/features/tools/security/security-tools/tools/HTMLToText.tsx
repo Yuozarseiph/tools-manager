@@ -4,7 +4,7 @@ import { AccessibleTextarea, AccessibleInput } from "@/components/ui/AccessibleC
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Code2, Type, Copy, Check } from "lucide-react";
+import { Code2, Type, Copy, Check } from "@/components/icons";
 
 export default function HTMLToText() {
   const theme = useThemeColors();

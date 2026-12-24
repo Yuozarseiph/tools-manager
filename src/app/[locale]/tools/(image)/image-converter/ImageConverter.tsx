@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Image as ImageIcon } from "lucide-react";
+import { ArrowRight, Image as ImageIcon } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ImageConverterTool = dynamic(() => import("@/features/tools/image/image-converter/ImageConverter"));

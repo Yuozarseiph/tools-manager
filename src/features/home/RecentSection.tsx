@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Trash2 } from "lucide-react";
+import { Clock, Trash2 } from "@/components/icons";
 
 import Link from "@/components/common/LocalizedLink";
 import { TOOLS } from "@/config/tools";
@@ -53,39 +53,59 @@ export default function RecentSection() {
   return (
     <section
       aria-labelledby="recent-tools-title"
-      className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8"
+      className={`rounded-xl border p-3 sm:p-3.5 ${theme.card} ${theme.border}`}
     >
-      <div className={`rounded-[20px] border px-4 py-3.5 sm:px-5 ${theme.card} ${theme.border}`}>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Clock size={16} className={theme.accent} aria-hidden="true" />
-            <h2 id="recent-tools-title" className={`text-sm font-black ${theme.text}`}>
-              {isFa ? "ابزارهای اخیر" : "Recent tools"}
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={clearRecentTools}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-opacity hover:opacity-80 ${theme.textMuted}`}
+      <div
+        className={`mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${theme.border}`}
+      >
+        <div className="flex items-center gap-2">
+          <div
+            className={`flex h-7 w-7 items-center justify-center rounded-md ${theme.secondary}`}
           >
-            <Trash2 size={13} aria-hidden="true" />
-            {isFa ? "پاک کردن" : "Clear"}
-          </button>
+            <Clock size={14} className={theme.accent} aria-hidden="true" />
+          </div>
+          <h2
+            id="recent-tools-title"
+            className={`text-xs font-extrabold sm:text-[13px] ${theme.text}`}
+          >
+            {isFa ? "ابزارهای اخیر" : "Recent tools"}
+          </h2>
+          <span
+            className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${theme.secondary} ${theme.accent}`}
+          >
+            {recentTools.length}
+          </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {recentTools.map((tool) => (
-            <Link
-              key={tool.id}
-              href={tool.href}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-shadow hover:shadow-sm ${theme.secondary} ${theme.border} ${theme.text}`}
+        <button
+          type="button"
+          onClick={clearRecentTools}
+          className={`ui-control inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors ${theme.card} ${theme.textMuted} hover:text-[var(--app-error-text)]`}
+        >
+          <Trash2 size={13} aria-hidden="true" />
+          <span>{isFa ? "پاک کردن" : "Clear"}</span>
+        </button>
+      </div>
+
+      <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-0.5 sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible md:grid-cols-4 lg:grid-cols-5">
+        {recentTools.map((tool) => (
+          <Link
+            key={tool.id}
+            href={tool.href}
+            className={`group flex h-9 shrink-0 items-center gap-2 rounded-lg border px-2.5 transition-colors hover:border-[var(--app-accent)] hover:bg-[var(--app-secondary-bg)] focus-visible:outline-none sm:min-h-[42px] sm:px-3 ${theme.bg} ${theme.border}`}
+          >
+            <div
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md sm:h-7 sm:w-7 ${theme.secondary}`}
             >
               <tool.Icon size={14} className={theme.accent} aria-hidden="true" />
-              <span>{tool.title}</span>
-            </Link>
-          ))}
-        </div>
+            </div>
+            <span
+              className={`max-w-[140px] truncate text-xs font-bold transition-colors group-hover:text-[var(--app-accent)] sm:max-w-none sm:flex-1 sm:text-[13px] ${theme.text}`}
+            >
+              {tool.title}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );

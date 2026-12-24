@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowUpLeft, ArrowUpRight, FolderUp, Send, ShieldCheck } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, FolderUp, Search, Send, ShieldCheck } from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { TOOLS } from "@/config/tools";
 import { homeContent } from "@/content/home.content";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { openCommandPalette } from "@/lib/utils/recent-tools";
 import UniversalDrop from "./UniversalDrop";
 
 const forgeSend = TOOLS.find(({ id }) => id === "send-forge");
@@ -15,63 +16,68 @@ export default function HeroSection() {
   const { locale } = useLanguage();
   const content = homeContent[locale];
   const ExternalArrow = locale === "fa" ? ArrowUpLeft : ArrowUpRight;
-  const shortcutClass = `ui-control group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-semibold sm:px-4 sm:text-sm ${theme.card} ${theme.text}`;
-
-  const scrollToTools = () => {
-    document
-      .getElementById("tools-workspace")
-      ?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  };
+  const shortcutClass = `ui-control group inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${theme.card} ${theme.text}`;
 
   return (
-    <section className={`home-hero relative flex w-full items-center justify-center border-b px-5 pb-10 pt-[calc(var(--home-header-space)+2.5rem)] text-center sm:px-10 sm:pb-12 sm:pt-[calc(var(--home-header-space)+3rem)] ${theme.card} ${theme.border}`}>
-      <div className="relative mx-auto max-w-3xl">
-        <h1
-          className={`text-3xl font-extrabold leading-[1.6] sm:text-4xl lg:text-5xl ${theme.text}`}
+    <section
+      className={`home-hero relative flex w-full items-center justify-center overflow-hidden border-b px-4 pb-6 pt-[calc(var(--home-header-space)+1.25rem)] text-center sm:px-8 sm:pb-7 sm:pt-[calc(var(--home-header-space)+1.75rem)] ${theme.card} ${theme.border}`}
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 75% 60% at 50% 0%, color-mix(in srgb, var(--app-accent) 10%, transparent), transparent 70%)",
+      }}
+    >
+      <div className="relative mx-auto w-full max-w-3xl">
+        <div
+          className={`mx-auto mb-3 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-bold ${theme.secondary} ${theme.border} ${theme.accent}`}
         >
-          {content.hero.titleLine1}
-          <span className={`block ${theme.accent}`}>
-            {content.hero.titleHighlight}
-          </span>
+          <ShieldCheck size={14} className="shrink-0" aria-hidden="true" />
+          <span>{content.hero.privacyNote}</span>
+        </div>
+
+        <h1
+          className={`text-2xl font-black tracking-tight leading-[1.45] sm:text-3xl lg:text-4xl ${theme.text}`}
+        >
+          {content.hero.titleLine1}{" "}
+          <span className={theme.accent}>{content.hero.titleHighlight}</span>
         </h1>
 
         <p
-          className={`mx-auto mt-4 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8 ${theme.textMuted}`}
+          className={`mx-auto mt-2.5 max-w-2xl text-xs leading-6 sm:text-sm sm:leading-7 ${theme.textMuted}`}
         >
           {content.hero.subtitle}
         </p>
 
-        <div className="mt-6 flex justify-center">
+        <div className="mx-auto mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            onClick={scrollToTools}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-white shadow-sm transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] motion-reduce:transition-none ${theme.primary}`}
+            onClick={openCommandPalette}
+            className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 ${theme.primary}`}
           >
-            {content.hero.primaryAction}
-            <ArrowDown size={17} aria-hidden="true" />
+            <Search size={14} aria-hidden="true" />
+            <span>{locale === "fa" ? "جستجوی سریع ابزار" : "Quick tool search"}</span>
+            <kbd className="hidden sm:inline rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] leading-none">
+              Ctrl+K
+            </kbd>
           </button>
-        </div>
 
-        <div className="mx-auto mt-3 flex flex-wrap justify-center gap-2">
-          <a href="https://t.me/QodeForgeBot" target="_blank" rel="noopener noreferrer" className={shortcutClass}>
-            <Send size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
+          <a
+            href="https://t.me/QodeForgeBot"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={shortcutClass}
+          >
+            <Send size={14} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
             {content.hero.telegramAction}
-            <ExternalArrow size={13} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
+            <ExternalArrow size={12} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
           </a>
+
           {forgeSend && (
             <a href={forgeSend.href} className={shortcutClass}>
-              <FolderUp size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
+              <FolderUp size={14} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
               <bdi>Forge Send</bdi>
-              <ExternalArrow size={13} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
+              <ExternalArrow size={12} className={`shrink-0 ${theme.textMuted}`} aria-hidden="true" />
             </a>
           )}
-        </div>
-
-        <div
-          className={`mx-auto mt-4 flex max-w-xl items-center justify-center gap-2 text-xs leading-6 sm:text-sm ${theme.textMuted}`}
-        >
-          <ShieldCheck size={16} className={`shrink-0 ${theme.accent}`} aria-hidden="true" />
-          <span>{content.hero.privacyNote}</span>
         </div>
 
         <UniversalDrop />

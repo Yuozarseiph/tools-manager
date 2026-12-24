@@ -18,7 +18,7 @@ import {
   Trash2,
   Sparkles,
   Code2,
-} from "lucide-react";
+} from "@/components/icons";
 import { useTransferDropzone } from "@/hooks/useTransferDropzone";
 import { motion, AnimatePresence } from "framer-motion";
 

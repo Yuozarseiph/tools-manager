@@ -4,7 +4,7 @@ import { AccessibleInput } from "@/components/ui/AccessibleControls";
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useMathToolsUIContent } from "../math-tools.content";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check } from "@/components/icons";
 
 export default function Factorial() {
   const theme = useThemeColors();

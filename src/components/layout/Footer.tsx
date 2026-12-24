@@ -11,7 +11,7 @@ import {
   Mail,
   Send,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -98,7 +98,7 @@ export default function Footer() {
             </div>
 
             <div
-              className={`mt-9 max-w-2xl rounded-[22px] border p-5 sm:p-6 ${theme.border}`}
+              className={`mt-8 max-w-2xl rounded-xl border p-4 sm:p-5 ${theme.border}`}
               style={{
                 background:
                   "color-mix(in srgb, var(--app-accent) 5%, transparent)",
@@ -106,9 +106,9 @@ export default function Footer() {
             >
               <div className="flex items-start gap-3">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                 >
-                  <Fingerprint size={19} className={theme.accent} />
+                  <Fingerprint size={18} className={theme.accent} />
                 </div>
 
                 <div>
@@ -133,29 +133,29 @@ export default function Footer() {
               {isFa ? "دسترسی سریع" : "Quick access"}
             </div>
 
-            <nav className="grid gap-2.5" aria-label="Footer navigation">
+            <nav className="grid gap-2" aria-label="Footer navigation">
               {quickLinks.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
-                  className={`group flex min-h-14 items-center gap-3 rounded-[18px] border px-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${theme.border} ${theme.card} ${theme.text}`}
+                  className={`group flex min-h-11 items-center gap-3 rounded-lg border px-3.5 transition-all duration-150 hover:-translate-y-0.5 ${theme.border} ${theme.card} ${theme.text}`}
                 >
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                   >
-                    <Icon size={18} className={theme.accent} />
+                    <Icon size={16} className={theme.accent} />
                   </span>
 
-                  <span className="flex-1 text-sm font-black">{label}</span>
+                  <span className="flex-1 text-xs sm:text-sm font-extrabold">{label}</span>
 
                   {isFa ? (
                     <ArrowUpLeft
-                      size={17}
+                      size={15}
                       className={`opacity-40 transition-all duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 ${theme.accent}`}
                     />
                   ) : (
                     <ArrowUpRight
-                      size={17}
+                      size={15}
                       className={`opacity-40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 ${theme.accent}`}
                     />
                   )}
@@ -166,20 +166,20 @@ export default function Footer() {
                 href="https://t.me/QodeForgeBot"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group flex min-h-14 items-center gap-3 rounded-[18px] border px-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${theme.border} ${theme.card} ${theme.text}`}
+                className={`group flex min-h-11 items-center gap-3 rounded-lg border px-3.5 transition-all duration-150 hover:-translate-y-0.5 ${theme.border} ${theme.card} ${theme.text}`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                 >
-                  <Send size={18} className={theme.accent} />
+                  <Send size={16} className={theme.accent} />
                 </span>
 
-                <span className="flex-1 text-sm font-black">
+                <span className="flex-1 text-xs sm:text-sm font-extrabold">
                   {content.links.telegramBot}
                 </span>
 
                 <ExternalLink
-                  size={16}
+                  size={15}
                   className={`opacity-40 transition-opacity group-hover:opacity-100 ${theme.accent}`}
                 />
               </a>
@@ -188,12 +188,12 @@ export default function Footer() {
                 href="https://XenonQode.ir"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group flex min-h-14 items-center gap-3 rounded-[18px] border px-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${theme.border} ${theme.card} ${theme.text}`}
+                className={`group flex min-h-11 items-center gap-3 rounded-lg border px-3.5 transition-all duration-150 hover:-translate-y-0.5 ${theme.border} ${theme.card} ${theme.text}`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${theme.secondary}`}
                 >
-                  <ExternalLink size={18} className={theme.accent} />
+                  <ExternalLink size={16} className={theme.accent} />
                 </span>
 
                 <span className="flex-1 text-sm font-black">

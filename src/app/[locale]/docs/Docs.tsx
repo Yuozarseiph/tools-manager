@@ -16,7 +16,7 @@ import {
   Menu,
   Search,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import DocSection from "@/features/docs/DocSection";
 import { useLanguage } from "@/providers/LanguageContext";

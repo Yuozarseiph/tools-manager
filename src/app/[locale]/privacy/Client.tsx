@@ -13,7 +13,7 @@ import {
   ServerOff,
   ShieldCheck,
   UserX,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { privacyContent } from "@/content/pages/privacy.content";

@@ -9,7 +9,7 @@ import {
   Search,
   Grid,
   LayoutGrid,
-} from "lucide-react";
+} from "@/components/icons";
 
 export const helpContent = {
   fa: {

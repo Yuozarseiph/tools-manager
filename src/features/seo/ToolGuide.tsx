@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpLeft, BookOpen, ChevronDown, ChevronLeft, CircleHelp, FileText, Globe, ListChecks, LockKeyhole, ShieldCheck, Sparkles, Wallet } from "lucide-react";
+import { ArrowUpLeft, BookOpen, ChevronDown, ChevronLeft, CircleHelp, FileText, Globe, ListChecks, LockKeyhole, ShieldCheck, Sparkles, Wallet } from "@/components/icons";
 import { TOOLS } from "@/config/tools";
 import { toolsContent } from "@/content/tools.content";
 import { guideData, toolInfo } from "@/lib/seo/tool-guide";

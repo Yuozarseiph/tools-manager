@@ -4,7 +4,7 @@ import QueuedFileInput from "@/components/ui/QueuedFileInput";
 import { useState, useRef, useEffect } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Upload, Camera, Copy, Check } from "lucide-react";
+import { Upload, Camera, Copy, Check } from "@/components/icons";
 import jsQR from "jsqr";
 
 export default function QRScanner() {

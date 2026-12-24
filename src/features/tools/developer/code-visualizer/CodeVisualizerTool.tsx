@@ -1,6 +1,6 @@
 // components/tools/developer/code-visualizer/CodeVisualizerTool.tsx
 "use client";
-import { AlertTriangle, ChartNoAxesCombined } from "lucide-react";
+import { AlertTriangle, ChartNoAxesCombined } from "@/components/icons";
 
 import { AccessibleButton } from "@/components/ui/AccessibleControls";
 import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
@@ -26,7 +26,7 @@ import {
   LayoutGrid,
   Smartphone,
   Monitor,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { parseCodeToGraph } from "./utils/ast-parser";

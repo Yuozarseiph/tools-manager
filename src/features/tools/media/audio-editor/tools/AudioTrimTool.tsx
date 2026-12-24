@@ -12,7 +12,7 @@ import {
   RotateCcw,
   Download,
   Waves,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

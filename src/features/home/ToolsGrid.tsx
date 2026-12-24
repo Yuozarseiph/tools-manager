@@ -5,6 +5,7 @@ import { usePanelPresence } from "@/hooks/usePanelPresence";
 
 import { AccessibleInput, AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import { normaliseOutputName } from "@/lib/files/output-name";
+import { buildToolSearchIndex, searchToolIds } from "@/lib/utils/tool-search";
 
 import {
   memo,
@@ -27,10 +28,14 @@ import {
   FileText,
   Gamepad2,
   Grid,
+  Grid3X3,
+  LayoutGrid,
   LayoutList,
   HelpCircle,
   Image as ImageIcon,
   Landmark,
+  Maximize2,
+  Minimize2,
   Music,
   Palette,
   Pin,
@@ -44,7 +49,7 @@ import {
   Upload,
   Wrench,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { TOOLS } from "@/config/tools";
@@ -55,6 +60,7 @@ import { useViewportMenu } from "@/hooks/useViewportMenu";
 import HelpModal from "./HelpModal";
 import { LayoutControls } from "./LayoutControls";
 import { PinnedSection } from "./PinnedSection";
+import RecentSection from "./RecentSection";
 import {
   DEFAULT_LAYOUT,
   LAYOUT_STORAGE_KEY,
@@ -89,9 +95,34 @@ type ExportData = {
 
 const availableToolIds = new Set(TOOLS.map(tool => tool.id));
 const availablePins = (pins: unknown[]) => [...new Set(pins.filter((id): id is string => typeof id === "string" && availableToolIds.has(id)))];
+const TOOL_SEARCH_INDEX = buildToolSearchIndex(TOOLS);
 
-const GRID_CLASS = "tools-grid-two grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4";
-const CATEGORY_PREVIEW_COUNT = 4;
+const LAYOUT_GRID_CLASSES: Record<ToolsLayoutMode, string> = {
+  grid: "tools-grid-two grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3",
+  compact: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5",
+  tiles: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2",
+  list: "grid-cols-1 lg:grid-cols-2 gap-2.5",
+};
+
+const PREVIEW_COUNTS: Record<ToolsLayoutMode, number> = {
+  grid: 4,
+  compact: 5,
+  tiles: 6,
+  list: 4,
+};
+
+const LAYOUT_MODES: readonly {
+  id: ToolsLayoutMode;
+  icon: typeof Grid;
+  fa: string;
+  en: string;
+}[] = [
+  { id: "grid", icon: Grid, fa: "کارت", en: "Cards" },
+  { id: "compact", icon: LayoutGrid, fa: "فشرده", en: "Compact" },
+  { id: "tiles", icon: Grid3X3, fa: "کاشی", en: "Tiles" },
+  { id: "list", icon: LayoutList, fa: "فهرست", en: "List" },
+];
+
 const SORT_OPTIONS = [
   { id: "category", en: "Category", fa: "دسته‌بندی" },
   { id: "name-asc", en: "Name (A–Z)", fa: "نام (صعودی)" },
@@ -108,6 +139,7 @@ const ToolCard = memo(function ToolCard({
   locale,
   content,
   layout,
+  showCategory,
 }: {
   tool: ToolWithText;
   isPinned: boolean;
@@ -116,100 +148,186 @@ const ToolCard = memo(function ToolCard({
   locale: string;
   content: any;
   layout: ToolsLayoutMode;
+  showCategory: boolean;
 }) {
-  const list = layout === "list";
   const isRTL = locale === "fa";
+  const disabledClass =
+    tool.status === "coming-soon" ? "pointer-events-none opacity-50 grayscale" : "";
+  const categoryLabel = showCategory ? content.categories[tool.category] : undefined;
 
+  const pinButton = (
+    <button
+      type="button"
+      onClick={(event) => onTogglePin(tool.id, event)}
+      aria-pressed={isPinned}
+      aria-label={
+        isPinned
+          ? isRTL
+            ? `حذف ${tool.title} از پین‌ها`
+            : `Unpin ${tool.title}`
+          : isRTL
+            ? `پین کردن ${tool.title}`
+            : `Pin ${tool.title}`
+      }
+      className={`tool-pin absolute top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-md ${
+        isRTL ? "left-2.5" : "right-2.5"
+      }`}
+    >
+      {isPinned ? (
+        <Pin size={14} aria-hidden="true" />
+      ) : (
+        <PinOff size={14} aria-hidden="true" />
+      )}
+    </button>
+  );
+
+  if (layout === "tiles") {
+    return (
+      <article
+        className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
+      >
+        <Link
+          href={tool.href}
+          className={`flex h-full min-h-[54px] items-center gap-2.5 rounded-lg px-3 py-2.5 pe-9 focus-visible:outline-none ${disabledClass}`}
+        >
+          <div
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+          >
+            <tool.Icon className={`h-[17px] w-[17px] ${theme.accent}`} aria-hidden="true" />
+          </div>
+          <h3
+            className={`min-w-0 flex-1 line-clamp-2 text-xs font-bold leading-5 sm:text-[13px] transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
+          >
+            {tool.title}
+          </h3>
+        </Link>
+        {pinButton}
+      </article>
+    );
+  }
+
+  if (layout === "compact") {
+    return (
+      <article
+        className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
+      >
+        <Link
+          href={tool.href}
+          className={`flex h-full flex-col justify-between rounded-lg p-3 focus-visible:outline-none ${disabledClass}`}
+        >
+          <div>
+            <div className="flex min-w-0 items-center gap-2.5 pe-7">
+              <div
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+              >
+                <tool.Icon className={`h-[17px] w-[17px] ${theme.accent}`} aria-hidden="true" />
+              </div>
+              <h3
+                className={`min-w-0 flex-1 truncate text-[13px] font-extrabold leading-5 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
+              >
+                {tool.title}
+              </h3>
+            </div>
+            <p className={`mt-2 line-clamp-2 text-[11.5px] leading-5 ${theme.textMuted}`}>
+              {tool.description}
+            </p>
+          </div>
+
+          {categoryLabel && (
+            <div className="mt-2">
+              <span
+                className={`inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[10px] font-bold leading-4 ${theme.secondary} ${theme.accent}`}
+              >
+                {categoryLabel}
+              </span>
+            </div>
+          )}
+        </Link>
+        {pinButton}
+      </article>
+    );
+  }
+
+  if (layout === "list") {
+    return (
+      <article
+        className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
+      >
+        <Link
+          href={tool.href}
+          className={`flex h-full items-start gap-3.5 rounded-lg p-3.5 pe-10 focus-visible:outline-none ${disabledClass}`}
+        >
+          <div
+            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+          >
+            <tool.Icon className={`h-5 w-5 ${theme.accent}`} aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3
+                className={`text-sm font-extrabold leading-6 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
+              >
+                {tool.title}
+              </h3>
+              {categoryLabel && (
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold leading-4 ${theme.secondary} ${theme.accent}`}
+                >
+                  {categoryLabel}
+                </span>
+              )}
+            </div>
+            <p className={`mt-1 line-clamp-2 text-xs leading-6 ${theme.textMuted}`}>
+              {tool.description}
+            </p>
+          </div>
+        </Link>
+        {pinButton}
+      </article>
+    );
+  }
+
+  // Default "grid" (Standard readable cards)
   return (
     <article
-      className={`tool-card group relative h-full min-w-0 rounded-lg border transition-colors duration-200 ${theme.card} ${theme.border}`}
+      className={`tool-card group relative h-full min-w-0 rounded-xl border ${theme.card} ${theme.border}`}
     >
       <Link
         href={tool.href}
-        className={`flex h-full rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
-          list ? "items-start gap-3 p-3 pe-16 sm:p-4 sm:pe-16" : "flex-col p-5"
-        } ${
-          tool.status === "coming-soon"
-            ? "pointer-events-none opacity-50 grayscale"
-            : ""
-        }`}
+        className={`flex h-full flex-col rounded-xl p-4 focus-visible:outline-none ${disabledClass}`}
       >
-        <div
-          className={`tool-card-icon flex shrink-0 items-center justify-center rounded-[15px] ${theme.secondary} ${
-            list ? "h-11 w-11" : "h-12 w-12"
-          }`}
-        >
-          <tool.Icon
-            className={`${list ? "h-5 w-5" : "h-[22px] w-[22px]"} ${theme.accent}`}
-            aria-hidden="true"
-          />
-        </div>
+        <div className="flex min-w-0 items-center gap-3 pe-7">
+          <div
+            className={`tool-card-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+          >
+            <tool.Icon className={`h-5 w-5 ${theme.accent}`} aria-hidden="true" />
+          </div>
 
-        <div className={`tool-card-copy min-w-0 flex-1 ${list ? "" : "mt-4"}`}>
-          <div className="flex min-w-0 flex-col items-start gap-2">
+          <div className="min-w-0 flex-1">
             <h3
-              className={`min-w-0 break-words text-base font-bold leading-7 ${theme.text}`}
+              className={`min-w-0 break-words text-[14.5px] font-extrabold leading-6 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
             >
               {tool.title}
             </h3>
 
-            {content.categories[tool.category] && (
+            {categoryLabel && (
               <span
-                className={`max-w-full rounded-md border px-2 py-1 text-xs font-semibold leading-5 ${theme.border} ${theme.secondary} ${theme.accent}`}
+                className={`mt-0.5 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[10px] font-bold leading-4 ${theme.secondary} ${theme.accent}`}
               >
-                {content.categories[tool.category]}
+                {categoryLabel}
               </span>
             )}
           </div>
-
-          <p
-              className={`mt-3 text-sm leading-7 ${theme.textMuted} ${
-                list ? "" : "line-clamp-3"
-              }`}
-            >
-              {tool.description}
-          </p>
         </div>
 
-        {!list && (
-          <div
-            className={`tool-card-cta mt-5 flex items-center justify-between border-t pt-3 text-sm font-bold ${theme.border} ${theme.accent}`}
-          >
-            <span>{content.item.cta}</span>
-            <ArrowLeft
-              size={14}
-              className={isRTL ? "" : "rotate-180"}
-              aria-hidden="true"
-            />
-          </div>
-        )}
+        <p
+          className={`tool-card-copy mt-2.5 line-clamp-2 text-[12.5px] leading-6 ${theme.textMuted}`}
+        >
+          {tool.description}
+        </p>
       </Link>
 
-      <button
-        type="button"
-        onClick={(event) => onTogglePin(tool.id, event)}
-        aria-pressed={isPinned}
-        aria-label={
-          isPinned
-            ? locale === "fa"
-              ? `حذف ${tool.title} از پین‌ها`
-              : `Unpin ${tool.title}`
-            : locale === "fa"
-              ? `پین کردن ${tool.title}`
-              : `Pin ${tool.title}`
-        }
-        className={`tool-pin absolute top-3 z-10 flex h-11 w-11 items-center justify-center rounded-lg ${
-          isRTL ? "left-3" : "right-3"
-        } ${
-          theme.textMuted
-        }`}
-      >
-        {isPinned ? (
-          <Pin size={16} className="fill-current" aria-hidden="true" />
-        ) : (
-          <PinOff size={16} aria-hidden="true" />
-        )}
-      </button>
+      {pinButton}
     </article>
   );
 });
@@ -283,11 +401,18 @@ export default function ToolsGrid() {
       const savedLayout = localStorage.getItem(LAYOUT_STORAGE_KEY);
       if (savedLayout) {
         const saved = JSON.parse(savedLayout);
-        const previousLayout = saved.toolsLayout;
+        const prev = saved.toolsLayout;
+        const validModes: ToolsLayoutMode[] = ["grid", "compact", "tiles", "list"];
+        const resolvedMode: ToolsLayoutMode = validModes.includes(prev)
+          ? prev
+          : typeof prev === "string" && (prev.startsWith("list") || prev === "grid-1")
+            ? "list"
+            : "grid";
         setLayoutSettings({
           ...DEFAULT_LAYOUT,
           pinnedLayout: saved.pinnedLayout ?? DEFAULT_LAYOUT.pinnedLayout,
-          toolsLayout: typeof previousLayout === "string" && (previousLayout.startsWith("list") || previousLayout === "grid-1") ? "list" : "grid",
+          toolsLayout: resolvedMode,
+          expandAll: Boolean(saved.expandAll),
         });
       }
 
@@ -426,13 +551,13 @@ export default function ToolsGrid() {
       result = result.filter((tool) => tool.category === activeCategory);
     }
 
-    const query = searchQuery.toLowerCase().trim();
+    const query = searchQuery.trim();
     if (query) {
-      result = result.filter(
-        (tool) =>
-          tool.title.toLowerCase().includes(query) ||
-          tool.description.toLowerCase().includes(query),
-      );
+      const matchedIds = searchToolIds(TOOL_SEARCH_INDEX, query);
+      const byId = new Map(result.map((tool) => [tool.id, tool]));
+      result = matchedIds
+        .map((id) => byId.get(id))
+        .filter((tool): tool is ToolWithText => tool !== undefined);
     }
 
     return result;
@@ -458,9 +583,22 @@ export default function ToolsGrid() {
     return tools.length ? [{ id: "all" as const, icon: Grid, tools }] : [];
   }, [filteredTools, locale, pinnedTools, sort]);
 
-  const previewCategories = activeCategory === "all" && !searchQuery.trim() && sort === "category";
-  const gridClass = `grid ${toolsLayout === "list" ? "grid-cols-1 gap-2" : GRID_CLASS}`;
-  const renderTool = (tool: ToolWithText) => (
+  const handleToggleExpandAll = useCallback(() => {
+    setLayoutSettings((previous) => {
+      const next = { ...previous, expandAll: !previous.expandAll };
+      saveLayoutSettings(next);
+      return next;
+    });
+  }, [saveLayoutSettings]);
+
+  const previewCount = PREVIEW_COUNTS[toolsLayout];
+  const previewCategories =
+    activeCategory === "all" &&
+    !searchQuery.trim() &&
+    sort === "category" &&
+    !layoutSettings.expandAll;
+  const gridClass = `grid ${LAYOUT_GRID_CLASSES[toolsLayout]}`;
+  const renderTool = (tool: ToolWithText, showCategory: boolean) => (
     <ToolCard
       key={tool.id}
       tool={tool}
@@ -470,6 +608,7 @@ export default function ToolsGrid() {
       locale={locale}
       content={content}
       layout={toolsLayout}
+      showCategory={showCategory}
     />
   );
 
@@ -552,7 +691,13 @@ export default function ToolsGrid() {
     ];
 
   return (
-    <section id="tools-workspace" aria-label={locale === "fa" ? "فهرست ابزارها" : "Tools directory"} className="mx-auto w-full max-w-7xl scroll-mt-20 space-y-5 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+    <section
+      id="tools-workspace"
+      aria-label={locale === "fa" ? "فهرست ابزارها" : "Tools directory"}
+      className="mx-auto w-full max-w-7xl scroll-mt-16 space-y-3.5 px-4 pb-16 pt-4 sm:px-6 sm:pt-5 lg:px-8"
+    >
+      <RecentSection />
+
       <PinnedSection
         pinnedTools={pinnedToolsList}
         onRemove={removePin}
@@ -573,54 +718,50 @@ export default function ToolsGrid() {
         }
       />
 
-      <div
-        className="tools-toolbar"
-      >
+      <div className="tools-toolbar">
         <div className="tools-search-field relative">
-            <label htmlFor="tools-search" className="sr-only">
-              {uiText.searchLabel}
-            </label>
+          <label htmlFor="tools-search" className="sr-only">
+            {uiText.searchLabel}
+          </label>
 
-            <Search
-              size={18}
-              aria-hidden="true"
-              className={`pointer-events-none absolute z-10 top-1/2 -translate-y-1/2 ${
-                isRTL ? "right-4" : "left-4"
-              } ${theme.textMuted}`}
-            />
+          <Search
+            size={15}
+            aria-hidden="true"
+            className={`pointer-events-none absolute z-10 top-1/2 -translate-y-1/2 ${
+              isRTL ? "right-3" : "left-3"
+            } ${theme.textMuted}`}
+          />
 
-            <AccessibleInput
-              id="tools-search"
-              hasVisibleLabel
-              style={{ paddingInline: "2.75rem" }}
-              type="search"
-              value={searchQuery}
-              placeholder={content.search.placeholder}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
+          <AccessibleInput
+            id="tools-search"
+            hasVisibleLabel
+            style={{ paddingInline: "2.25rem" }}
+            type="search"
+            value={searchQuery}
+            placeholder={content.search.placeholder}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+            }}
+            className={`h-9 w-full rounded-lg border bg-transparent py-1.5 text-xs sm:text-sm outline-none transition-colors focus:border-[var(--app-accent)] ${theme.border} ${theme.text}`}
+            dir={isRTL ? "rtl" : "ltr"}
+          />
 
-              }}
-              className={`min-h-12 w-full rounded-[16px] border bg-transparent py-3 text-sm outline-none transition-colors focus:border-[var(--app-accent)] focus:ring-4 focus:ring-[var(--app-ring)] ${
-                isRTL ? "pl-11 pr-11" : "pl-11 pr-11"
-              } ${theme.border} ${theme.text}`}
-              dir={isRTL ? "rtl" : "ltr"}
-            />
-
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className={`absolute z-10 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
-                  isRTL ? "left-2.5" : "right-2.5"
-                } ${theme.secondary} ${theme.textMuted}`}
-                aria-label={isRTL ? "پاک کردن جستجو" : "Clear search"}
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className={`absolute z-10 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded ${
+                isRTL ? "left-2" : "right-2"
+              } ${theme.secondary} ${theme.textMuted}`}
+              aria-label={isRTL ? "پاک کردن جستجو" : "Clear search"}
+            >
+              <X size={12} aria-hidden="true" />
+            </button>
+          )}
         </div>
-      <div className="tools-filters">
-        <div ref={categoryDropdownRef} className="relative">
+
+        <div className="tools-filters">
+          <div ref={categoryDropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setShowCategoryDropdown((value) => !value)}
@@ -629,14 +770,12 @@ export default function ToolsGrid() {
               onKeyDown={(event) => {
                 if (event.key === "Escape") setShowCategoryDropdown(false);
               }}
-              className={`ui-control flex min-h-12 items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold ${theme.card} ${theme.text}`}
+              className={`ui-control flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold ${theme.card} ${theme.text}`}
             >
-              <SlidersHorizontal size={15} className={theme.accent} aria-hidden="true" />
-              <span className={`hidden sm:inline ${theme.textMuted}`}>{uiText.category}</span>
               <ActiveCategoryIcon size={15} className={theme.accent} aria-hidden="true" />
               <span>{activeCategoryLabel}</span>
               <ChevronDown
-                size={14}
+                size={13}
                 aria-hidden="true"
                 className={`${theme.textMuted} ${
                   showCategoryDropdown ? "rotate-180" : ""
@@ -655,7 +794,7 @@ export default function ToolsGrid() {
                 }}
                 {...categoryPresence.attributes}
                 ref={categoryPanelRef}
-                className={`absolute top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto category-menu w-[min(22rem,calc(100vw-2rem))] rounded-[22px] border p-2 shadow-xl bg-[var(--app-menu)] ${
+                className={`absolute top-full z-50 mt-1.5 max-h-[70dvh] overflow-y-auto category-menu w-[min(19rem,calc(100vw-2rem))] rounded-xl border p-1.5 shadow-xl bg-[var(--app-menu)] ${
                   isRTL ? "left-0" : "right-0"
                 } ${theme.border}`}
               >
@@ -682,21 +821,20 @@ export default function ToolsGrid() {
                         aria-checked={active}
                         onClick={() => {
                           setActiveCategory(category.id);
-
                           setShowCategoryDropdown(false);
                         }}
-                        className={`flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-ring)] ${
+                        className={`flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-start ${
                           active
                             ? `${theme.secondary} ${theme.accent}`
                             : `${theme.text} hover:bg-black/5 dark:hover:bg-white/5`
                         }`}
                       >
-                        <Icon className="shrink-0" size={17} aria-hidden="true" />
-                        <span className="flex min-w-0 flex-1 items-center gap-2">
-                          <span className="block whitespace-normal text-xs font-semibold leading-5">
+                        <Icon className="shrink-0" size={15} aria-hidden="true" />
+                        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <span className="truncate text-xs font-semibold">
                             {label}
                           </span>
-                          <span className="ms-auto shrink-0 text-xs text-[var(--app-text-muted)]">
+                          <span className="ms-auto shrink-0 text-[11px] text-[var(--app-text-muted)]">
                             {count}
                           </span>
                         </span>
@@ -706,64 +844,124 @@ export default function ToolsGrid() {
                 </div>
               </div>
             )}
-        </div>
+          </div>
 
-        <PanelDropdown
-          label={isRTL ? "مرتب‌سازی ابزارها" : "Sort tools"}
-          options={SORT_OPTIONS.map((option) => ({
-            value: option.id,
-            label: `${isRTL ? "مرتب‌سازی" : "Sort"} · ${option[locale]}`,
-          }))}
-          value={sort}
-          onChange={(value) => {
-            const option = SORT_OPTIONS.find(({ id }) => id === value);
-            if (option) setSort(option.id);
-          }}
-          className="tools-sort-trigger min-h-12"
-        />
-        <div role="group" aria-label={isRTL ? "نمای ابزارها" : "Tools view"} className="flex gap-1">
-          {([{ id: "grid", icon: Grid }, { id: "list", icon: LayoutList }] as const).map(({ id, icon: Icon }) => {
-            const label = id === "grid" ? (isRTL ? "گرید" : "Grid") : (isRTL ? "لیست" : "List");
-            return (
-              <button
-                key={id}
-                type="button"
-                title={label}
-                aria-label={label}
-                aria-pressed={toolsLayout === id}
-                onClick={() => handleToolsLayoutChange(id)}
-                className={`ui-control flex h-12 w-12 items-center justify-center rounded-lg border ${toolsLayout === id ? `${theme.secondary} ${theme.accent}` : `${theme.card} ${theme.textMuted}`}`}
-              >
-                <Icon size={18} aria-hidden="true" />
-              </button>
-            );
-          })}
+          <PanelDropdown
+            label={isRTL ? "مرتب‌سازی ابزارها" : "Sort tools"}
+            options={SORT_OPTIONS.map((option) => ({
+              value: option.id,
+              label: `${isRTL ? "مرتب‌سازی" : "Sort"} · ${option[locale]}`,
+            }))}
+            value={sort}
+            onChange={(value) => {
+              const option = SORT_OPTIONS.find(({ id }) => id === value);
+              if (option) setSort(option.id);
+            }}
+            className="tools-sort-trigger h-9"
+          />
+
+          {/* 4-mode readable layout switcher */}
+          <div
+            role="group"
+            aria-label={isRTL ? "چیدمان نمایش ابزارها" : "Tools layout mode"}
+            className={`inline-flex h-9 items-center gap-0.5 rounded-lg border p-0.5 ${theme.card} ${theme.border}`}
+          >
+            {LAYOUT_MODES.map((mode) => {
+              const Icon = mode.icon;
+              const active = toolsLayout === mode.id;
+              const label = isRTL ? mode.fa : mode.en;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  title={label}
+                  aria-pressed={active}
+                  onClick={() => handleToolsLayoutChange(mode.id)}
+                  className={`inline-flex h-full items-center justify-center gap-1.5 rounded-md px-2 text-xs font-bold transition-colors ${
+                    active
+                      ? `${theme.secondary} ${theme.accent}`
+                      : `${theme.textMuted} hover:text-[var(--app-text)]`
+                  }`}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  <span className="hidden md:inline">{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <p className="tools-result-count" role="status" aria-live="polite" aria-atomic="true">
+          {filteredTools.length.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}{" "}
+          {locale === "fa" ? "ابزار آماده استفاده" : "tools ready"}
+        </p>
+
+        {activeCategory === "all" && !searchQuery.trim() && sort === "category" && (
+          <button
+            type="button"
+            aria-pressed={Boolean(layoutSettings.expandAll)}
+            onClick={handleToggleExpandAll}
+            className={`ui-control inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
+              layoutSettings.expandAll
+                ? `${theme.secondary} ${theme.accent}`
+                : `${theme.card} ${theme.textMuted}`
+            }`}
+          >
+            {layoutSettings.expandAll ? (
+              <Minimize2 size={13} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={13} aria-hidden="true" />
+            )}
+            <span>
+              {layoutSettings.expandAll
+                ? isRTL
+                  ? "نمایش خلاصه دسته‌ها"
+                  : "Collapse categories"
+                : isRTL
+                  ? "باز کردن همه دسته‌ها"
+                  : "Expand all categories"}
+            </span>
+          </button>
+        )}
       </div>
 
-      <p className="tools-result-count" role="status" aria-live="polite" aria-atomic="true">
-        {filteredTools.length.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")} {locale === "fa" ? "ابزار در دسترس" : "tools available"}
-      </p>
-
-      <div className="space-y-7">
+      <div className="space-y-6">
         {resultGroups.length ? resultGroups.map(({ id, icon: Icon, tools }) => {
-          const collapsible = previewCategories && tools.length > CATEGORY_PREVIEW_COUNT;
+          const collapsible = previewCategories && tools.length > previewCount;
           const expanded = expandedCategories.has(id);
           const title = content.categories[id];
           const disclosureId = `tools-category-more-${id}`;
+          const hiddenCount = tools.length - previewCount;
+          const showCategoryInCard = id === "all";
+          const toggleCategory = () =>
+            setExpandedCategories((previous) => {
+              const next = new Set(previous);
+              if (next.has(id)) next.delete(id);
+              else next.add(id);
+              return next;
+            });
           const toggleLabel = expanded
-            ? (isRTL ? "نمایش کمتر" : "Show less")
-            : (isRTL ? "مشاهدهٔ بیشتر" : "Show more");
+            ? (isRTL ? "بستن" : "Show less")
+            : (isRTL
+                ? `مشاهده همه (${tools.length.toLocaleString("fa-IR")})`
+                : `Show all (${tools.length})`);
 
           return (
-            <section key={id} aria-label={id === "all" ? (isRTL ? "نتایج ابزارها" : "Tool results") : undefined}
-              aria-labelledby={id === "all" ? undefined : `tools-category-${id}`}>
+            <section
+              key={id}
+              aria-label={id === "all" ? (isRTL ? "نتایج ابزارها" : "Tool results") : undefined}
+              aria-labelledby={id === "all" ? undefined : `tools-category-${id}`}
+            >
               {id !== "all" && (
-                <div className={`mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2 border-b pb-2 ${theme.border}`}>
-                  <h2 id={`tools-category-${id}`} className={`flex items-center gap-2 text-base font-bold ${theme.text}`}>
-                    <Icon size={18} className={theme.accent} aria-hidden="true" />
-                    {title}
+                <div className={`mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b pb-2 ${theme.border}`}>
+                  <h2 id={`tools-category-${id}`} className={`flex items-center gap-2 text-sm font-extrabold sm:text-[15px] ${theme.text}`}>
+                    <Icon size={17} className={theme.accent} aria-hidden="true" />
+                    <span>{title}</span>
+                    <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold leading-none ${theme.secondary} ${theme.textMuted}`}>
+                      {tools.length.toLocaleString(isRTL ? "fa-IR" : "en-US")}
+                    </span>
                   </h2>
                   {collapsible && (
                     <button
@@ -771,37 +969,52 @@ export default function ToolsGrid() {
                       aria-controls={disclosureId}
                       aria-expanded={expanded}
                       aria-label={`${toggleLabel} · ${title}`}
-                      onClick={() => setExpandedCategories((previous) => {
-                        const next = new Set(previous);
-                        if (next.has(id)) next.delete(id);
-                        else next.add(id);
-                        return next;
-                      })}
-                      className={`ui-control ms-auto inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold ${theme.card} ${theme.text}`}
+                      onClick={toggleCategory}
+                      className={`ui-control ms-auto inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-xs font-semibold ${theme.card} ${theme.text}`}
                     >
                       <span>{toggleLabel}</span>
-                      <ChevronDown size={16} aria-hidden="true" className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
+                      <ChevronDown size={13} aria-hidden="true" className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
                     </button>
                   )}
                 </div>
               )}
               <div className={gridClass}>
-                {(collapsible ? tools.slice(0, CATEGORY_PREVIEW_COUNT) : tools).map(renderTool)}
+                {(collapsible ? tools.slice(0, previewCount) : tools).map((t) =>
+                  renderTool(t, showCategoryInCard),
+                )}
               </div>
               {collapsible && (
-                <div id={disclosureId} className="panel-disclosure tools-category-disclosure" data-expanded={expanded} inert={!expanded}>
-                  <div className="panel-disclosure-clip">
-                    <div className={`${gridClass} pt-3 lg:pt-4`}>
-                      {tools.slice(CATEGORY_PREVIEW_COUNT).map(renderTool)}
+                <>
+                  <div id={disclosureId} className="panel-disclosure tools-category-disclosure" data-expanded={expanded} inert={!expanded}>
+                    <div className="panel-disclosure-clip">
+                      <div className={`${gridClass} pt-2.5`}>
+                        {tools.slice(previewCount).map((t) =>
+                          renderTool(t, showCategoryInCard),
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
+                  {!expanded && hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={toggleCategory}
+                      className={`ui-control mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-semibold transition-colors ${theme.bg} ${theme.textMuted} hover:text-[var(--app-accent)]`}
+                    >
+                      <span>
+                        {isRTL
+                          ? `+ نمایش ${hiddenCount.toLocaleString("fa-IR")} ابزار دیگر در «${title}»`
+                          : `+ Show ${hiddenCount} more ${title} tools`}
+                      </span>
+                      <ChevronDown size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </>
               )}
             </section>
           );
         }) : (
           <div
-            className={`col-span-full flex min-h-56 flex-col items-center justify-center rounded-[22px] border border-dashed px-5 text-center ${theme.border}`}
+            className={`col-span-full flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed px-5 text-center ${theme.border}`}
           >
             <Search size={24} className={theme.textMuted} aria-hidden="true" />
             <p className={`mt-3 text-sm font-black ${theme.text}`}>
@@ -813,7 +1026,7 @@ export default function ToolsGrid() {
                 setActiveCategory("all");
                 setSearchQuery("");
               }}
-              className={`mt-3 rounded-full px-4 py-2 text-sm font-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${theme.secondary} ${theme.accent}`}
+              className={`mt-3 rounded-lg px-4 py-2 text-sm font-black focus-visible:outline-none ${theme.secondary} ${theme.accent}`}
             >
               {content.empty.showAll}
             </button>
@@ -831,31 +1044,31 @@ export default function ToolsGrid() {
           onHelp={() => setShowExportHelp(true)}
         >
           <div className="space-y-4">
-            <div className={`grid grid-cols-2 gap-1 rounded-[15px] p-1 ${theme.secondary}`}>
+            <div className={`grid grid-cols-2 gap-1 rounded-lg p-1 ${theme.secondary}`}>
               <button
                 type="button"
                 onClick={() => setExportFormat("file")}
                 aria-pressed={exportFormat === "file"}
-                className={`rounded-[12px] px-3 py-2.5 text-sm font-black ${
+                className={`rounded-md px-3 py-2 text-xs font-black ${
                   exportFormat === "file"
                     ? `${theme.card} ${theme.text} shadow-sm`
                     : theme.textMuted
                 }`}
               >
-                <FileJson size={16} className="me-1.5 inline" aria-hidden="true" />
+                <FileJson size={15} className="me-1.5 inline" aria-hidden="true" />
                 {uiText.file}
               </button>
               <button
                 type="button"
                 onClick={() => setExportFormat("text")}
                 aria-pressed={exportFormat === "text"}
-                className={`rounded-[12px] px-3 py-2.5 text-sm font-black ${
+                className={`rounded-md px-3 py-2 text-xs font-black ${
                   exportFormat === "text"
                     ? `${theme.card} ${theme.text} shadow-sm`
                     : theme.textMuted
                 }`}
               >
-                <Copy size={16} className="me-1.5 inline" aria-hidden="true" />
+                <Copy size={15} className="me-1.5 inline" aria-hidden="true" />
                 {uiText.text}
               </button>
             </div>
@@ -864,14 +1077,14 @@ export default function ToolsGrid() {
               <>
               <label className={`block space-y-2 text-sm ${theme.text}`}>
                 <span>{locale === "fa" ? "نام فایل خروجی (اختیاری)" : "Output filename (optional)"}</span>
-                <AccessibleInput value={exportName} onChange={event => setExportName(event.target.value)} maxLength={160} placeholder={locale === "fa" ? "نام خودکار؛ پسوند JSON خودکار اضافه می‌شود" : "Automatic name; JSON extension is added automatically"} className={`w-full rounded-xl border px-3 py-2 ${theme.border} ${theme.bg} ${theme.text}`} dir="auto" />
+                <AccessibleInput value={exportName} onChange={event => setExportName(event.target.value)} maxLength={160} placeholder={locale === "fa" ? "نام خودکار؛ پسوند JSON خودکار اضافه می‌شود" : "Automatic name; JSON extension is added automatically"} className={`w-full rounded-lg border px-3 py-2 ${theme.border} ${theme.bg} ${theme.text}`} dir="auto" />
               </label>
               <button data-file-control="download" data-testid="download-result"
                 type="button"
                 onClick={handleExportFile}
-                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-[15px] font-black text-white ${theme.primary}`}
+                className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-black text-white ${theme.primary}`}
               >
-                <Download size={17} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
                 {uiText.downloadJson}
               </button>
               </>
@@ -881,13 +1094,13 @@ export default function ToolsGrid() {
                   readOnly
                   aria-label={uiText.text}
                   value={JSON.stringify(getExportData(), null, 2)}
-                  className={`h-44 w-full resize-none rounded-[16px] border p-4 font-mono text-xs ${theme.border} ${theme.bg} ${theme.text}`}
+                  className={`h-44 w-full resize-none rounded-lg border p-3.5 font-mono text-xs ${theme.border} ${theme.bg} ${theme.text}`}
                   dir="ltr"
                 />
                 <button
                   type="button"
                   onClick={handleCopyToClipboard}
-                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border text-sm font-black ${theme.card} ${theme.border} ${theme.text}`}
+                  className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-black ${theme.card} ${theme.border} ${theme.text}`}
                 >
                   {copied ? <Check size={15} /> : <Copy size={15} />}
                   {copied ? uiText.copied : uiText.copyClipboard}
@@ -914,9 +1127,9 @@ export default function ToolsGrid() {
             <button data-file-target="fileInputRef" data-file-control="pick"
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-[15px] border text-sm font-black ${theme.card} ${theme.border} ${theme.text}`}
+              className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border text-sm font-black ${theme.card} ${theme.border} ${theme.text}`}
             >
-              <Upload size={17} aria-hidden="true" />
+              <Upload size={16} aria-hidden="true" />
               {uiText.uploadFile}
             </button>
 
@@ -936,7 +1149,7 @@ export default function ToolsGrid() {
               placeholder={uiText.pasteJson}
               value={importText}
               onChange={(event) => setImportText(event.target.value)}
-              className={`h-36 w-full resize-none rounded-[16px] border p-4 font-mono text-xs ${theme.border} ${theme.bg} ${theme.text}`}
+              className={`h-36 w-full resize-none rounded-lg border p-3.5 font-mono text-xs ${theme.border} ${theme.bg} ${theme.text}`}
               dir="ltr"
             />
 
@@ -944,7 +1157,7 @@ export default function ToolsGrid() {
               type="button"
               onClick={handleImportText}
               disabled={!importText}
-              className={`min-h-12 w-full rounded-[15px] text-sm font-black text-white disabled:opacity-40 ${theme.primary}`}
+              className={`min-h-10 w-full rounded-lg text-sm font-black text-white disabled:opacity-40 ${theme.primary}`}
             >
               {uiText.import}
             </button>
@@ -1005,40 +1218,40 @@ function SettingsModal({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-md overflow-hidden rounded-[26px] border shadow-2xl ${theme.card} ${theme.border}`}
+        className={`w-full max-w-md overflow-hidden rounded-xl border shadow-2xl ${theme.card} ${theme.border}`}
         onClick={(event) => event.stopPropagation()}
       >
         <div
-          className={`flex items-center justify-between border-b p-5 ${theme.border}`}
+          className={`flex items-center justify-between border-b px-4 py-3.5 ${theme.border}`}
         >
           <div className="flex items-center gap-2">
             <h3
               id="settings-modal-title"
-              className={`text-lg font-black ${theme.text}`}
+              className={`text-base font-black ${theme.text}`}
             >
               {title}
             </h3>
             <button
               type="button"
               onClick={onHelp}
-              className={`flex h-8 w-8 items-center justify-center rounded-full ${theme.secondary} ${theme.textMuted}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-md ${theme.secondary} ${theme.textMuted}`}
               aria-label={locale === "fa" ? "راهنما" : "Help"}
             >
-              <HelpCircle size={15} aria-hidden="true" />
+              <HelpCircle size={14} aria-hidden="true" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className={`flex h-10 w-10 items-center justify-center rounded-full ${theme.secondary} ${theme.text}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-md ${theme.secondary} ${theme.text}`}
             aria-label={locale === "fa" ? "بستن" : "Close"}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5">{children}</div>
+        <div className="p-4">{children}</div>
       </div>
     </div>
   );

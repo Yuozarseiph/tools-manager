@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Minimize2 } from "lucide-react";
+import { ArrowRight, Minimize2 } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ImageCompressorTool = dynamic(() => import("@/features/tools/image/image-compressor/ImageCompressorTool"));

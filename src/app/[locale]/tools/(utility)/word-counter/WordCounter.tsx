@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, TextCursorInput } from "lucide-react";
+import { ArrowRight, TextCursorInput } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const WordCounterTool = dynamic(() => import("@/features/tools/utility/word-counter/WordCounterTool"));

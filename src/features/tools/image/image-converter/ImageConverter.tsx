@@ -18,7 +18,7 @@ import {
   ArrowLeftRight,
   X,
   FolderArchive,
-} from "lucide-react";
+} from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 // مطمئن شوید فایل image-actions.ts را در مسیر utils ساخته‌اید

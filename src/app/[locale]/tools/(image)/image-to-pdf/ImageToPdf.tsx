@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, FileStack } from "lucide-react";
+import { ArrowRight, FileStack } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ImageToPdfConverter = dynamic(() => import("@/features/tools/image/image-to-pdf/ImageToPdfConverter"));

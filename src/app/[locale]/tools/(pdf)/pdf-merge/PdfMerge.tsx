@@ -2,7 +2,7 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import { FileStack, ArrowRight } from "lucide-react";
+import { FileStack, ArrowRight } from "@/components/icons";
 import Link from "@/components/common/LocalizedLink";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

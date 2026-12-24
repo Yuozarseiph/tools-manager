@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, QrCode } from "lucide-react";
+import { ArrowRight, QrCode } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const QrGeneratorTool = dynamic(() => import("@/features/tools/utility/qr-generator/QrGeneratorTool"));

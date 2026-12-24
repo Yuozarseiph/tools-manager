@@ -11,7 +11,7 @@ import {
   Monitor,
   Smartphone,
   Terminal,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { downloadContent } from "@/content/pages/download.content";

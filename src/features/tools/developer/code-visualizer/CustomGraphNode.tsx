@@ -42,7 +42,7 @@ import {
   EyeOff,
   Coffee,
   Import,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface CustomNodeData extends Record<string, unknown> {
   label: string;

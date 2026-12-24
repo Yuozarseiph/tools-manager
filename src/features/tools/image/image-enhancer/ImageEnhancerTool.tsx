@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Download, Sparkles, UploadCloud, Trash2, X } from "lucide-react";
+import { Download, Sparkles, UploadCloud, Trash2, X } from "@/components/icons";
 import { useTransferDropzone } from "@/hooks/useTransferDropzone";
 import { useLanguage } from "@/providers/LanguageContext";
 import { useThemeColors } from "@/hooks/useThemeColors";

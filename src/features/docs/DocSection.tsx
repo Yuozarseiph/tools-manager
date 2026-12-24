@@ -8,7 +8,7 @@ import {
   Cpu,
   Info,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { ThemePalette } from "@/config/themes";
 import { useLanguage } from "@/providers/LanguageContext";

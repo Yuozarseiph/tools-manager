@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, PieChart } from "lucide-react";
+import { ArrowRight, PieChart } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ExcelChartTool = dynamic(() => import("@/features/tools/excel/excel-chart/ExcelChartTool"));

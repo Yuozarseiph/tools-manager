@@ -16,7 +16,7 @@ import {
   ImageOff,
   Layers,
   Images,
-} from "lucide-react";
+} from "@/components/icons";
 import { saveFile as download } from "@/lib/files/file-export";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import CustomDropdown from "@/components/ui/CustomDropdown";

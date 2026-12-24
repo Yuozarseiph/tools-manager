@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight, FileText } from "@/components/icons";
 
 import { useLanguage } from "@/providers/LanguageContext";
 import { useThemeColors } from "@/hooks/useThemeColors";

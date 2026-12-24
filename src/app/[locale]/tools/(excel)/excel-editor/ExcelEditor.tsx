@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Edit3 } from "lucide-react";
+import { ArrowRight, Edit3 } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ExcelEditorTool = dynamic(() => import("@/features/tools/excel/excel-editor/ExcelEditorTool"));

@@ -12,6 +12,7 @@ import LocalePreferenceGuard from "@/components/common/LocalePreferenceGuard";
 import { ThemeProvider } from "@/providers/ThemeContext";
 import ThemeBody from "@/components/layout/ThemeBody";
 import InstallPWA from "@/components/common/InstallPWA";
+import Snowfall from "@/components/common/Snowfall";
 import { LanguageProvider } from "@/providers/LanguageContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -123,6 +124,7 @@ export default function SiteLayout({
             />
             <a className="skip-link" href="#main-content">{locale === "fa" ? "پرش به محتوای اصلی" : "Skip to main content"}</a>
             <PanelMotionProvider>
+            <Snowfall />
             <Header />
             <LocalePreferenceGuard />
             <main id="main-content" tabIndex={-1}>{children}</main>

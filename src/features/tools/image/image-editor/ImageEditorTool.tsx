@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import {
   AlertCircle, CheckCircle2, Download, FilePlus2, ImagePlus, Info, Maximize2, Minimize2,
   MonitorUp, Scan, Undo2, Redo2, X, Keyboard, Layers3, ExternalLink, PanelRightOpen,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useImageEditorContent } from "./image-editor.content";

@@ -11,7 +11,7 @@ import {
   Trash2,
   Upload,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import HelpModal from "./HelpModal";
 import { PinnedLayoutMode, ToolWithText } from "./types";
@@ -31,17 +31,17 @@ interface PinnedSectionProps {
 const getContainerClass = (layout: PinnedLayoutMode): string => {
   switch (layout) {
     case "horizontal-scroll":
-      return "flex overflow-x-auto scrollbar-hide gap-2.5 pt-1.5 pb-1 px-1";
+      return "flex overflow-x-auto scrollbar-hide gap-2 py-0.5";
     case "grid-small":
-      return "grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-2.5 pt-1";
+      return "grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2";
     case "grid-medium":
-      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 pt-1";
+      return "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2";
     case "grid-large":
-      return "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1";
+      return "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5";
     case "minimal":
-      return "flex flex-wrap gap-2.5 pt-1";
+      return "flex flex-wrap gap-1.5";
     default:
-      return "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 pt-1";
+      return "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2";
   }
 };
 
@@ -62,57 +62,73 @@ const PinnedCard = memo(function PinnedCard({
 }) {
   const horizontal = layout === "horizontal-scroll";
   const minimal = layout === "minimal";
+  const small = layout === "grid-small";
+  const large = layout === "grid-large";
+  const disabledClass =
+    tool.status === "coming-soon" ? "pointer-events-none opacity-50 grayscale" : "";
 
   return (
     <div
-      className={`group relative rounded-[16px] border ${theme.card} ${theme.border} ${
-        horizontal ? "w-28 shrink-0" : ""
+      className={`group relative rounded-lg border transition-colors hover:border-[var(--app-accent)] ${theme.bg} ${theme.border} ${
+        horizontal ? "min-w-[168px] max-w-[220px] shrink-0" : ""
       }`}
     >
       <Link
         href={tool.href}
-        className={`flex items-center rounded-[16px] transition-shadow hover:shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
+        className={`flex h-full rounded-lg transition-colors hover:bg-[var(--app-secondary-bg)] focus-visible:outline-none ${
           minimal
-            ? "min-h-12 gap-2 px-3 py-2"
-            : "min-h-16 flex-col justify-center gap-2 p-3 text-center"
-        } ${
-          tool.status === "coming-soon"
-            ? "pointer-events-none opacity-50 grayscale"
-            : ""
-        }`}
+            ? "h-8 items-center gap-1.5 px-2.5"
+            : large
+              ? "flex-col justify-center gap-1.5 p-3"
+              : small
+                ? "min-h-[40px] items-center gap-2 px-2.5 py-1.5"
+                : "min-h-[46px] items-center gap-2.5 px-3 py-2"
+        } ${deleteMode ? "pe-7" : ""} ${disabledClass}`}
       >
-        <div
-          className={`flex shrink-0 items-center justify-center rounded-[12px] ${theme.secondary} ${
-            minimal ? "h-8 w-8" : "h-9 w-9"
-          }`}
-        >
-          <tool.Icon
-            className={`${minimal ? "h-4 w-4" : "h-[18px] w-[18px]"} ${theme.accent}`}
-            aria-hidden="true"
-          />
+        <div className="flex min-w-0 items-center gap-2.5">
+          {minimal ? (
+            <tool.Icon className={`h-3.5 w-3.5 shrink-0 ${theme.accent}`} aria-hidden="true" />
+          ) : (
+            <div
+              className={`flex shrink-0 items-center justify-center rounded-md ${theme.secondary} ${
+                small ? "h-6.5 w-6.5" : "h-7.5 w-7.5"
+              }`}
+            >
+              <tool.Icon
+                className={`${small ? "h-3.5 w-3.5" : "h-4 w-4"} ${theme.accent}`}
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          <span
+            className={`min-w-0 flex-1 truncate font-bold transition-colors group-hover:text-[var(--app-accent)] ${theme.text} ${
+              minimal || small ? "text-xs" : "text-[13px]"
+            }`}
+          >
+            {tool.title}
+          </span>
         </div>
 
-        <span
-          className={`max-w-full truncate font-bold ${theme.text} ${
-            minimal ? "text-xs" : "text-xs leading-5"
-          }`}
-        >
-          {tool.title}
-        </span>
+        {large && tool.description && (
+          <p className={`line-clamp-1 text-[11.5px] leading-5 ${theme.textMuted}`}>
+            {tool.description}
+          </p>
+        )}
       </Link>
 
       {deleteMode && (
         <button
           type="button"
           onClick={(event) => onRemove(tool.id, event)}
-          className="pinned-remove-btn absolute -end-1.5 -top-1.5 z-10 flex items-center justify-center rounded-md border border-white/20 bg-red-500 text-white transition-transform hover:scale-105 hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+          className="pinned-remove-btn absolute -end-1.5 -top-1.5 z-10 flex items-center justify-center rounded border border-white/20 bg-red-500 text-white transition-transform hover:scale-105 hover:bg-red-600 focus-visible:outline-none"
           aria-label={
             locale === "fa"
               ? `حذف ${tool.title} از پین‌ها`
               : `Remove ${tool.title} from pins`
           }
         >
-          <X size={12} strokeWidth={2.5} aria-hidden="true" />
+          <X size={11} strokeWidth={2.5} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -141,28 +157,26 @@ export const PinnedSection = memo(function PinnedSection({
     return (
       <>
         <div
-          className={`flex flex-col gap-3 rounded-[20px] border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${theme.card} ${theme.border}`}
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 ${theme.card} ${theme.border}`}
         >
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${theme.secondary}`}
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${theme.secondary}`}
             >
-              <PinOff size={17} className={theme.accent} aria-hidden="true" />
+              <PinOff size={14} className={theme.accent} aria-hidden="true" />
             </div>
-            <div className="min-w-0">
-              <div className={`text-sm font-black ${theme.text}`}>
-                {uiText.noPinned}
-              </div>
-              <div className={`mt-1 text-sm leading-6 ${theme.textMuted}`}>
-                {isFa
-                  ? "ابزارهای پرکاربرد را پین کن تا سریع‌تر به آن‌ها برسی."
-                  : "Pin frequently used tools for quicker access."}
-              </div>
-            </div>
+            <span className={`text-xs font-bold ${theme.text}`}>
+              {uiText.noPinned}
+            </span>
+            <span className={`hidden md:inline text-xs ${theme.textMuted}`}>
+              ·{" "}
+              {isFa
+                ? "ابزارهای پرکاربرد را پین کن تا سریع‌تر به آن‌ها برسی."
+                : "Pin frequently used tools for quicker access."}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {layoutControls}
+          <div className="flex items-center gap-1.5">
             <IconButton
               label={isFa ? "راهنمای پین‌ها" : "Pinned tools help"}
               onClick={() => setShowHelp(true)}
@@ -193,34 +207,29 @@ export const PinnedSection = memo(function PinnedSection({
     <>
       <section
         aria-labelledby="pinned-tools-title"
-        className={`rounded-[22px] border p-4 sm:p-5 ${theme.card} ${theme.border}`}
+        className={`rounded-xl border p-3 sm:p-3.5 ${theme.card} ${theme.border}`}
       >
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
+        <div className={`mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${theme.border}`}>
+          <div className="flex items-center gap-2">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-[14px] ${theme.secondary}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-md ${theme.secondary}`}
             >
-              <Pin size={17} className={theme.accent} aria-hidden="true" />
+              <Pin size={14} className={theme.accent} aria-hidden="true" />
             </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <h2
-                  id="pinned-tools-title"
-                  className={`text-sm font-black ${theme.text}`}
-                >
-                  {uiText.pinnedTitle}
-                </h2>
-                <span
-                  className={`rounded-full px-2 py-1 text-xs font-black ${theme.secondary} ${theme.accent}`}
-                >
-                  {pinnedTools.length}
-                </span>
-              </div>
-            </div>
+            <h2
+              id="pinned-tools-title"
+              className={`text-xs font-extrabold sm:text-[13px] ${theme.text}`}
+            >
+              {uiText.pinnedTitle}
+            </h2>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${theme.secondary} ${theme.accent}`}
+            >
+              {pinnedTools.length}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {layoutControls}
             <IconButton
               label={isFa ? "راهنما" : "Help"}
@@ -301,13 +310,13 @@ function IconButton({
       title={label}
       aria-label={label}
       aria-pressed={active || undefined}
-      className={`ui-control flex h-11 w-11 items-center justify-center rounded-lg border transition-colors ${
+      className={`ui-control flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
         active && danger
           ? "border-red-500 bg-red-500 text-white"
           : `${theme.card} ${theme.textMuted}`
       }`}
     >
-      <Icon size={16} aria-hidden="true" />
+      <Icon size={15} aria-hidden="true" />
     </button>
   );
 }

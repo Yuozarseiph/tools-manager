@@ -31,7 +31,7 @@ import {
   FileImage,
   Send,
   StretchVertical,
-} from "lucide-react";
+} from "@/components/icons";
 
 export interface Tool {
   id: string;

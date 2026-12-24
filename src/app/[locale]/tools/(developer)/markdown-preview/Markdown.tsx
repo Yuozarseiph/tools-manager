@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, FileCode } from "lucide-react";
+import { ArrowRight, FileCode } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const MarkdownTool = dynamic(() => import("@/features/tools/developer/markdown-preview/MarkdownTool"));

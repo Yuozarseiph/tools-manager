@@ -4,7 +4,7 @@ import { AccessibleButton } from "@/components/ui/AccessibleControls";
 import { AccessiblePreview } from "@/components/ui/AccessibleControls";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { X, Check, RotateCcw } from "lucide-react";
+import { X, Check, RotateCcw } from "@/components/icons";
 
 // Normalized crop rectangle (0..1 relative to natural image size).
 export interface CropRect {

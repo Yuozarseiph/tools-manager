@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Braces } from "lucide-react";
+import { ArrowRight, Braces } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const JsonFormatterTool = dynamic(() => import("@/features/tools/developer/json-formatter/JsonFormatterTool"));

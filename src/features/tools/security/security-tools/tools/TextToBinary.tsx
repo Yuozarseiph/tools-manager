@@ -4,7 +4,7 @@ import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Binary, Type, Copy, Check } from "lucide-react";
+import { Binary, Type, Copy, Check } from "@/components/icons";
 
 export default function TextToBinary() {
   const theme = useThemeColors();

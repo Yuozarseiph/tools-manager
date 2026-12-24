@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, Pipette } from "lucide-react";
+import { ArrowRight, Pipette } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ColorPickerTool = dynamic(() => import("@/features/tools/image/color-picker/ColorPickerTool"));

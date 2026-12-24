@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Code2 } from "lucide-react";
+import { Code2 } from "@/components/icons";
 import {
   EditorView, keymap, lineNumbers, highlightActiveLine, highlightSpecialChars,
   drawSelection, rectangularSelection, placeholder,

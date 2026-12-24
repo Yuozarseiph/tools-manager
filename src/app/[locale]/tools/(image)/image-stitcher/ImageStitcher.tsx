@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, StretchVertical } from "lucide-react";
+import { ArrowRight, StretchVertical } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const ImageStitcherTool = dynamic(() => import("@/features/tools/image/image-stitcher/ImageStitcherTool"));

@@ -4,7 +4,7 @@ import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Trash2, Copy, Check } from "lucide-react";
+import { Trash2, Copy, Check } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

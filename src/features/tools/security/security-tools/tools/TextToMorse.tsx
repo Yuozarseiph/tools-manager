@@ -4,7 +4,7 @@ import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Radio, Type, Copy, Check, Volume2 } from "lucide-react";
+import { Radio, Type, Copy, Check, Volume2 } from "@/components/icons";
 
 const MORSE_CODE: Record<string, string> = {
   A: ".-",

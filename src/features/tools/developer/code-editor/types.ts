@@ -1,4 +1,4 @@
-import { FileCode2, CodeXml, Paintbrush, FileJson, FileText, Database, Terminal, Container } from "lucide-react";
+import { FileCode2, CodeXml, Paintbrush, FileJson, FileText, Database, Terminal, Container } from "@/components/icons";
 // components/tools/developer/code-editor/types.ts
 
 export interface VirtualFile {

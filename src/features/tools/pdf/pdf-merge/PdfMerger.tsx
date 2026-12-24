@@ -8,7 +8,7 @@ import { AccessibleInput } from "@/components/ui/AccessibleControls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTransferDropzone } from "@/hooks/useTransferDropzone";
 import { saveFile as download } from "@/lib/files/file-export";
-import { FileUp, Trash2, FileText, Loader2, Download } from "lucide-react";
+import { FileUp, Trash2, FileText, Loader2, Download } from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useThemeColors } from "@/hooks/useThemeColors";

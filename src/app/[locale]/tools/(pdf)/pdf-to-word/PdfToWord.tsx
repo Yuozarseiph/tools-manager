@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, FileDown } from "lucide-react";
+import { ArrowRight, FileDown } from "@/components/icons";
 
 const PdfToWordConverter = dynamic(() => import("@/features/tools/pdf/pdf-to-word/PdfToWordConverter"));
 import { useLanguage } from "@/providers/LanguageContext";

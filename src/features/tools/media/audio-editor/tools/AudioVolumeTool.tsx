@@ -4,7 +4,7 @@ import { outputFilename } from "@/lib/files/output-name";
 import { AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Volume2, Download, Play, Pause, Info } from "lucide-react";
+import { Volume2, Download, Play, Pause, Info } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {

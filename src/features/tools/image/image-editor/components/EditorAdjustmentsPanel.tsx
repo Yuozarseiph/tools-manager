@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { SlidersHorizontal, Sparkles } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import { adjustmentDefinition, EDITOR_ADJUSTMENTS } from "../editor-constants";
 import type { EditorAdjustmentKind } from "../editor-types";

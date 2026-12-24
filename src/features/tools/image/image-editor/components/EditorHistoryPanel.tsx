@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import type { ImageEditorContent } from "../image-editor.content";
 import type { ImageEditorController } from "../useImageEditor";

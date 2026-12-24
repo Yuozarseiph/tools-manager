@@ -4,7 +4,7 @@ import { usePanelPresence } from "@/hooks/usePanelPresence";
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Search, X } from "@/components/icons";
 import { useLanguage } from "@/providers/LanguageContext";
 import { usePanelPopover } from "../../hooks/usePanelPopover";
 

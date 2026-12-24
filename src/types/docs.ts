@@ -1,5 +1,5 @@
 // types/docs.ts
-import { LucideIcon } from "lucide-react";
+import { LucideIcon } from "@/components/icons";
 
 export interface DocSectionItem {
   id: string;

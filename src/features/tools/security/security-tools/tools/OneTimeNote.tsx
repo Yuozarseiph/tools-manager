@@ -1,12 +1,12 @@
 "use client";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@/components/icons";
 
 import { AccessibleTextarea, AccessibleSelect, AccessibleInput } from "@/components/ui/AccessibleControls";
 
 import { useState } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { FileText, Copy, Check, Lock } from "lucide-react";
+import { FileText, Copy, Check, Lock } from "@/components/icons";
 
 export default function OneTimeNote() {
   const theme = useThemeColors();

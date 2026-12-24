@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Eye, X } from "lucide-react";
+import { Check, Eye, X } from "@/components/icons";
 import type { ThemePalette } from "@/config/themes";
 import { EDITOR_FILTERS, filterDefinition } from "../editor-constants";
 import type { EditorFilterKind } from "../editor-types";

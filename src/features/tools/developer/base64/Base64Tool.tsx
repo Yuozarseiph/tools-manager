@@ -5,7 +5,7 @@ import { AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import QueuedFileInput from "@/components/ui/QueuedFileInput";
 
 import { useState, useEffect, useRef } from "react";
-import { ArrowLeftRight, Copy, Trash2, Check, AlertCircle, FileUp } from "lucide-react";
+import { ArrowLeftRight, Copy, Trash2, Check, AlertCircle, FileUp } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";

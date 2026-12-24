@@ -6,7 +6,7 @@ import { AccessibleInput, AccessibleSelect } from "@/components/ui/AccessibleCon
 import { useState, useEffect, useRef } from "react";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useSecurityToolsUIContent } from "../security-tools.content";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import JsBarcode from "jsbarcode";
 
 export default function BarcodeGenerator() {

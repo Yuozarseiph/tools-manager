@@ -19,7 +19,7 @@ import {
   Wrench,
   X,
   Zap,
-} from "lucide-react";
+} from "@/components/icons";
 
 import {
   CHANGELOG_BY_LOCALE,

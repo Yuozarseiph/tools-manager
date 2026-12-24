@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import Link from "@/components/common/LocalizedLink";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound } from "@/components/icons";
 
 import { useThemeColors } from "@/hooks/useThemeColors";
 const PasswordGeneratorTool = dynamic(() => import("@/features/tools/security/password-generator/PasswordGeneratorTool"));
