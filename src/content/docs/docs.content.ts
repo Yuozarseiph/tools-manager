@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { TOOLS } from "@/config/tools";
 import type { LucideIcon } from "@/components/icons";
 import {
   BookOpen,
@@ -55,6 +56,9 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
   game: Gamepad2,
 };
 
+const TOOL_ICON_BY_ID = new Map(TOOLS.map((t) => [t.id, t.Icon]));
+const TOOL_ICON_BY_HREF = new Map(TOOLS.map((t) => [t.href, t.Icon]));
+
 export function useDocsContent(): DocSectionItem[] {
   const { locale } = useLanguage();
   const lang: Lang = locale === "en" ? "en" : "fa";
@@ -63,7 +67,11 @@ export function useDocsContent(): DocSectionItem[] {
     () =>
       getDocumentationEntries(lang).map((doc) => ({
         ...doc,
-        icon: CATEGORY_ICON[doc.category] ?? BookOpen,
+        icon:
+          TOOL_ICON_BY_ID.get(doc.id) ??
+          (doc.href ? TOOL_ICON_BY_HREF.get(doc.href) : undefined) ??
+          CATEGORY_ICON[doc.category] ??
+          BookOpen,
       })),
     [lang]
   );

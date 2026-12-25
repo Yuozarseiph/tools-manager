@@ -31,27 +31,90 @@ export default function PanelSpecialInput(props: Props) {
   return props.type === "color" ? <PanelColorInput {...props} /> : <PanelDateInput {...props} />;
 }
 
+function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+  const s = max === 0 ? 0 : d / max;
+  return [h, s, max];
+}
+
+function hsvToHex(h: number, s: number, v: number): string {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return rgbHex([Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]);
+}
+
 function PanelColorInput(props: Props) {
   const { locale } = useLanguage(), fa = locale === "fa", autoId = useId(), id = props.id ?? autoId;
   const { bind, value, change } = useNativeInput(props);
   const [open, setOpen] = useState(false), [draft, setDraft] = useState(value);
   const presence = usePanelPresence(open);
   const trigger = useRef<HTMLButtonElement>(null);
-  const { panel, position } = usePanelPopover(open, () => setOpen(false), trigger, { width: 280, maxHeight: 460 });
-  useEffect(() => { if (open) panel.current?.querySelector<HTMLInputElement>('input[type="text"]')?.focus(); }, [open, panel]);
+  const { panel, position } = usePanelPopover(open, () => setOpen(false), trigger, { width: 264, maxHeight: 460 });
   const hex = normaliseHex(value) ?? "#000000", channels = rgbChannels(hex);
+  const [hue, sat, val] = rgbToHsv(channels[0], channels[1], channels[2]);
+  const [activeHue, setActiveHue] = useState(hue);
+  useEffect(() => { if (sat > 0.02 && val > 0.02) setActiveHue(hue); }, [hue, sat, val]);
   const compact = /\bw-(?:8|10|12)\b/.test(props.className ?? "");
-  const presets = ["#000000", "#ffffff", "#475569", "#2563eb", "#0ea5e9", "#14b8a6", "#16a34a", "#eab308", "#f97316", "#dc2626", "#db2777", "#9333ea"];
-  const apply = (hex: string) => { change(hex); setDraft(hex); };
+  const presets = ["#000000", "#ffffff", "#64748b", "#0062d6", "#0ea5e9", "#14b8a6", "#16a34a", "#eab308", "#f97316", "#ef4444", "#ec4899", "#8b5cf6"];
+  const apply = (nextHex: string) => { change(nextHex); setDraft(nextHex); };
+  const pickFromSquare = (el: HTMLDivElement, clientX: number, clientY: number) => {
+    const rect = el.getBoundingClientRect();
+    const s = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const v = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+    apply(hsvToHex(activeHue, s, v));
+  };
   return <>
     <input {...props} ref={bind} id={`${id}-native`} className="panel-native-select" tabIndex={-1} aria-hidden="true" />
-    <button type="button" ref={trigger} id={id} className={`panel-color-trigger ${compact ? "panel-color-compact" : ""} ${props.className ?? ""}`} style={props.style} disabled={props.disabled || props.readOnly} aria-label={props["aria-label"] ?? (fa ? "انتخاب رنگ" : "Choose color")} aria-labelledby={props["aria-labelledby"]} aria-describedby={props["aria-describedby"]} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setDraft(hex); setOpen(!open); }}><span className="panel-color-swatch" style={{ background: hex }} aria-hidden="true" />{!compact && <><bdi>{hex.toUpperCase()}</bdi><Palette size={16} aria-hidden="true" /></>}</button>
+    <button type="button" ref={trigger} id={id} className={`panel-color-trigger ${compact ? "panel-color-compact" : ""} ${props.className ?? ""}`} style={props.style} disabled={props.disabled || props.readOnly} aria-label={props["aria-label"] ?? (fa ? "انتخاب رنگ" : "Choose color")} aria-labelledby={props["aria-labelledby"]} aria-describedby={props["aria-describedby"]} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setDraft(hex); setOpen(!open); }}><span className="panel-color-swatch" style={{ background: hex }} aria-hidden="true" />{!compact && <><bdi>{hex.toUpperCase()}</bdi><Palette size={15} aria-hidden="true" /></>}</button>
     {presence.present && createPortal(<div {...presence.attributes} ref={panel} role="dialog" aria-label={fa ? "تنظیم رنگ" : "Color settings"} className="panel-popover panel-color-popover" style={position} dir={fa ? "rtl" : "ltr"}>
-      <div className="panel-picker-heading"><span>{fa ? "انتخاب رنگ" : "Choose color"}</span><button type="button" aria-label={fa ? "بستن انتخاب رنگ" : "Close color picker"} onClick={() => { setOpen(false); trigger.current?.focus(); }}><X size={16} /></button></div>
-      <div className="panel-color-presets">{presets.map(preset => <button key={preset} type="button" aria-label={preset} aria-pressed={hex === preset} style={{ background: preset }} onClick={() => apply(preset)}>{hex === preset && <Check size={16} color={rgbChannels(preset).reduce((a, b) => a + b) > 420 ? "#000" : "#fff"} aria-hidden="true" />}</button>)}</div>
-      <label className="panel-picker-field"><span>{fa ? "کد رنگ HEX" : "HEX color"}</span><input type="text" dir="ltr" maxLength={7} value={draft} aria-invalid={!normaliseHex(draft)} onChange={event => { setDraft(event.target.value); const valid = normaliseHex(event.target.value); if (valid && event.target.value.replace(/^#/, "").length === 6) change(valid); }} onBlur={() => { const valid = normaliseHex(draft); if (valid) apply(valid); }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); const valid = normaliseHex(draft); if (valid) apply(valid); } }} /></label>
-      {channels.map((channel, index) => <label key={index} className="panel-color-channel" dir="ltr"><span>{["R", "G", "B"][index]}</span><input type="range" min={0} max={255} value={channel} aria-label={["Red", "Green", "Blue"][index]} onChange={event => apply(rgbHex(channels.map((value, i) => i === index ? Number(event.target.value) : value)))} /><output>{channel}</output></label>)}
-      {!normaliseHex(draft) && <p role="status" className="panel-picker-error">{fa ? "کد سه یا شش رقمی HEX وارد کنید." : "Enter a 3- or 6-digit HEX color."}</p>}
+      <div className="panel-picker-heading"><span>{fa ? "انتخاب رنگ" : "Choose color"}</span><button type="button" aria-label={fa ? "بستن انتخاب رنگ" : "Close color picker"} onClick={() => { setOpen(false); trigger.current?.focus(); }}><X size={15} /></button></div>
+      <div
+        role="slider"
+        aria-label={fa ? "ناحیه انتخاب رنگ" : "Color area"}
+        aria-valuenow={Math.round(sat * 100)}
+        tabIndex={0}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pickFromSquare(e.currentTarget, e.clientX, e.clientY); }}
+        onPointerMove={(e) => { if (e.buttons === 1) pickFromSquare(e.currentTarget, e.clientX, e.clientY); }}
+        className="relative h-36 w-full cursor-crosshair select-none overflow-hidden rounded-md border border-[var(--app-border)]"
+        style={{ backgroundColor: `hsl(${activeHue}, 100%, 50%)`, backgroundImage: "linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)" }}
+      >
+        <span
+          className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
+          style={{ left: `${sat * 100}%`, top: `${(1 - val) * 100}%`, backgroundColor: hex }}
+        />
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={359}
+        value={activeHue}
+        aria-label={fa ? "طیف رنگ" : "Hue"}
+        onChange={(e) => { const h = Number(e.target.value); setActiveHue(h); apply(hsvToHex(h, Math.max(sat, 0.2), Math.max(val, 0.2))); }}
+        style={{ background: "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)", height: "10px", border: "none" }}
+        className="w-full"
+      />
+      <div className="grid grid-cols-6 gap-1.5">{presets.map(preset => <button key={preset} type="button" aria-label={preset} aria-pressed={hex === preset} style={{ background: preset }} className="flex h-6 items-center justify-center rounded border border-black/15 dark:border-white/15" onClick={() => apply(preset)}>{hex === preset && <Check size={13} color={rgbChannels(preset).reduce((a, b) => a + b) > 420 ? "#000" : "#fff"} aria-hidden="true" />}</button>)}</div>
+      <div className="flex items-center gap-2">
+        <span className="h-8 w-8 shrink-0 rounded border border-[var(--app-border)]" style={{ background: hex }} />
+        <input type="text" dir="ltr" maxLength={7} value={draft} aria-label="HEX" aria-invalid={!normaliseHex(draft)} className="h-8 flex-1 rounded px-2 font-mono text-xs" onChange={event => { setDraft(event.target.value); const valid = normaliseHex(event.target.value); if (valid && event.target.value.replace(/^#/, "").length === 6) change(valid); }} onBlur={() => { const valid = normaliseHex(draft); if (valid) apply(valid); }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); const valid = normaliseHex(draft); if (valid) apply(valid); } }} />
+      </div>
     </div>, document.body)}
   </>;
 }

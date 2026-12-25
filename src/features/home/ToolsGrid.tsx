@@ -5,6 +5,7 @@ import { usePanelPresence } from "@/hooks/usePanelPresence";
 
 import { AccessibleInput, AccessibleTextarea } from "@/components/ui/AccessibleControls";
 import { normaliseOutputName } from "@/lib/files/output-name";
+import { getToolUsageCounts, RECENT_TOOLS_EVENT } from "@/lib/utils/recent-tools";
 import { buildToolSearchIndex, searchToolIds } from "@/lib/utils/tool-search";
 
 import {
@@ -87,6 +88,26 @@ const CATEGORIES = [
   { id: "game", icon: Gamepad2 },
 ] as const;
 
+const CATEGORY_COLORS: Record<string, string> = {
+  ai: "#8b5cf6",
+  pdf: "#f43f5e",
+  image: "#0ea5e9",
+  developer: "#10b981",
+  security: "#14b8a6",
+  utility: "#ec4899",
+  excel: "#22c55e",
+  audio: "#f59e0b",
+  powerpoint: "#f97316",
+  calculator: "#6366f1",
+  banking: "#eab308",
+  graphics: "#d946ef",
+  game: "#06b6d4",
+};
+
+const getCatColor = (cat: string) => CATEGORY_COLORS[cat] ?? "var(--app-accent)";
+const getCatBg = (cat: string) =>
+  `color-mix(in srgb, ${getCatColor(cat)} 14%, transparent)`;
+
 type ExportData = {
   pinnedTools: string[];
   exportDate: string;
@@ -125,11 +146,42 @@ const LAYOUT_MODES: readonly {
 
 const SORT_OPTIONS = [
   { id: "category", en: "Category", fa: "دسته‌بندی" },
+  { id: "most-used", en: "Most used", fa: "پراستفاده‌ترین‌های من" },
+  { id: "newest", en: "Newest", fa: "جدیدترین‌ها" },
+  { id: "popular", en: "Popular", fa: "محبوب‌ترین‌ها" },
+  { id: "pinned", en: "Pinned first", fa: "ابتدا پین‌شده‌ها" },
   { id: "name-asc", en: "Name (A–Z)", fa: "نام (صعودی)" },
   { id: "name-desc", en: "Name (Z–A)", fa: "نام (نزولی)" },
-  { id: "pinned", en: "Pinned first", fa: "ابتدا پین‌شده‌ها" },
 ] as const;
 type ToolSort = typeof SORT_OPTIONS[number]["id"];
+
+const NEW_TOOL_IDS = new Set([
+  "video-toolkit",
+  "pdf-toolkit",
+  "css-studio",
+  "data-converter",
+  "regex-cron",
+  "dev-inspector",
+]);
+
+const POPULAR_TOOL_ORDER = [
+  "background-remover",
+  "image-compressor",
+  "video-toolkit",
+  "pdf-toolkit",
+  "pdf-merge",
+  "image-converter",
+  "image-resizer",
+  "qr-gen",
+  "css-studio",
+  "json-formatter",
+  "data-converter",
+  "audio-extractor",
+  "word-to-pdf",
+  "pdf-to-word",
+  "image-enhancer",
+];
+const POPULAR_RANK = new Map(POPULAR_TOOL_ORDER.map((id, i) => [id, i]));
 
 const ToolCard = memo(function ToolCard({
   tool,
@@ -154,6 +206,14 @@ const ToolCard = memo(function ToolCard({
   const disabledClass =
     tool.status === "coming-soon" ? "pointer-events-none opacity-50 grayscale" : "";
   const categoryLabel = showCategory ? content.categories[tool.category] : undefined;
+  const isNew = NEW_TOOL_IDS.has(tool.id);
+  const catColor = getCatColor(tool.category);
+  const catBg = getCatBg(tool.category);
+  const newBadge = isNew ? (
+    <span className="ms-1.5 inline-flex shrink-0 items-center rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-emerald-400">
+      {isRTL ? "جدید" : "NEW"}
+    </span>
+  ) : null;
 
   const pinButton = (
     <button
@@ -181,9 +241,12 @@ const ToolCard = memo(function ToolCard({
     </button>
   );
 
+  const cardStyle = { "--card-accent": catColor } as React.CSSProperties;
+
   if (layout === "tiles") {
     return (
       <article
+        style={cardStyle}
         className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
       >
         <Link
@@ -191,14 +254,16 @@ const ToolCard = memo(function ToolCard({
           className={`flex h-full min-h-[54px] items-center gap-2.5 rounded-lg px-3 py-2.5 pe-9 focus-visible:outline-none ${disabledClass}`}
         >
           <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105"
+            style={{ backgroundColor: catBg }}
           >
-            <tool.Icon className={`h-[17px] w-[17px] ${theme.accent}`} aria-hidden="true" />
+            <tool.Icon className="h-[17px] w-[17px]" style={{ color: catColor }} aria-hidden="true" />
           </div>
           <h3
             className={`min-w-0 flex-1 line-clamp-2 text-xs font-bold leading-5 sm:text-[13px] transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
           >
             {tool.title}
+            {newBadge}
           </h3>
         </Link>
         {pinButton}
@@ -209,6 +274,7 @@ const ToolCard = memo(function ToolCard({
   if (layout === "compact") {
     return (
       <article
+        style={cardStyle}
         className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
       >
         <Link
@@ -218,14 +284,16 @@ const ToolCard = memo(function ToolCard({
           <div>
             <div className="flex min-w-0 items-center gap-2.5 pe-7">
               <div
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105"
+                style={{ backgroundColor: catBg }}
               >
-                <tool.Icon className={`h-[17px] w-[17px] ${theme.accent}`} aria-hidden="true" />
+                <tool.Icon className="h-[17px] w-[17px]" style={{ color: catColor }} aria-hidden="true" />
               </div>
               <h3
                 className={`min-w-0 flex-1 truncate text-[13px] font-extrabold leading-5 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
               >
                 {tool.title}
+                {newBadge}
               </h3>
             </div>
             <p className={`mt-2 line-clamp-2 text-[11.5px] leading-5 ${theme.textMuted}`}>
@@ -251,6 +319,7 @@ const ToolCard = memo(function ToolCard({
   if (layout === "list") {
     return (
       <article
+        style={cardStyle}
         className={`tool-card group relative h-full min-w-0 rounded-lg border ${theme.card} ${theme.border}`}
       >
         <Link
@@ -258,9 +327,10 @@ const ToolCard = memo(function ToolCard({
           className={`flex h-full items-start gap-3.5 rounded-lg p-3.5 pe-10 focus-visible:outline-none ${disabledClass}`}
         >
           <div
-            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+            className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105"
+            style={{ backgroundColor: catBg }}
           >
-            <tool.Icon className={`h-5 w-5 ${theme.accent}`} aria-hidden="true" />
+            <tool.Icon className="h-5 w-5" style={{ color: catColor }} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -268,6 +338,7 @@ const ToolCard = memo(function ToolCard({
                 className={`text-sm font-extrabold leading-6 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
               >
                 {tool.title}
+                {newBadge}
               </h3>
               {categoryLabel && (
                 <span
@@ -290,6 +361,7 @@ const ToolCard = memo(function ToolCard({
   // Default "grid" (Standard readable cards)
   return (
     <article
+      style={cardStyle}
       className={`tool-card group relative h-full min-w-0 rounded-xl border ${theme.card} ${theme.border}`}
     >
       <Link
@@ -298,9 +370,10 @@ const ToolCard = memo(function ToolCard({
       >
         <div className="flex min-w-0 items-center gap-3 pe-7">
           <div
-            className={`tool-card-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 ${theme.secondary}`}
+            className="tool-card-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105"
+            style={{ backgroundColor: catBg }}
           >
-            <tool.Icon className={`h-5 w-5 ${theme.accent}`} aria-hidden="true" />
+            <tool.Icon className="h-5 w-5" style={{ color: catColor }} aria-hidden="true" />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -308,6 +381,7 @@ const ToolCard = memo(function ToolCard({
               className={`min-w-0 break-words text-[14.5px] font-extrabold leading-6 transition-colors group-hover:text-[var(--app-accent)] ${theme.text}`}
             >
               {tool.title}
+              {newBadge}
             </h3>
 
             {categoryLabel && (
@@ -342,6 +416,9 @@ export default function ToolsGrid() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  const [scrollSpyCategory, setScrollSpyCategory] = useState("all");
+  const [usageCounts, setUsageCounts] = useState<Record<string, number>>({});
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => new Set());
   const [sort, setSort] = useState<ToolSort>("category");
   const [pinnedTools, setPinnedTools] = useState<string[]>([]);
@@ -373,6 +450,13 @@ export default function ToolsGrid() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
+  const categoryBarRef = useRef<HTMLDivElement>(null);
+  const catDragRef = useRef<{ down: boolean; startX: number; scrollLeft: number; moved: boolean }>({
+    down: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+  });
 
   const uiText = useMemo(() => {
     const isFa = locale === "fa";
@@ -575,13 +659,28 @@ export default function ToolsGrid() {
     }
     const pins = new Set(pinnedTools);
     const tools = [...filteredTools].sort((a, b) => {
+      if (sort === "most-used") {
+        const diff = (usageCounts[b.id] ?? 0) - (usageCounts[a.id] ?? 0);
+        if (diff !== 0) return diff;
+        const rankA = POPULAR_RANK.get(a.id) ?? 999;
+        const rankB = POPULAR_RANK.get(b.id) ?? 999;
+        return rankA - rankB || byName(a, b);
+      }
+      if (sort === "newest") {
+        return Number(NEW_TOOL_IDS.has(b.id)) - Number(NEW_TOOL_IDS.has(a.id)) || byName(a, b);
+      }
+      if (sort === "popular") {
+        const rankA = POPULAR_RANK.get(a.id) ?? 999;
+        const rankB = POPULAR_RANK.get(b.id) ?? 999;
+        return rankA - rankB || byName(a, b);
+      }
       if (sort === "pinned") {
         return Number(pins.has(b.id)) - Number(pins.has(a.id)) || byName(a, b);
       }
       return sort === "name-desc" ? byName(b, a) : byName(a, b);
     });
     return tools.length ? [{ id: "all" as const, icon: Grid, tools }] : [];
-  }, [filteredTools, locale, pinnedTools, sort]);
+  }, [filteredTools, locale, pinnedTools, sort, usageCounts]);
 
   const handleToggleExpandAll = useCallback(() => {
     setLayoutSettings((previous) => {
@@ -681,6 +780,74 @@ export default function ToolsGrid() {
     }
   }, [importText, savePinnedTools, uiText.invalidJson]);
 
+  useEffect(() => {
+    const syncUsage = () => setUsageCounts(getToolUsageCounts());
+    syncUsage();
+    window.addEventListener(RECENT_TOOLS_EVENT, syncUsage);
+    return () => window.removeEventListener(RECENT_TOOLS_EVENT, syncUsage);
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        setShowBackToTop(window.scrollY > 420);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const isScrollSpyMode = sort === "category" && activeCategory === "all" && !searchQuery.trim();
+
+  useEffect(() => {
+    if (!isScrollSpyMode) {
+      setScrollSpyCategory(activeCategory);
+      return;
+    }
+    let raf = 0;
+    const updateSpy = () => {
+      raf = 0;
+      let current = "all";
+      for (const cat of CATEGORIES) {
+        if (cat.id === "all") continue;
+        const el = document.getElementById(`tools-category-${cat.id}`);
+        if (el && el.getBoundingClientRect().top <= 165) {
+          current = cat.id;
+        }
+      }
+      setScrollSpyCategory((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateSpy);
+    };
+    updateSpy();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [isScrollSpyMode, activeCategory]);
+
+  // Keep the active pill visible inside the horizontal bar when scrolling
+  useEffect(() => {
+    const bar = categoryBarRef.current;
+    if (!bar) return;
+    const activeBtn = bar.querySelector<HTMLElement>(`[data-cat-pill="${scrollSpyCategory}"]`);
+    if (!activeBtn) return;
+    const barRect = bar.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    if (btnRect.left < barRect.left + 12 || btnRect.right > barRect.right - 12) {
+      activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [scrollSpyCategory]);
+
   const activeCategoryData =
     CATEGORIES.find((category) => category.id === activeCategory) ??
     CATEGORIES[0];
@@ -696,28 +863,7 @@ export default function ToolsGrid() {
       aria-label={locale === "fa" ? "فهرست ابزارها" : "Tools directory"}
       className="mx-auto w-full max-w-7xl scroll-mt-16 space-y-3.5 px-4 pb-16 pt-4 sm:px-6 sm:pt-5 lg:px-8"
     >
-      <RecentSection />
-
-      <PinnedSection
-        pinnedTools={pinnedToolsList}
-        onRemove={removePin}
-        onExport={() => setShowExportModal(true)}
-        onImport={() => setShowImportModal(true)}
-        layout={layoutSettings.pinnedLayout}
-        theme={theme}
-        uiText={uiText}
-        locale={locale}
-        layoutControls={
-          <LayoutControls
-            mobile={mobile}
-            pinnedLayout={layoutSettings.pinnedLayout}
-            onPinnedLayoutChange={handlePinnedLayoutChange}
-            theme={theme}
-            locale={locale}
-          />
-        }
-      />
-
+      {/* Search + Filters immediately above the fold */}
       <div className="tools-toolbar">
         <div className="tools-search-field relative">
           <label htmlFor="tools-search" className="sr-only">
@@ -850,14 +996,14 @@ export default function ToolsGrid() {
             label={isRTL ? "مرتب‌سازی ابزارها" : "Sort tools"}
             options={SORT_OPTIONS.map((option) => ({
               value: option.id,
-              label: `${isRTL ? "مرتب‌سازی" : "Sort"} · ${option[locale]}`,
+              label: option[locale],
             }))}
             value={sort}
             onChange={(value) => {
               const option = SORT_OPTIONS.find(({ id }) => id === value);
               if (option) setSort(option.id);
             }}
-            className="tools-sort-trigger h-9"
+            className="tools-sort-trigger h-9 min-w-[145px]"
           />
 
           {/* 4-mode readable layout switcher */}
@@ -892,61 +1038,127 @@ export default function ToolsGrid() {
         </div>
       </div>
 
+      {/* 1-click sticky color-coded category quick-pills (only in category sort mode) */}
+      {sort === "category" && (
+      <div
+        ref={categoryBarRef}
+        role="tablist"
+        aria-label={isRTL ? "دسته‌بندی ابزارها" : "Tool categories"}
+        onWheel={(e) => {
+          const el = categoryBarRef.current;
+          if (!el || el.scrollWidth <= el.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+          }
+        }}
+        onMouseDown={(e) => {
+          const el = categoryBarRef.current;
+          if (!el) return;
+          catDragRef.current = { down: true, startX: e.clientX, scrollLeft: el.scrollLeft, moved: false };
+        }}
+        onMouseMove={(e) => {
+          const el = categoryBarRef.current;
+          if (!el || !catDragRef.current.down) return;
+          const dx = e.clientX - catDragRef.current.startX;
+          if (Math.abs(dx) > 5) catDragRef.current.moved = true;
+          el.scrollLeft = catDragRef.current.scrollLeft - dx;
+        }}
+        onMouseUp={() => {
+          catDragRef.current.down = false;
+        }}
+        onMouseLeave={() => {
+          catDragRef.current.down = false;
+        }}
+        className={`sticky top-[calc(env(safe-area-inset-top,0px)+4.1rem)] sm:top-[4.55rem] z-30 -mx-4 flex cursor-grab active:cursor-grabbing select-none gap-1.5 overflow-x-auto bg-[var(--app-bg)]/95 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+      >
+        {CATEGORIES.map((category) => {
+          const Icon = category.icon;
+          const active = isScrollSpyMode
+            ? scrollSpyCategory === category.id
+            : activeCategory === category.id;
+          const color = getCatColor(category.id);
+          const label =
+            content.categories[category.id as keyof typeof content.categories];
+          return (
+            <button
+              key={category.id}
+              data-cat-pill={category.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                if (catDragRef.current.moved) {
+                  catDragRef.current.moved = false;
+                  return;
+                }
+                if (isScrollSpyMode) {
+                  if (category.id === "all") {
+                    setScrollSpyCategory("all");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                  }
+                  const target = document.getElementById(`tools-category-${category.id}`);
+                  if (target) {
+                    setScrollSpyCategory(category.id);
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    return;
+                  }
+                }
+                setActiveCategory(category.id);
+              }}
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-bold transition-colors ${
+                active ? theme.text : `${theme.card} ${theme.border} ${theme.textMuted} hover:text-[var(--app-text)]`
+              }`}
+              style={
+                active
+                  ? {
+                      borderColor: color,
+                      backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`,
+                      color,
+                    }
+                  : undefined
+              }
+            >
+              <Icon size={14} style={{ color: active ? color : category.id === "all" ? undefined : color }} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      )}
+
+      <PinnedSection
+        pinnedTools={pinnedToolsList}
+        onRemove={removePin}
+        onExport={() => setShowExportModal(true)}
+        onImport={() => setShowImportModal(true)}
+        layout={layoutSettings.pinnedLayout}
+        theme={theme}
+        uiText={uiText}
+        locale={locale}
+        layoutControls={
+          <LayoutControls
+            mobile={mobile}
+            pinnedLayout={layoutSettings.pinnedLayout}
+            onPinnedLayoutChange={handlePinnedLayoutChange}
+            theme={theme}
+            locale={locale}
+          />
+        }
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
         <p className="tools-result-count" role="status" aria-live="polite" aria-atomic="true">
           {filteredTools.length.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}{" "}
           {locale === "fa" ? "ابزار آماده استفاده" : "tools ready"}
         </p>
-
-        {activeCategory === "all" && !searchQuery.trim() && sort === "category" && (
-          <button
-            type="button"
-            aria-pressed={Boolean(layoutSettings.expandAll)}
-            onClick={handleToggleExpandAll}
-            className={`ui-control inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
-              layoutSettings.expandAll
-                ? `${theme.secondary} ${theme.accent}`
-                : `${theme.card} ${theme.textMuted}`
-            }`}
-          >
-            {layoutSettings.expandAll ? (
-              <Minimize2 size={13} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={13} aria-hidden="true" />
-            )}
-            <span>
-              {layoutSettings.expandAll
-                ? isRTL
-                  ? "نمایش خلاصه دسته‌ها"
-                  : "Collapse categories"
-                : isRTL
-                  ? "باز کردن همه دسته‌ها"
-                  : "Expand all categories"}
-            </span>
-          </button>
-        )}
       </div>
 
       <div className="space-y-6">
         {resultGroups.length ? resultGroups.map(({ id, icon: Icon, tools }) => {
-          const collapsible = previewCategories && tools.length > previewCount;
-          const expanded = expandedCategories.has(id);
           const title = content.categories[id];
-          const disclosureId = `tools-category-more-${id}`;
-          const hiddenCount = tools.length - previewCount;
           const showCategoryInCard = id === "all";
-          const toggleCategory = () =>
-            setExpandedCategories((previous) => {
-              const next = new Set(previous);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            });
-          const toggleLabel = expanded
-            ? (isRTL ? "بستن" : "Show less")
-            : (isRTL
-                ? `مشاهده همه (${tools.length.toLocaleString("fa-IR")})`
-                : `Show all (${tools.length})`);
 
           return (
             <section
@@ -956,60 +1168,26 @@ export default function ToolsGrid() {
             >
               {id !== "all" && (
                 <div className={`mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b pb-2 ${theme.border}`}>
-                  <h2 id={`tools-category-${id}`} className={`flex items-center gap-2 text-sm font-extrabold sm:text-[15px] ${theme.text}`}>
-                    <Icon size={17} className={theme.accent} aria-hidden="true" />
+                  <h2 id={`tools-category-${id}`} className={`scroll-mt-32 flex items-center gap-2 text-sm font-extrabold sm:text-[15px] ${theme.text}`}>
+                    <span
+                      className="flex h-6 w-6 items-center justify-center rounded-md"
+                      style={{ backgroundColor: getCatBg(id) }}
+                    >
+                      <Icon size={15} style={{ color: getCatColor(id) }} aria-hidden="true" />
+                    </span>
                     <span>{title}</span>
-                    <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold leading-none ${theme.secondary} ${theme.textMuted}`}>
+                    <span
+                      className="rounded px-1.5 py-0.5 text-[11px] font-bold leading-none"
+                      style={{ backgroundColor: getCatBg(id), color: getCatColor(id) }}
+                    >
                       {tools.length.toLocaleString(isRTL ? "fa-IR" : "en-US")}
                     </span>
                   </h2>
-                  {collapsible && (
-                    <button
-                      type="button"
-                      aria-controls={disclosureId}
-                      aria-expanded={expanded}
-                      aria-label={`${toggleLabel} · ${title}`}
-                      onClick={toggleCategory}
-                      className={`ui-control ms-auto inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-xs font-semibold ${theme.card} ${theme.text}`}
-                    >
-                      <span>{toggleLabel}</span>
-                      <ChevronDown size={13} aria-hidden="true" className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
-                    </button>
-                  )}
                 </div>
               )}
               <div className={gridClass}>
-                {(collapsible ? tools.slice(0, previewCount) : tools).map((t) =>
-                  renderTool(t, showCategoryInCard),
-                )}
+                {tools.map((t) => renderTool(t, showCategoryInCard))}
               </div>
-              {collapsible && (
-                <>
-                  <div id={disclosureId} className="panel-disclosure tools-category-disclosure" data-expanded={expanded} inert={!expanded}>
-                    <div className="panel-disclosure-clip">
-                      <div className={`${gridClass} pt-2.5`}>
-                        {tools.slice(previewCount).map((t) =>
-                          renderTool(t, showCategoryInCard),
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {!expanded && hiddenCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={toggleCategory}
-                      className={`ui-control mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-xs font-semibold transition-colors ${theme.bg} ${theme.textMuted} hover:text-[var(--app-accent)]`}
-                    >
-                      <span>
-                        {isRTL
-                          ? `+ نمایش ${hiddenCount.toLocaleString("fa-IR")} ابزار دیگر در «${title}»`
-                          : `+ Show ${hiddenCount} more ${title} tools`}
-                      </span>
-                      <ChevronDown size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                </>
-              )}
             </section>
           );
         }) : (
@@ -1179,6 +1357,22 @@ export default function ToolsGrid() {
         locale={locale}
         type="import"
       />
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => document.getElementById("tools-search")?.focus(), 350);
+          }}
+          aria-label={isRTL ? "بازگشت به بالا و جستجو" : "Back to top & search"}
+          className={`fixed bottom-20 sm:bottom-6 z-40 inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold shadow-lg backdrop-blur-md transition-transform hover:scale-105 ${
+            isRTL ? "left-4 sm:left-6" : "right-4 sm:right-6"
+          } ${theme.card} ${theme.border} ${theme.text}`}
+        >
+          <ChevronDown size={15} className={`rotate-180 ${theme.accent}`} aria-hidden="true" />
+          <Search size={14} className={theme.accent} aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "@/components/icons";
 
 import DocSection from "@/features/docs/DocSection";
+import { getCatBg, getCatColor } from "@/lib/utils/category-colors";
 import { useLanguage } from "@/providers/LanguageContext";
 import {
   type DocSectionItem,
@@ -88,14 +89,19 @@ export default function DocsClient() {
     );
   }, [docs, locale, pageContent.ui.categories, searchQuery]);
 
-  const currentDoc =
-    docs.find((doc) => doc.id === selectedTool) ?? docs[0];
+  const orderedDocs = useMemo(
+    () => categories.flatMap((cat) => docs.filter((doc) => doc.category === cat)),
+    [categories, docs],
+  );
 
-  const currentIndex = docs.findIndex((doc) => doc.id === currentDoc?.id);
-  const previousDoc = currentIndex > 0 ? docs[currentIndex - 1] : null;
+  const currentDoc =
+    orderedDocs.find((doc) => doc.id === selectedTool) ?? orderedDocs[0];
+
+  const currentIndex = orderedDocs.findIndex((doc) => doc.id === currentDoc?.id);
+  const previousDoc = currentIndex > 0 ? orderedDocs[currentIndex - 1] : null;
   const nextDoc =
-    currentIndex >= 0 && currentIndex < docs.length - 1
-      ? docs[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < orderedDocs.length - 1
+      ? orderedDocs[currentIndex + 1]
       : null;
 
   const handleToolClick = (id: string) => {
@@ -113,10 +119,10 @@ export default function DocsClient() {
     if (filteredDocs.length === 0) {
       return (
         <div
-          className={`rounded-[16px] border border-dashed px-4 py-8 text-center text-sm ${theme.border} ${theme.textMuted}`}
+          className={`rounded-lg border border-dashed px-4 py-8 text-center text-xs ${theme.border} ${theme.textMuted}`}
         >
           <Search
-            size={20}
+            size={18}
             className="mx-auto mb-2 opacity-50"
             aria-hidden="true"
           />
@@ -126,23 +132,26 @@ export default function DocsClient() {
     }
 
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         {categories.map((category) => {
           const categoryDocs = filteredDocs.filter(
             (doc) => doc.category === category,
           );
 
           if (categoryDocs.length === 0) return null;
+          const catColor = getCatColor(category);
+          const catBg = getCatBg(category);
 
           return (
             <section key={category}>
-              <h2
-                className={`mb-2 px-2 text-xs font-black uppercase tracking-[0.14em] ${theme.textMuted}`}
-              >
-                {pageContent.ui.categories[category] ?? category}
+              <h2 className="mb-1.5 flex items-center gap-1.5 px-2 text-[11px] font-extrabold">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: catColor }} />
+                <span style={{ color: catColor }}>
+                  {pageContent.ui.categories[category] ?? category}
+                </span>
               </h2>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {categoryDocs.map((doc) => {
                   const Icon = doc.icon;
                   const active = currentDoc?.id === doc.id;
@@ -153,15 +162,20 @@ export default function DocsClient() {
                       type="button"
                       onClick={() => handleToolClick(doc.id)}
                       aria-pressed={active}
-                      className={`flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 text-start text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${
+                      style={
                         active
-                          ? `${theme.secondary} ${theme.accent}`
+                          ? { backgroundColor: catBg, color: catColor }
+                          : undefined
+                      }
+                      className={`flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-start text-xs font-bold transition-colors focus-visible:outline-none ${
+                        active
+                          ? ""
                           : `${theme.text} hover:bg-black/5 dark:hover:bg-white/5`
                       }`}
                     >
                       <Icon
-                        size={17}
-                        className={active ? theme.accent : theme.textMuted}
+                        size={15}
+                        style={{ color: catColor }}
                         aria-hidden="true"
                       />
 
@@ -181,62 +195,55 @@ export default function DocsClient() {
 
   return (
     <div className={`min-h-screen ${theme.bg}`}>
-      <div className="mx-auto w-full max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <div className="mb-8">
+      <div className="w-full px-4 pb-20 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4 border-[var(--app-border-muted)]">
+          <div className="flex items-center gap-3">
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${theme.secondary}`}>
+              <BookOpen size={18} className={theme.accent} aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className={`text-lg font-black tracking-tight sm:text-xl ${theme.text}`}>
+                  {pageContent.ui.hero.title}
+                </h1>
+                <span className={`rounded px-2 py-0.5 text-[10px] font-extrabold ${theme.secondary} ${theme.accent}`}>
+                  {pageContent.ui.hero.badge}
+                </span>
+              </div>
+              <p className={`text-xs leading-5 ${theme.textMuted}`}>
+                {pageContent.ui.hero.subtitle}
+              </p>
+            </div>
+          </div>
+
           <Link
             href="/"
-            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--app-ring)] ${theme.textMuted}`}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-bold ${theme.card} ${theme.border} ${theme.textMuted}`}
           >
             {isFa ? (
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={14} aria-hidden="true" />
             ) : (
-              <ArrowLeft size={16} aria-hidden="true" />
+              <ArrowLeft size={14} aria-hidden="true" />
             )}
             {pageContent.ui.back}
           </Link>
-
-          <div className="mt-7 max-w-3xl">
-            <div className="mb-4 flex items-center gap-3">
-              <div
-                className={`flex h-11 w-11 items-center justify-center rounded-[15px] ${theme.secondary}`}
-              >
-                <BookOpen size={20} className={theme.accent} aria-hidden="true" />
-              </div>
-
-              <span
-                className={`rounded-full px-3 py-1.5 text-xs font-black ${theme.secondary} ${theme.accent}`}
-              >
-                {pageContent.ui.hero.badge}
-              </span>
-            </div>
-
-            <h1
-              className={`text-3xl font-black tracking-[-0.025em] sm:text-4xl ${theme.text}`}
-            >
-              {pageContent.ui.hero.title}
-            </h1>
-
-            <p className={`mt-4 text-base leading-8 ${theme.textMuted}`}>
-              {pageContent.ui.hero.subtitle}
-            </p>
-          </div>
         </div>
 
-        <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[18rem_minmax(0,1fr)] xl:gap-10">
+        <div className="lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-8">
           <aside className="hidden lg:block">
             <div
-              className={`sticky top-24 max-h-[calc(100vh-7rem)] overflow-hidden rounded-[22px] border ${theme.card} ${theme.border}`}
+              className={`sticky top-20 max-h-[calc(100vh-6rem)] overflow-hidden rounded-lg border ${theme.card} ${theme.border}`}
             >
-              <div className={`border-b p-3 ${theme.border}`}>
+              <div className={`border-b p-2.5 ${theme.border}`}>
                 <label htmlFor="docs-search-desktop" className="sr-only">
                   {pageContent.ui.sidebar.searchLabel}
                 </label>
 
                 <div className="relative">
                   <Search
-                    size={16}
+                    size={15}
                     className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
-                      isFa ? "right-3" : "left-3"
+                      isFa ? "right-2.5" : "left-2.5"
                     } ${theme.textMuted}`}
                     aria-hidden="true"
                   />
@@ -247,8 +254,8 @@ export default function DocsClient() {
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     placeholder={pageContent.ui.sidebar.searchPlaceholder}
-                    className={`min-h-11 w-full rounded-[14px] border bg-transparent py-2 text-sm outline-none focus:border-[var(--app-accent)] focus:ring-4 focus:ring-[var(--app-ring)] ${
-                      isFa ? "pl-3 pr-9" : "pl-9 pr-3"
+                    className={`h-9 w-full rounded-md border bg-transparent py-1.5 text-xs outline-none focus:border-[var(--app-accent)] ${
+                      isFa ? "pl-3 pr-8" : "pl-8 pr-3"
                     } ${theme.border} ${theme.text}`}
                   />
                 </div>
@@ -256,7 +263,7 @@ export default function DocsClient() {
 
               <nav
                 aria-label={pageContent.ui.sidebar.mobileTitle}
-                className="custom-scrollbar max-h-[calc(100vh-11rem)] overflow-y-auto p-3"
+                className="custom-scrollbar max-h-[calc(100vh-10rem)] overflow-y-auto p-2.5"
               >
                 {renderDocList()}
               </nav>

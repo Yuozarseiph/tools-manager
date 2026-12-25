@@ -1,5 +1,21 @@
 [
   {
+    "version": "27.2.0",
+    "date": "December 25, 2026",
+    "type": "major",
+    "changes": [
+      {
+        "category": "added",
+        "items": [
+          "Added Video Toolkit (Trim, Compress MP4, Video to GIF, Mute Audio) running 100% locally via FFmpeg WebAssembly.",
+          "Added PDF Toolkit (Split/Extract pages, Rotate, Watermark & Page Numbers, and Optimize/Compress) powered by local pdf-lib processing.",
+          "Added Data Format Converter (JSON, YAML, XML, CSV, TOML), Regex & Cron Playground, JWT/Timestamp/URL/UUID Inspector, and CSS & Tailwind Visual Studio.",
+          "Added 1-click Tool Chaining inside the file export dialog so you can send any tool's output directly into the next matching tool without re-uploading."
+        ]
+      }
+    ]
+  },
+  {
     "version": "27.1.3",
     "date": "December 24, 2026",
     "type": "update",

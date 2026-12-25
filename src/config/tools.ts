@@ -31,6 +31,9 @@ import {
   FileImage,
   Send,
   StretchVertical,
+  Video,
+  Sliders,
+  Terminal,
 } from "@/components/icons";
 
 export interface Tool {
@@ -442,6 +445,54 @@ export const TOOLS: Tool[] = [
     status: "active",
     category: "developer",
     badgeKey: "tools.items.code-visualizer.badge",
+  },
+  {
+    id: "data-converter",
+    Icon: ArrowLeftRight,
+    href: "/tools/data-converter",
+    status: "active",
+    category: "developer",
+    badgeKey: "tools.items.data-converter.badge",
+  },
+  {
+    id: "regex-cron",
+    Icon: Terminal,
+    href: "/tools/regex-cron",
+    status: "active",
+    category: "developer",
+    badgeKey: "tools.items.regex-cron.badge",
+  },
+  {
+    id: "dev-inspector",
+    Icon: KeyRound,
+    href: "/tools/dev-inspector",
+    status: "active",
+    category: "developer",
+    badgeKey: "tools.items.dev-inspector.badge",
+  },
+  {
+    id: "css-studio",
+    Icon: Sliders,
+    href: "/tools/css-studio",
+    status: "active",
+    category: "graphics",
+    badgeKey: "tools.items.css-studio.badge",
+  },
+  {
+    id: "pdf-toolkit",
+    Icon: FileStack,
+    href: "/tools/pdf-toolkit",
+    status: "active",
+    category: "pdf",
+    badgeKey: "tools.items.pdf-toolkit.badge",
+  },
+  {
+    id: "video-toolkit",
+    Icon: Video,
+    href: "/tools/video-toolkit",
+    status: "active",
+    category: "audio",
+    badgeKey: "tools.items.video-toolkit.badge",
   },
 
   // ─── ابزارهای تخصصی ───

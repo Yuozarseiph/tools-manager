@@ -7,6 +7,7 @@ import { Clock, Pin, Search, X } from "@/components/icons";
 import { TOOLS } from "@/config/tools";
 import { toolsContent } from "@/content/tools.content";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { usePanelPresence } from "@/hooks/usePanelPresence";
 import { localizedPath, stripLocale } from "@/lib/i18n/localized-path";
 import {
   COMMAND_PALETTE_EVENT,
@@ -31,6 +32,7 @@ export default function CommandPalette() {
   const pathname = stripLocale(rawPathname);
 
   const [open, setOpen] = useState(false);
+  const presence = usePanelPresence(open, "modal");
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -233,10 +235,11 @@ export default function CommandPalette() {
     }
   };
 
-  if (!open) return null;
+  if (!presence.present) return null;
 
   return (
     <div
+      {...presence.attributes}
       className="fixed inset-0 z-[90] flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -244,7 +247,8 @@ export default function CommandPalette() {
       onClick={() => setOpen(false)}
     >
       <div
-        className={`w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl ${theme.card} ${theme.border}`}
+        {...presence.attributes}
+        className={`w-full max-w-xl overflow-hidden rounded-lg border shadow-2xl ${theme.card} ${theme.border}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}

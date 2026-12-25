@@ -1,6 +1,7 @@
 import { TOOLS } from "@/config/tools";
 
 export const RECENT_TOOLS_KEY = "tm_recent_tools";
+export const TOOL_USAGE_KEY = "tm_tool_usage";
 export const PINNED_TOOLS_KEY = "tm_pinned_tools";
 export const RECENT_TOOLS_EVENT = "qodeforge-recent-tools";
 export const COMMAND_PALETTE_EVENT = "qodeforge-command-palette";
@@ -22,11 +23,31 @@ export function getRecentToolIds(): string[] {
   }
 }
 
+export function getToolUsageCounts(): Record<string, number> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(TOOL_USAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (activeToolIds.has(k) && typeof v === "number" && v > 0) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export function recordRecentTool(toolId: string): string[] {
   if (typeof window === "undefined" || !activeToolIds.has(toolId)) return [];
   const next = [toolId, ...getRecentToolIds().filter((id) => id !== toolId)].slice(0, MAX_RECENT);
   try {
     localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(next));
+    const counts = getToolUsageCounts();
+    counts[toolId] = (counts[toolId] ?? 0) + 1;
+    localStorage.setItem(TOOL_USAGE_KEY, JSON.stringify(counts));
     window.dispatchEvent(new CustomEvent(RECENT_TOOLS_EVENT, { detail: next }));
   } catch {
     // Ignore storage quota / private mode failures.
@@ -155,7 +176,7 @@ export function matchToolsForFile(file: { name: string; type: string }): DropMat
   if (type === "application/pdf" || ext === "pdf") {
     return {
       kind: "pdf",
-      toolIds: onlyActive(["pdf-editor", "pdf-merge", "pdf-to-image", "pdf-to-word", "file-to-markdown"]),
+      toolIds: onlyActive(["pdf-toolkit", "pdf-editor", "pdf-merge", "pdf-to-image", "pdf-to-word", "file-to-markdown"]),
     };
   }
 
@@ -169,7 +190,7 @@ export function matchToolsForFile(file: { name: string; type: string }): DropMat
   if (EXCEL_EXTS.has(ext) || type.includes("spreadsheetml") || type === "text/csv") {
     return {
       kind: "excel",
-      toolIds: onlyActive(["excel-viewer", "excel-editor", "excel-chart", "file-to-markdown"]),
+      toolIds: onlyActive(["excel-viewer", "excel-editor", "excel-chart", "data-converter", "file-to-markdown"]),
     };
   }
 
@@ -183,7 +204,7 @@ export function matchToolsForFile(file: { name: string; type: string }): DropMat
   if (type.startsWith("video/") || VIDEO_EXTS.has(ext)) {
     return {
       kind: "video",
-      toolIds: onlyActive(["audio-extractor", "send-forge"]),
+      toolIds: onlyActive(["video-toolkit", "audio-extractor", "send-forge"]),
     };
   }
 
@@ -197,7 +218,7 @@ export function matchToolsForFile(file: { name: string; type: string }): DropMat
   if (ext === "json" || type === "application/json") {
     return {
       kind: "json",
-      toolIds: onlyActive(["json-formatter", "code-editor", "text-diff", "sensitive-data-redactor"]),
+      toolIds: onlyActive(["json-formatter", "data-converter", "code-editor", "text-diff", "sensitive-data-redactor"]),
     };
   }
 

@@ -18,6 +18,7 @@ import {
   X,
 } from "@/components/icons";
 import ThemeSwitcher from "@/components/common/ThemeSwitcher";
+import PersonalizationMenu from "@/components/common/PersonalizationMenu";
 import { openCommandPalette } from "@/lib/utils/recent-tools";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { useLanguage } from "@/providers/LanguageContext";
@@ -183,7 +184,7 @@ export default function Header() {
               aria-label={locale === "fa" ? "جستجوی سریع ابزارها (Ctrl+K)" : "Quick search tools (Ctrl+K)"}
               title={locale === "fa" ? "جستجوی سریع (Ctrl+K)" : "Quick search (Ctrl+K)"}
               className={`
-                header-pill ui-control inline-flex h-[34px] sm:h-9 items-center justify-center gap-2
+                header-pill ui-control hidden md:inline-flex h-[34px] sm:h-9 items-center justify-center gap-2
                 rounded-lg border px-2.5 sm:px-3 text-xs font-semibold
                 ${theme.text}
                 transition-colors
@@ -217,6 +218,8 @@ export default function Header() {
             </button>
 
             <ThemeSwitcher buttonClassName="header-action rounded-lg" />
+
+            <PersonalizationMenu />
 
             <a
               href="https://reymit.ir/yuozarseiph"

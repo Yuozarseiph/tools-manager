@@ -13,7 +13,7 @@ export const toolsContent = {
       security: "امنیت",
       utility: "کاربردی",
       excel: "اکسل",
-      audio: "صدا",
+      audio: "صدا و ویدیو",
       powerpoint: "پاورپوینت",
       calculator: "ماشین‌حساب",
       graphics: "گرافیک",
@@ -54,6 +54,42 @@ export const toolsContent = {
         title: "مینی گیم سازنده زمرد",
         description: "برای زمان هایی که حوصله نداری",
         badge: "گیم",
+      },
+      "data-converter": {
+        title: "مبدل فرمت‌های داده (JSON/YAML/XML/CSV)",
+        description:
+          "تبدیل دوطرفه بین JSON، YAML، XML، CSV و TOML با اعتبارسنجی لحظه‌ای و پیش‌نمایش جدولی در مرورگر.",
+        badge: "جدید",
+      },
+      "regex-cron": {
+        title: "آزمایشگاه Regex و Cron",
+        description:
+          "تست زنده عبارات باقاعده با هایلایت گروه‌ها + سازنده و مفسر عبارات زمان‌بندی Cron.",
+        badge: "جدید",
+      },
+      "dev-inspector": {
+        title: "ابزارک JWT، زمان، URL و UUID",
+        description:
+          "دیکودر آفلاین JWT، تبدیل Unix Timestamp به شمسی و میلادی، تجزیه URL و ساخت UUID/ULID.",
+        badge: "جدید",
+      },
+      "css-studio": {
+        title: "استودیوی بصری CSS و Tailwind",
+        description:
+          "ساخت بصری گرادیانت، سایه (Box-Shadow)، شیشه‌ای (Glassmorphism) و گوشه‌ها با کد آماده CSS و Tailwind.",
+        badge: "جدید",
+      },
+      "pdf-toolkit": {
+        title: "جعبه ابزار PDF (تقسیم، واترمارک، فشرده‌سازی)",
+        description:
+          "استخراج و حذف صفحات، افزودن واترمارک و شماره صفحه، و فشرده‌سازی هوشمند PDF به‌صورت کاملاً محلی.",
+        badge: "جدید",
+      },
+      "video-toolkit": {
+        title: "جعبه ابزار ویدیو (برش، فشرده‌سازی، GIF)",
+        description:
+          "برش ویدیو، فشرده‌سازی، تبدیل ویدیو به GIF، بی‌صدا کردن و تغییر سرعت پخش ۱۰۰٪ در مرورگر.",
+        badge: "جدید",
       },
       "pdf-merge": {
         title: "ادغام فایل‌های PDF",
@@ -291,7 +327,7 @@ export const toolsContent = {
       security: "Security",
       utility: "Utilities",
       excel: "Excel",
-      audio: "Audio",
+      audio: "Audio & Video",
       powerpoint: "PowerPoint",
       calculator: "Calculator",
       graphics: "Graphics",
@@ -332,6 +368,42 @@ export const toolsContent = {
         title: "Emerald Forge Minigame",
         description: "For when you don't feel like doing anything else",
         badge: "game",
+      },
+      "data-converter": {
+        title: "Data Format Converter (JSON/YAML/XML/CSV)",
+        description:
+          "Convert seamlessly between JSON, YAML, XML, CSV, and TOML with live validation and table preview.",
+        badge: "New",
+      },
+      "regex-cron": {
+        title: "Regex & Cron Playground",
+        description:
+          "Test regular expressions with live match highlighting and capture groups, plus a Cron schedule builder.",
+        badge: "New",
+      },
+      "dev-inspector": {
+        title: "JWT, Timestamp, URL & UUID Inspector",
+        description:
+          "Decode JWTs offline, convert Unix timestamps to Jalali & Gregorian dates, inspect URLs, and generate UUIDs.",
+        badge: "New",
+      },
+      "css-studio": {
+        title: "CSS & Tailwind Visual Studio",
+        description:
+          "Visually craft gradients, box-shadows, glassmorphism, and radii with instant CSS and Tailwind code.",
+        badge: "New",
+      },
+      "pdf-toolkit": {
+        title: "PDF Toolkit (Split, Watermark & Compress)",
+        description:
+          "Extract or delete pages, stamp text watermarks and page numbers, and optimize PDF files locally.",
+        badge: "New",
+      },
+      "video-toolkit": {
+        title: "Video Toolkit (Trim, Compress & GIF)",
+        description:
+          "Trim clips, compress video, convert video to GIF, mute audio, and change playback speed in your browser.",
+        badge: "New",
       },
       "pdf-merge": {
         title: "Merge PDF files",

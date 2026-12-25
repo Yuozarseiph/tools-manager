@@ -12,6 +12,7 @@ import {
   clearRecentTools,
   getRecentToolIds,
 } from "@/lib/utils/recent-tools";
+import { getUiPrefs, UI_PREFS_EVENT } from "@/lib/utils/ui-prefs";
 import { useLanguage } from "@/providers/LanguageContext";
 
 const toolsById = new Map(TOOLS.map((tool) => [tool.id, tool]));
@@ -22,14 +23,20 @@ export default function RecentSection() {
   const isFa = locale === "fa";
 
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const sync = () => setRecentIds(getRecentToolIds());
+    const sync = () => {
+      setRecentIds(getRecentToolIds());
+      setVisible(getUiPrefs().showRecent);
+    };
     sync();
     window.addEventListener(RECENT_TOOLS_EVENT, sync);
+    window.addEventListener(UI_PREFS_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(RECENT_TOOLS_EVENT, sync);
+      window.removeEventListener(UI_PREFS_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
@@ -48,7 +55,7 @@ export default function RecentSection() {
       .filter((item): item is NonNullable<typeof item> => item !== null);
   }, [recentIds, locale]);
 
-  if (recentTools.length === 0) return null;
+  if (!visible || recentTools.length === 0) return null;
 
   return (
     <section

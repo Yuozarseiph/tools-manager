@@ -1,8 +1,38 @@
 "use client";
+import { useEffect, type ReactNode } from "react";
 import { MotionConfig, motion, useIsPresent, useReducedMotion, type HTMLMotionProps } from "framer-motion";
-import type { ReactNode } from "react";
+
+function syncRangeFill(el: HTMLInputElement) {
+  const min = el.min === "" ? 0 : Number(el.min);
+  const max = el.max === "" ? 100 : Number(el.max);
+  const val = Number(el.value);
+  const pct = max > min ? Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100)) : 0;
+  el.style.setProperty("--panel-range-fill", `${pct}%`);
+}
 
 export function PanelMotionProvider({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const syncAll = () => {
+      document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(syncRangeFill);
+    };
+    const onInput = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.type === "range") {
+        syncRangeFill(target);
+      }
+    };
+    syncAll();
+    document.addEventListener("input", onInput, true);
+    document.addEventListener("change", onInput, true);
+    const observer = new MutationObserver(() => syncAll());
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      document.removeEventListener("input", onInput, true);
+      document.removeEventListener("change", onInput, true);
+      observer.disconnect();
+    };
+  }, []);
+
   return <MotionConfig reducedMotion="user" transition={{ duration: .18, ease: [.2, .7, .2, 1] }}>{children}</MotionConfig>;
 }
 
